@@ -6,6 +6,7 @@ Gate (Judge's condition): find **3 things they miss**, or stop and rethink.
 ## Test data
 - **Source:** Apache Kafka, workflow `CI` on `trunk` (push, successful runs), artifact `junit-xml-17-flaky-nonew` and `junit-xml-25-flaky-nonew`. These hold the tests Kafka itself tags `@Flaky` (KIP-1090).
 - **Size:** 12 runs × 2 JDKs = 24 run reports, 9 XML files and ~18 test cases each. Producer: Gradle + JUnit 5, with the Gradle retry plugin.
+- **Run numbering:** run 1 = newest (2026-11-25), run 12 = oldest (2026-11-23); the full ID is given for each.
 - **Real flakes in the data:** 3. Each time, the same parameterized test (`ConsumerBounceTest.testClassicClose [1] Type=Raft-Isolated, …`) appears twice in one run: first `failure` ("Thread leak detected …"), then pass. Runs: JDK17 run 2 (`45626333917`), JDK17 run 12 (`45254867448`), JDK25 run 7 (`45494264708`).
 - Downloaded with `gh run download <id> -R apache/kafka -n junit-xml-17-flaky-nonew`. Not committed (data stays outside the repo).
 
@@ -56,6 +57,7 @@ Gaps 1–3 count; gap 4 does not (unverified).
 - Flakiness.io cross-run test with an account and uploaded runs (flake flagging, error grouping, durations).
 - Whether `flakiness show` sends report data to their server.
 - A second producer (pytest or Playwright JUnit); covered later by the fixtures task.
+- Trunk's free tier and the CLIs that FR-15's comparison covers (e.g. flakewall, flakemap, FlakyGuard from the idea-council notes): not tested yet. Roadmap task under M2.
 
 ## Lesson for our parser
 With DTD/entity processing turned off (safety), we must still decode the five built-in XML entities (`&lt; &gt; &amp; &quot; &apos;`) and numeric references, or we'll show `&lt;` like Allure. Add a test for it.

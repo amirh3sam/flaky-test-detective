@@ -6,7 +6,7 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ## 2026-11-25 — M0 competitor gate: passed narrowly
 - **Decision:** go ahead with M1. Owner skipped the Flakiness.io account test; the gate was judged on Allure (tested on 24 real Kafka runs) and Flakiness.io's local converter plus docs. Details: `docs/COMPETITORS.md`.
-- **Why:** 3 gaps. (1) Allure flagged 0 of 3 real retry-pass flakes (verified). (2) Nothing tested gives local cross-run flaky detection without an account or upload. (3) Neither analyses past CI history without wiring it into CI first. Gap 4 (automatic root-cause grouping) is unverified and not counted.
+- **Why:** 3 gaps. (1) Allure flagged 0 of 3 real retry-pass flakes (verified). (2) Nothing tested gives local cross-run flaky detection without an account or upload. (3) Both need manual, run-by-run work to analyse CI history you already have (Allure: a script generating in order; Flakiness.io: one upload per run with `--commit-id`). Gap 4 (automatic root-cause grouping) is unverified and not counted.
 - **Positioning:** retry-aware, local, works on history you already have. Never claim better detection than Flakiness.io.
 - **Follow-ups:** Kafka retry flakes become a fixture and sample data. The parser must decode XML entities even with DTD/entity processing off. Re-check Flakiness.io before M2.
 - **Alternatives:** finish the Flakiness.io test with an account (owner declined); stop and rethink (not needed, 3 gaps).
