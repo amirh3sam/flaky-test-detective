@@ -11,7 +11,7 @@ Status: draft for owner approval · versions checked on npm 2026-11-20 · Node 2
 | React                     | 19.3    | Comes with Next.                                                                                                                                       |
 | TypeScript (strict)       | 7.0     | Types for the data model; fast native compiler.                                                                                                        |
 | Tailwind CSS              | 4.3     | Fast, consistent styling; matches your other projects.                                                                                                 |
-| fast-xml-parser           | 5.12    | Fast, no DOM, runs in a Worker and Node. Entity/DTD processing turned off for safety. (saxes 6.0 is the fallback if we need streaming for huge files.) |
+| fast-xml-parser           | 5.12    | Fast, no DOM, runs in a Worker and Node. Entity/DTD processing turned off for safety; the five built-in XML entities and numeric references are still decoded (tested). (saxes 6.0 is the fallback if we need streaming for huge files.) |
 | fflate                    | 0.8     | Small, fast unzip in the browser for `.zip` drops and GitHub artifacts.                                                                                |
 | comlink                   | 4.4     | Simple typed calls into the parsing Web Worker.                                                                                                        |
 | idb                       | 8.0     | Small promise wrapper over IndexedDB for local history.                                                                                                |

@@ -132,7 +132,7 @@ Flaky tests (they pass and fail without any code change) waste CI time and teach
   - No third-party scripts.
   - Strict CSP.
   - Tokens are never stored long-term or logged.
-  - XML parsing is safe from entity-expansion attacks (no DTD/entity processing).
+  - XML parsing is safe from entity-expansion attacks (no DTD/entity processing), but built-in entities (`&lt;` etc.) and numeric references are still decoded so messages read correctly.
 - **Accessibility:**
   - WCAG 2.2 AA.
   - Full keyboard use.

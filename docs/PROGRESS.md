@@ -7,7 +7,9 @@ Newest on top.
   - Owner approved the docs ("go"). Phase 3: 11 subagents, 8 workflow commands, 4 community skills (owner picked 1 3 4 6).
   - Scaffolded the monorepo; lint, typecheck, unit (3), build, e2e (1) and dev server all checked locally.
   - CI workflow written. Private GitHub repo created and pushed (Phase 4).
-- **Next:** restart Claude Code, `/start-day`, then M0: competitor check (FR-15).
+  - M0 competitor check: Allure 3 tested on 24 real Kafka runs (0 of 3 retry flakes flagged). Flakiness.io account test skipped by the owner. Gate **passed narrowly** (see COMPETITORS.md).
+  - Added Flaky Test Detective to the "Currently building" section on amirhesambadiei.com (deployed).
+- **Next:** `/ship` the competitor branch, then M0: collect real fixtures (Kafka retry flakes + owner's template repos).
 - **Blockers:** none. Note: TS 7 misses Next's generated global types (see DECISIONS).
 
 ## 2026-11-20

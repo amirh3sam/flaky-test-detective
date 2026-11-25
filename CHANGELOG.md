@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Added
 
+- `docs/COMPETITORS.md`: M0 competitor check (Allure 3 on 24 real Kafka runs, Flakiness.io local); gate passed narrowly.
 - Monorepo scaffold: `apps/web` (Next.js 16.4, Tailwind 4), `packages/core`, `packages/cli`; Biome, Vitest, Playwright, smoke tests; CI workflow.
 - Claude Code team: 11 subagents, 8 workflow commands, 4 community skills.
 - Project setup: git repo, `.gitignore`, `CLAUDE.md`, `README.md`, `docs/` with the decision log (idea-council verdict).

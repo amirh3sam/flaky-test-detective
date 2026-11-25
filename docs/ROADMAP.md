@@ -5,8 +5,9 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 ## M0 — Setup & validation
 
-- [ ] Competitor check (Judge's cheapest next test): load 10+ real JUnit runs into Flakiness.io and Allure with history, and write `docs/COMPETITORS.md` with 3 things they miss. **If fewer than 3, stop and rethink.** (FR-15)
-- [ ] Collect real fixtures: run sdet-playwright-ts-template, sdet-bdd-framework-template and MyFrameWorkTemp 10+ times with planted flaky tests, plus one public repo's artifacts (FR-2, FR-10)
+- [x] Competitor check (Judge's cheapest next test): Allure 3 tested with history on 24 real Kafka runs; Flakiness.io tested locally only (owner skipped the account/upload test). Gate **passed narrowly by owner decision**: 1 hard + 2 soft gaps, see `docs/COMPETITORS.md`. (FR-15)
+  - Still open: the Flakiness.io account test (skipped). Covered by the M2 re-check task.
+- [ ] Collect real fixtures: run sdet-playwright-ts-template, sdet-bdd-framework-template and MyFrameWorkTemp 10+ times with planted flaky tests, plus one public repo's artifacts, including the 3 Kafka Gradle retry flakes from the competitor check (FR-2, FR-10)
 - [ ] Spike, max 1 h: can the browser download a GitHub Actions artifact (direct / via the redirect URL / via a relay)? Log the result in DECISIONS (FR-11)
 - [x] Phase 3: agents, community skills, workflow commands
 - [x] Scaffold the npm-workspaces monorepo (apps/web, packages/core, packages/cli) + Biome + Vitest + Playwright + one smoke test
@@ -17,7 +18,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 **Core (packages/core)**
 
 - [ ] Data model + zod schemas (FR-3, FR-4)
-- [ ] Base JUnit parser, safe XML settings, nested suites (FR-2)
+- [ ] Base JUnit parser, safe XML settings, nested suites + decode built-in XML entities and numeric references with entity processing off, with a test (FR-2)
 - [ ] Producer adapters + snapshot fixtures: Surefire/Failsafe (retries), Gradle (FR-2)
 - [ ] Producer adapters + fixtures: jest-junit, pytest (FR-2)
 - [ ] Producer adapters + fixtures: Playwright junit, Cucumber junit (FR-2)
@@ -58,6 +59,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 ## M2 — Launch
 
+- [ ] Re-check Flakiness.io (local cross-run mode? account test) and add Trunk free tier + the CLIs to `docs/COMPETITORS.md` (FR-15)
 - [ ] Landing page with a fair comparison table + "what is a flaky test" (FR-15)
 - [ ] PWA: manifest, service worker, works offline (FR-14)
 - [ ] README with GIF, architecture, fixture-suite story; MIT license; make the repo public
