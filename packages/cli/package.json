@@ -1,0 +1,24 @@
+{
+  "name": "flaky-test-detective",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CLI: collect CI test reports into a bundle for Flaky Test Detective.",
+  "type": "module",
+  "bin": {
+    "flaky-test-detective": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ftd/core": "0.0.0",
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "tsup": "9.0.0"
+  }
+}

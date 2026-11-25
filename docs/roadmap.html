@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaky Test Detective — Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;650&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d1014;--panel:#141920;--line:#232b35;--text:#e6edf3;--mute:#8b98a8;--pass:#3fb950;--fail:#f85149;--flaky:#d29922;--accent:#58a6ff}
+  @media (prefers-color-scheme: light){:root{--bg:#f6f8fa;--panel:#fff;--line:#d8dee4;--text:#1f2328;--mute:#59636e;--pass:#1a7f37;--fail:#cf222e;--flaky:#9a6700;--accent:#0969da}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+  main{max-width:920px;margin:0 auto;padding:40px 20px 80px}
+  .eyebrow{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  h1{font-size:34px;line-height:1.1;margin:10px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--mute);margin:0 0 22px}
+  .strip{display:flex;gap:4px;margin:0 0 28px;flex-wrap:wrap}
+  .strip i{width:12px;height:12px;border-radius:3px;display:block}
+  .overall{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:28px}
+  .big{font:600 40px/1 "JetBrains Mono",monospace}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar>b{display:block;height:100%;background:var(--pass);border-radius:99px;transition:width .4s}
+  .meta{grid-column:2;color:var(--mute);font-size:13px}
+  section.m{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
+  .mh{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none}
+  .mh h2{font-size:17px;margin:0;flex:1}
+  .tag{font:600 11px/1 "JetBrains Mono",monospace;padding:5px 8px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+  .pct{font:600 13px "JetBrains Mono",monospace;color:var(--mute);min-width:44px;text-align:right}
+  .mh .bar{width:120px}
+  .group{padding:2px 20px 4px;font:600 11px "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:10px}
+  ul{list-style:none;margin:0;padding:0 12px 14px}
+  li{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px}
+  li:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+  .box{flex:none;width:16px;height:16px;margin-top:3px;border-radius:4px;border:1.5px solid var(--mute);display:grid;place-items:center}
+  li.done .box{background:var(--pass);border-color:var(--pass)}
+  li.done .box::after{content:"";width:8px;height:4px;border:2px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+  li.done .t{color:var(--mute);text-decoration:line-through}
+  li.gate .t::before{content:"GATE ";font:600 11px "JetBrains Mono",monospace;color:var(--flaky)}
+  .fr{font:12px "JetBrains Mono",monospace;color:var(--accent);white-space:nowrap;margin-left:auto;padding-left:10px}
+  section.m.closed ul,section.m.closed .group{display:none}
+  .chev{transition:transform .2s;color:var(--mute)}
+  section.m.closed .chev{transform:rotate(-90deg)}
+  footer{color:var(--mute);font-size:13px;margin-top:30px}
+  @media (max-width:600px){.mh .bar{display:none}h1{font-size:28px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Roadmap · Flaky Test Detective</div>
+  <h1>Find the tests that lie.</h1>
+  <p class="sub">Local-first flaky-test analysis for SDETs. Idea council: <b>BUILD, BUT</b> (6/10). MVP target ≈ 2027-01-08 · Launch ≈ 2027-01-22.</p>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+  <div class="overall">
+    <div class="big" id="ovPct">0%</div>
+    <div class="bar"><b id="ovBar" style="width:0"></b></div>
+    <div class="meta" id="ovMeta"></div>
+  </div>
+  <div id="ms"></div>
+  <footer>Source of truth: <code>docs/ROADMAP.md</code>. Update the <code>M</code> data block below and republish when it changes. Last updated <span id="upd"></span>.</footer>
+</main>
+<script>
+/* ===== DATA: keep in sync with docs/ROADMAP.md ===== */
+const UPDATED = "2026-11-25";
+const M = [
+  { id:"M0", title:"Setup & validation", when:"week 1", groups:[{ name:"", tasks:[
+    ["Competitor check: Flakiness.io + Allure on 10+ real runs → COMPETITORS.md (3 gaps or stop)","FR-15",0,1],
+    ["Collect real fixtures from SDET template repos + 1 public repo","FR-2 FR-10",0],
+    ["Spike (≤1 h): GitHub artifact download from browser — direct / redirect / relay","FR-11",0],
+    ["Phase 3: agents, community skills, workflow commands","",1],
+    ["Scaffold monorepo (web, core, cli) + Biome + Vitest + Playwright + smoke test","",1],
+    ["CI workflow + Vercel project + private GitHub repo","",0]]}]},
+  { id:"M1", title:"MVP", when:"weeks 2–7", groups:[
+    { name:"Core", tasks:[
+      ["Data model + zod schemas","FR-3 FR-4",0],
+      ["Base JUnit parser, safe XML, nested suites","FR-2",0],
+      ["Adapters + fixtures: Surefire/Failsafe (retries), Gradle","FR-2",0],
+      ["Adapters + fixtures: jest-junit, pytest","FR-2",0],
+      ["Adapters + fixtures: Playwright junit, Cucumber junit","FR-2",0],
+      ["Test identity + parameter families","FR-3",0],
+      ["Merge runs + run metadata","FR-3 FR-4",0],
+      ["Verdicts + flaky score","FR-5",0],
+      ["Error normalization + clusters","FR-6",0],
+      ["Duration stats (median, CV)","FR-7",0],
+      ["Markdown + quarantine export","FR-9",0]]},
+    { name:"Web", tasks:[
+      ["Parse worker (comlink) + progress","FR-1",0],
+      ["Dropzone: files, folders, .zip","FR-1",0],
+      ["IndexedDB projects/runs, persistence, delete all","FR-13",0],
+      ["Flaky tab with filters + verdict badges","FR-5",0],
+      ["Clusters tab","FR-6",0],
+      ["Slow & variable tab with sparklines","FR-7",0],
+      ["Test detail + SVG timeline","FR-8",0],
+      ["Runs tab: edit labels/commits","FR-4",0],
+      ["Export buttons","FR-9",0],
+      ["One-click sample data","FR-10",0],
+      ["Project export/import file","FR-13",0]]},
+    { name:"Getting many runs", tasks:[
+      ["GitHub fetch: token form, list runs, pick N","FR-11",0],
+      ["GitHub fetch: download + unzip + import with SHA/branch","FR-11",0],
+      ["CLI collect → .ftd.json bundle","FR-12",0],
+      ["CLI fetch owner/repo","FR-12",0],
+      ["App imports bundles","FR-12",0]]},
+    { name:"Quality", tasks:[
+      ["E2E main flows","all",0],
+      ["Performance: 60k results < 5 s","NFR",0],
+      ["Accessibility pass","NFR",0]]}]},
+  { id:"M2", title:"Launch", when:"weeks 8–9", groups:[{ name:"", tasks:[
+    ["Landing page + fair comparison table","FR-15",0],
+    ["PWA: manifest, service worker, offline","FR-14",0],
+    ["README + GIF + MIT + make repo public","",0],
+    ["Publish CLI to npm","FR-12",0],
+    ["Subdomain + link from portfolio & GitHub profile","",0],
+    ["Dogfood this repo's CI artifacts in the demo","FR-11",0],
+    ["Write-up post + feedback from 3 SDET leads","",0]]}]},
+  { id:"Later", title:"Later", when:"after launch", groups:[{ name:"", tasks:[
+    ["Playwright JSON parser","",0],
+    ["Cucumber JSON parser","",0],
+    ["PR-comment GitHub Action (/evaluate first)","",0],
+    ["Claude Code skill: explain top flaky tests (/evaluate first)","",0],
+    ["Trend over time per project","",0]]}]}
+];
+/* ===== END DATA ===== */
+
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let all=0,done=0;const html=[];const strip=[];
+for(const m of M){
+  const ts=m.groups.flatMap(g=>g.tasks);const d=ts.filter(t=>t[2]).length;
+  if(m.id!=="Later"){all+=ts.length;done+=d;ts.forEach(t=>strip.push(t[2]));}
+  const p=ts.length?Math.round(d/ts.length*100):0;
+  html.push(`<section class="m${m.id==="Later"?" closed":""}"><div class="mh" role="button" tabindex="0" aria-expanded="${m.id!=="Later"}"><span class="chev">▾</span><span class="tag">${m.id}</span><h2>${esc(m.title)} <span style="color:var(--mute);font-weight:400;font-size:13px">· ${m.when}</span></h2><div class="bar"><b style="width:${p}%"></b></div><span class="pct">${d}/${ts.length}</span></div>`+
+    m.groups.map(g=>(g.name?`<div class="group">${esc(g.name)}</div>`:"")+"<ul>"+g.tasks.map(([t,fr,ok,gate])=>`<li class="${ok?"done":""}${gate?" gate":""}"><span class="box" aria-label="${ok?"done":"to do"}"></span><span class="t">${esc(t)}</span>${fr?`<span class="fr">${fr}</span>`:""}</li>`).join("")+"</ul>").join("")+`</section>`);
+}
+document.getElementById("ms").innerHTML=html.join("");
+const pct=all?Math.round(done/all*100):0;
+document.getElementById("ovPct").textContent=pct+"%";
+document.getElementById("ovBar").style.width=pct+"%";
+document.getElementById("ovMeta").textContent=`${done} of ${all} tasks done across M0–M2`;
+document.getElementById("upd").textContent=UPDATED;
+document.getElementById("strip").innerHTML=strip.map(ok=>`<i style="background:${ok?"var(--pass)":"var(--line)"}"></i>`).join("");
+document.querySelectorAll(".mh").forEach(h=>{const t=()=>{const s=h.parentElement;s.classList.toggle("closed");h.setAttribute("aria-expanded",!s.classList.contains("closed"))};h.addEventListener("click",t);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}})});
+</script>
+</body>
+</html>

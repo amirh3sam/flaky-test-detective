@@ -1,0 +1,186 @@
+# Architecture — Flaky Test Detective
+
+Status: draft for owner approval · versions checked on npm 2026-11-20 · Node 24 LTS
+
+## 1. Stack
+
+| Pick                      | Version | Why                                                                                                                                                    |
+| ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| npm workspaces (monorepo) | npm 11  | One parser core shared by the web app and the CLI, with no extra tooling.                                                                              |
+| Next.js (App Router)      | 16.4    | Familiar (FastTypingChallenge), static export + one optional route for the relay, first-class on Vercel.                                               |
+| React                     | 19.3    | Comes with Next.                                                                                                                                       |
+| TypeScript (strict)       | 7.0     | Types for the data model; fast native compiler.                                                                                                        |
+| Tailwind CSS              | 4.3     | Fast, consistent styling; matches your other projects.                                                                                                 |
+| fast-xml-parser           | 5.12    | Fast, no DOM, runs in a Worker and Node. Entity/DTD processing turned off for safety. (saxes 6.0 is the fallback if we need streaming for huge files.) |
+| fflate                    | 0.8     | Small, fast unzip in the browser for `.zip` drops and GitHub artifacts.                                                                                |
+| comlink                   | 4.4     | Simple typed calls into the parsing Web Worker.                                                                                                        |
+| idb                       | 8.0     | Small promise wrapper over IndexedDB for local history.                                                                                                |
+| zod                       | 4.6     | Validates bundle/project files and GitHub API responses.                                                                                               |
+| commander                 | 15.1    | CLI argument parsing.                                                                                                                                  |
+| tsup                      | 9.0     | Builds the core and CLI packages.                                                                                                                      |
+| Vitest                    | 5.1     | Unit + snapshot tests for core, CLI and components.                                                                                                    |
+| Playwright                | 1.65    | E2E for the main flows (and dogfooding: our own CI's JUnit output becomes a fixture).                                                                  |
+| Biome                     | 2.6     | One fast tool for lint + format (as in CodeQuest).                                                                                                     |
+| GitHub Actions            | —       | CI: install → lint → typecheck → test → build → e2e.                                                                                                   |
+| Vercel (Hobby)            | —       | Free hosting; PR previews.                                                                                                                             |
+
+Charts (timeline, sparklines) are plain SVG components. That avoids a chart library and keeps the bundle small; recharts 3.11 is the fallback if needed.
+
+## 2. Diagram
+
+```mermaid
+flowchart LR
+  subgraph Inputs
+    F[JUnit .xml / folder / .zip]
+    B[CLI bundle .ftd.json]
+    G[GitHub Actions artifacts]
+  end
+  subgraph Browser
+    UI[Next.js UI] -->|comlink| W[Parse Worker]
+    W --> CORE[@ftd/core: parse → normalize → merge → score → cluster]
+    CORE --> DB[(IndexedDB via idb)]
+    UI --> EXP[Markdown / quarantine export]
+  end
+  F --> UI
+  B --> UI
+  G -->|token stays in browser| UI
+  G -.->|only if CORS blocks| R[Stateless relay fn on Vercel, stores nothing]
+  R -.-> UI
+  subgraph CLI [npx flaky-test-detective]
+    C1[collect] --> CORE2[@ftd/core]
+    C2[fetch owner/repo] --> CORE2
+  end
+  CORE2 --> B
+```
+
+## 3. Folder structure
+
+```
+apps/web/                 Next.js app
+  src/app/                routes: / (landing + import), /project/[id], /test/[id], /api/gh-relay (only if needed)
+  src/components/         UI (timeline, cluster list, tables, dropzone)
+  src/worker/             parse worker (comlink)
+  src/lib/                db (idb), github fetch, export
+  e2e/                    Playwright specs
+packages/core/            pure TS, no DOM, no Node APIs
+  src/parse/              junit.ts + producer adapters (surefire, gradle, jest, pytest, playwright, cucumber)
+  src/model/              types + zod schemas
+  src/identity/           test ID normalization
+  src/analyze/            merge, score, cluster, durations
+  src/export/             markdown, quarantine
+  fixtures/<producer>/    real reports + expected .json snapshots
+packages/cli/             commander CLI: collect, fetch
+docs/                     PRD, ARCHITECTURE, ROADMAP, DECISIONS, PROGRESS, COMPETITORS, roadmap.html
+.github/workflows/ci.yml
+```
+
+## 4. Data model (core, also stored in IndexedDB)
+
+```ts
+type Status = "passed" | "failed" | "error" | "skipped";
+interface Run {
+  id;
+  projectId;
+  label;
+  startedAt?: string;
+  commit?: string;
+  branch?: string;
+  source: "file" | "bundle" | "github";
+  producer?: Producer;
+  ciRunUrl?: string;
+}
+interface TestCase {
+  id /* stable, normalized */;
+  family?: string;
+  suite;
+  name;
+  file?;
+  producer;
+}
+interface Result {
+  runId;
+  testId;
+  status: Status;
+  durationMs?: number;
+  attempts: { status: Status; message?: string; stack?: string }[];
+  passedOnRetry: boolean;
+  message?: string;
+  signature?: string;
+}
+interface Cluster {
+  signature;
+  example: string;
+  kind: "timeout" | "locator" | "network" | "assertion" | "other";
+  testIds: string[];
+  resultCount: number;
+}
+interface TestStats {
+  testId;
+  runs;
+  fails;
+  flips;
+  retriesPassed;
+  sameCommitFlake: boolean;
+  score: number;
+  verdict: "flaky-same-commit" | "flipped" | "consistently-failing" | "stable" | "insufficient";
+  medianMs?: number;
+  cv?: number;
+}
+interface Project {
+  id;
+  name;
+  createdAt;
+  runIds: string[];
+}
+```
+IndexedDB stores: `projects`, `runs`, `tests`, `results` (index on testId and runId). Raw XML is not kept, only the parsed data. Schema version starts at 1, with migrations in `apps/web/src/lib/db.ts`.
+
+Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, files: [{ name, content }] }] }`, validated with zod.
+
+## 5. Routes / API
+
+- `/`: landing, "Try sample data", import (files / bundle / GitHub).
+- `/project/[id]`: overview with Flaky, Clusters, Slow & variable and Runs tabs.
+- `/project/[id]/test/[testId]`: test detail + timeline.
+- `/api/gh-relay` _(only if the M0 spike needs it)_: takes the token in a header plus an artifact ID, streams the zip back, and stores and logs nothing. It must deal with Vercel's 4.5 MB response limit: either redirect-resolve only, or stream. The spike decides.
+
+## 6. Key algorithms
+
+- **Test ID:** `producer:file-or-classname::name` with whitespace collapsed. Parameter suffixes like `[1]`/`(a, b)` are kept in the ID and also reduced to a `family`. Cucumber uses feature + scenario + example row. Adapters per producer, each with fixtures.
+- **Score (0–100):** `100 × clamp(0.45·flipRate + 0.25·failRate′ + 0.2·retryPassRate + 0.1·recency)`.
+  - `flipRate` = flips / (runs − 1).
+  - `failRate′` peaks at 50% (a test that always fails is not flaky).
+  - `recency` weights the last 5 runs.
+  - The weights are tunable constants, unit-tested on hand-made cases.
+  - Verdict rules come before the score, per FR-5.
+- **Error signature:** take the first meaningful line plus the top 3 non-framework stack frames. Replace numbers, hex, UUIDs, ISO dates, ports, URLs' query strings and temp paths with placeholders. Then assign a kind by regex (timeout / locator / network / assertion).
+
+## 7. Integrations, auth, env vars
+
+- **GitHub REST API:** calls to `actions/runs` and `actions/artifacts` with the user's fine-grained token (Actions: read, Metadata: read). The token stays in memory, with an optional sessionStorage toggle. No OAuth app and no login.
+- **Auth:** none (no accounts).
+- **Env vars:** none required. `.env.example` is kept empty with comments. If a relay is added: `RELAY_ALLOWED_ORIGIN`.
+
+## 8. Testing strategy
+
+- **Unit (Vitest):**
+  - All of `packages/core`: parsers, identity, merge, score, cluster, export.
+  - Snapshot tests: each `fixtures/<producer>/*.xml` has its expected `.json`.
+  - Property-style tests for normalization.
+  - The coverage gate on core is 90%.
+- **CLI (Vitest):** run the commands against temp folders; GitHub calls are mocked.
+- **Component (Vitest + Testing Library):** timeline, tables, dropzone.
+- **E2E (Playwright):**
+  - Sample data → flaky list.
+  - Drop files → results.
+  - Bundle import.
+  - Export Markdown.
+  - Reload keeps the data; delete all.
+  - GitHub fetch against a mocked API.
+- **Dogfooding:** our own CI uploads its JUnit output as an artifact, and the demo can fetch this very repo's history.
+
+## 9. Deployment and cost
+
+- **Web:** Vercel Hobby. Pushes to `main` deploy to production, and PRs get previews. Mostly static, with one optional function. **About $0/month.** An optional domain costs about $10–15/year.
+- **CLI:** published to npm as `flaky-test-detective` at M2 (free).
+- **Repo:** private until M2, then public under the MIT license.

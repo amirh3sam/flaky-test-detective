@@ -1,0 +1,119 @@
+# Decision log
+
+Newest on top. Each entry: date, decision, why, alternatives.
+
+---
+
+## 2026-11-25 — Scaffold choices
+
+| #   | Decision | Why | Alternatives |
+| --- | -------- | --- | ------------ |
+| 1   | Root layout props typed by hand, not with Next's global `LayoutProps` | TypeScript 7.0.2 doesn't see the global types `next typegen` writes (TS 5.9 does). Keeps TS 7 as planned | Drop to TS 5.9 |
+| 2   | Biome ignores `*.md`, `docs/` and `.claude/` | Biome 2.6 formats Markdown and added a blank line before frontmatter, which breaks agent/skill files | Format docs too |
+| 3   | Keep create-next-app 16.4 defaults `cacheComponents` and `partialPrefetching` | Generator defaults; the app is mostly static. Revisit if they get in the way of static export | Turn them off now |
+| 4   | CLI bundles `@ftd/core` (tsup `noExternal`); core is consumed as TS source | Core stays private and needs no build step for the web app | Publish core separately |
+| 5   | CI uploads our own JUnit output as an artifact | Dogfood data for the demo (ARCHITECTURE §8) | No artifacts |
+| 6   | GitHub Actions pinned to latest majors: checkout@v7, setup-node@v7, upload-artifact@v7 | Current releases on 2026-11-25 | Older majors |
+
+---
+
+## 2026-11-20 — Phase 2 choices (owner: "both" for Q2, defaults for the rest)
+
+| #   | Decision                                                                                 | Why                                                                                           | Alternatives              |
+| --- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------- |
+| 1   | Competitor check is the first M0 task                                                    | Judge's condition 1; owner said go before running it                                          | Do it before the PRD      |
+| 2   | **Both** GitHub Actions fetch (web) **and** CLI bundle in v1                             | Removes manual collection (Judge condition 2); the CLI covers non-GitHub CI and the CORS risk | Web-only fetch; CLI later |
+| 3   | Primary user: solo SDET; team sharing only through Markdown export                       | Keeps the MVP small                                                                           | QA-lead team features     |
+| 4   | MVP format: JUnit XML only                                                               | Judge condition 5; Playwright and Cucumber can emit JUnit                                     | Playwright JSON in v1     |
+| 5   | History in IndexedDB + project export/import + delete all                                | Survives reloads, protects against the browser clearing storage                               | No persistence            |
+| 6   | Web + installable offline PWA                                                            | Same pattern as ResistorChart; fits the privacy story                                         | Web only                  |
+| 7   | Sample data from the owner's SDET template repos (planted flaky tests) + one public repo | Real data for the demo and the fixture suite                                                  | Synthetic data only       |
+| 8   | Vercel Hobby `*.vercel.app` now; subdomain at launch                                     | $0                                                                                            | Custom domain now         |
+| 9   | Private repo until M2, then public under MIT                                             | Polish before showing                                                                         | Public from day 1         |
+| 10  | About 10 h/week; MVP about 2027-01-08 (+1–2 weeks for the CLI), launch about 2027-01-22  | Owner default plus the CLI scope                                                              | —                         |
+
+## 2026-11-20 — Stack (versions from npm 2026-11-20)
+
+**Decision:**
+
+- npm-workspaces monorepo with `apps/web`, `packages/core` (pure TS) and `packages/cli`.
+- Next.js 16.4, React 19.3, TS 7.0, Tailwind 4.3.
+- fast-xml-parser 5.12 (DTD/entities off) in a Web Worker via comlink 4.4.
+- fflate 0.8, idb 8.0, zod 4.6, commander 15.1, tsup 9.0.
+- Vitest 5.1, Playwright 1.65, Biome 2.6, Vercel Hobby.
+
+**Why:** one core shared by the web app and the CLI; familiar from FastTypingChallenge and CodeQuest; free.
+**Alternatives:**
+
+- Vite SPA instead of Next: lighter, but no route for the relay and less consistency with the owner's other projects.
+- ESLint + Prettier instead of Biome.
+- saxes streaming parser: kept as the fallback for huge files.
+
+## 2026-11-20 — GitHub artifacts and CORS: test in M0, CLI as the guaranteed path
+
+**Finding:**
+
+- The artifact download endpoint returns a 302 to a signed storage URL (valid about 1 minute).
+- Community reports say storage hosts like this don't send CORS headers, so a browser `fetch` likely fails.
+- Not yet confirmed for Actions artifacts specifically.
+
+**Decision:**
+
+- Spend at most 1 h in M0 trying three ways: (a) direct download, (b) resolve the redirect and then fetch the blob, (c) a stateless relay function that streams and stores nothing (it must respect Vercel's 4.5 MB body limit).
+- `npx flaky-test-detective fetch` always works locally.
+- If a relay is used, the UI says so, and the claim becomes "nothing stored" for that path.
+
+**Alternatives:** CLI-only GitHub fetch, or a third-party CORS proxy (rejected for privacy).
+
+---
+
+## 2026-11-20 — Subagents run on Sonnet
+
+**Decision:** Every subagent uses Sonnet (`model: sonnet` in agent files and in ad-hoc subagent calls). The main session keeps its own model.
+**Why:** The owner asked for it.
+**Alternatives:** `model: inherit` (the template default: same model as the main session).
+
+---
+
+## 2026-11-20 — Idea council verdict: BUILD, BUT (owner chose "go anyway")
+
+**Decision:** Build Flaky Test Detective as a portfolio piece, under the Judge's conditions below. The owner said "go anyway" without running the cheapest next test first, so that test is now the first task in M0.
+
+**Verdict:** BUILD, BUT. Confidence medium. Judge 6/10 · Believer 7/10 · Skeptic 4/10 · Investor 7/10.
+
+**What it turns on:** a reviewer must see within 10 seconds that it does something clearly different from Flakiness.io and Allure. Otherwise it's just "another flaky-test detector".
+
+**Conditions (carry into PRD risks and ROADMAP):**
+
+1. **Compare against competitors first.** Before building any UI, try Flakiness.io and Allure history on real reports from several runs. Write down 3 concrete things they don't do. If we can't find 3, stop and rethink.
+2. **No manual collection in v1.** Ship a way to get many runs without downloading them by hand: either fetch GitHub Actions artifacts in the browser with a token the user supplies (it stays in the browser), or a tiny CLI that bundles N runs into one file. Bundled sample data, so anyone can try it in 10 seconds.
+3. **Real fixture suite first.** Use real output from Surefire, jest-junit, pytest, Playwright-JUnit and Cucumber, covering retries (`flakyFailure`/`rerunFailure`), parameterized tests and nesting. Test ID merging and error normalization against it before adding features. This suite is the portfolio centrepiece.
+4. **Honest "same commit".** Use it only when the commit can be read from the report data. Otherwise label the signal "flipped across runs".
+5. **Tight MVP.** JUnit MVP plus the collection fix only. Playwright/Cucumber JSON parsers, the PR-comment Action and the Claude skill come after. The fix-suggesting skill is the weakest part.
+
+**Top risks raised:**
+
+- **Skeptic:**
+  - Manual multi-run upload makes it a one-time demo.
+  - Crowded free space: Allure, Flakiness.io, Trunk's free tier, flakewall, flakemap, FlakyGuard and others.
+  - Test-ID merging across JUnit producers is messy.
+  - JUnit XML has no commit SHA.
+  - Error grouping needs constant tuning.
+  - Large files need a Web Worker and a streaming parser.
+  - IndexedDB data can be cleared by the browser.
+- **Investor:**
+  - No moat as a product, and no revenue by design.
+  - The payoff depends on execution polish and on getting it seen.
+  - Time estimates (MVP about 40–70 h) are guesses.
+
+**Cheapest next test:** an afternoon with no code. Download 10+ JUnit artifacts from a public repo with known flaky CI, ideally from two different producers. Load them into Flakiness.io and Allure with history, and write down what each makes hard or misses.
+
+**What would change the verdict:**
+
+- **To DON'T BUILD:** Flakiness.io's free viewer already handles merging several JUnit runs and grouping failures with almost no setup.
+- **To a clean BUILD:** Allure and Flakiness.io need heavy setup or miss JUnit from mixed producers, and hiring managers prefer one deep tool over several small ones.
+
+**Alternatives considered:**
+
+- Contributing to Playwright or Allure instead: gives an outside-validated signal, but shows less of the owner's own product judgement.
+- The other project ideas from the 2026-11-20 brainstorm: API Contract Playground, a QA training game, a HomeLab dashboard.

@@ -1,0 +1,96 @@
+You're my senior engineer and tech lead on a brand-new project. Work like a professional software team: idea check first, then requirements, then architecture, then code — always tested, documented, and backed up to GitHub. Read this whole message before you start, then follow the phases in order. Talk to me in plain, simple English and keep updates short. If I say something different later in the chat, my later message wins.
+
+## PHASE 0 — IDEA CHECK (do this first, before touching any files)
+0. Read MY PROJECT at the bottom. If it's empty, ask me for it and stop.
+   Then run `/evaluate <my project description>` (the idea-council skill: Believer, Skeptic, Investor, then Judge).
+   Show me the Judge's verdict and the "cheapest next test" in 5 lines max.
+   - DON'T BUILD or NOT YET → stop and wait. I'll decide whether to change the idea or go anyway.
+   - BUILD or BUILD, BUT → write the conditions down (they go into docs/DECISIONS.md and the PRD risks later), then STOP until I say "go".
+   If /evaluate isn't available, tell me and stop — don't fake the council yourself.
+
+## PHASE 1 — INIT
+1. Use the current folder. If it isn't empty, show me what's there and ask before changing anything.
+2. Run `git init -b main`. Create .gitignore (OS/editor junk, dependencies, build output, logs, coverage, .env* except .env.example, and .claude/settings.local.json — keep the rest of .claude/ tracked), a placeholder README.md, CHANGELOG.md, and the folders docs/, .claude/agents/ and .claude/skills/.
+3. Create CLAUDE.md, the project memory every session loads. Keep it under ~150 lines. Sections: Overview, Tech stack, Commands (install/dev/test/lint/build), Folder map, Code conventions, Workflow + Definition of Done (from DAILY WORKFLOW and GOLDEN RULES below), Agents, commands & skills, Docs index. Write TBD for anything we don't know yet.
+4. Save the idea-council verdict to docs/DECISIONS.md as the first entry. No frameworks or app code yet. Go to Phase 2.
+
+## PHASE 2 — REQUIREMENTS
+5. Ask me up to 10 questions in ONE message, only ones that change what you'd build (users, must-have features, platform, data, login, integrations/APIs, payments, hosting, budget, deadline). Put your recommended default next to each so I can just reply "defaults". Then STOP and wait.
+6. Look up the current stable versions of what you plan to use (don't trust memory). Then write:
+   - docs/PRD.md: problem, target users, goals and non-goals, user stories, MVP scope (in/out), numbered requirements FR-1, FR-2… each with Given/When/Then acceptance criteria, non-functional requirements (performance, security, privacy, accessibility, SEO if web), success metrics, risks (include the Skeptic's and Investor's top concerns and the Judge's conditions), open questions.
+   - docs/ARCHITECTURE.md: stack with a one-line "why" per pick, a Mermaid diagram, folder structure, data model, API/routes, integrations, auth, env vars, testing strategy (unit/integration/e2e + tools), deployment plan and rough monthly cost.
+   - docs/ROADMAP.md: milestones (M0 Setup → M1 MVP → M2 Launch → Later) split into small checkbox tasks, each doable in one session and tagged with its FR number. Put the Judge's "cheapest next test" in M0 if we haven't done it yet.
+   - docs/DECISIONS.md: decision log (date, decision, why, alternatives).
+   - docs/PROGRESS.md: daily log, newest on top (date, done, next, blockers).
+   - docs/roadmap.html: a visual progress page built from ROADMAP.md (milestones, task checkboxes, % done). Publish it as a private artifact and put the link in CLAUDE.md; when ROADMAP.md changes, update it and republish.
+   Update CLAUDE.md with the real overview, stack and commands. Give me a 5-line summary, then STOP until I say "approved" or send changes.
+
+## PHASE 3 — BUILD THE TEAM
+7. Subagents, one file each at .claude/agents/<name>.md. YAML frontmatter must start on line 1: name, description, tools, model: sonnet (owner rule: every subagent runs on Sonnet). Keep each description to 1–2 specific lines (it decides when you delegate; add "Use proactively" where it fits). The body is a focused system prompt: role, steps, rules, output format. Don't reuse the idea-council agent names (believer, skeptic, investor, judge). Core team:
+   - researcher: web research (current docs, versions, APIs, error messages, best practices). Returns a short summary with links. Tools: Read, Grep, Glob, WebSearch, WebFetch. (Codebase search is already covered by the built-in Explore agent.)
+   - planner: turns a feature or bug into a step-by-step plan (files to touch, risks, tests to write). Reads PRD and ARCHITECTURE first. Tools: Read, Grep, Glob.
+   - developer: builds one planned task at a time with small, focused changes that follow CLAUDE.md. All tools (leave out the tools line). Add memory: project.
+   - tester: writes and runs unit/integration/e2e tests and finds root causes. Never weakens a test just to make it pass. Tools: Read, Write, Edit, Bash, Grep, Glob. Add memory: project.
+   - reviewer: reviews the diff for bugs, security (secrets, injection, auth), performance and readability. Splits findings into must-fix and nice-to-have. Never edits files. Tools: Read, Grep, Glob, Bash.
+   - doc-writer: keeps README, docs/, CHANGELOG.md and CLAUDE.md in sync with the code. Tools: Read, Write, Edit, Grep, Glob.
+   - devops: git, GitHub, CI, environment setup, deployment. Tools: Read, Write, Edit, Bash, Grep, Glob.
+   - roadmap-agent: manages milestones and docs/ROADMAP.md — breaks epics into small checkbox tasks tagged with FR numbers, re-orders priorities, ticks completed work, suggests the next task. Use proactively at start and end of day. Tools: Read, Write, Edit, Grep, Glob.
+   Then add up to 3 specialists this project really needs (e.g. ui-designer, database, api-integration, security, payments, mobile, ai-integration) and tell me why.
+8. Community skills: use the find-skills skill to search for skills that fit the approved stack and features (e.g. the framework, testing, UI, database, deployment). Show me the top matches with install counts and source, max 6, preferring official sources and 1K+ installs. Wait for my pick. Install what I pick at project level (into .claude/skills/, NOT global with -g) so they're committed with the repo, and list them in CLAUDE.md under "Agents, commands & skills". Never install a skill I didn't approve.
+9. Workflow commands as skills at .claude/skills/<name>/SKILL.md, with a description in the frontmatter (plus argument-hint if it takes input; use $ARGUMENTS in the body). Add disable-model-invocation: true to /start-day, /ship, /backup and /end-day so only I trigger them. Leave that flag off /feature, /bugfix and /qa so you use them yourself whenever I ask for a feature, a fix or a check. Don't overwrite any skill installed in step 8; if a name clashes, ask me.
+   - /start-day: read docs/PROGRESS.md and docs/ROADMAP.md, check git status, the last 10 commits and the latest CI runs (skip what doesn't exist yet). Tell me where we are in 8 lines max and suggest today's top 3 tasks. Wait for my pick.
+   - /feature <what>: branch feat/<name> → planner → show me the plan and wait for OK → developer → tester (max 3 fix rounds, then stop and tell me) → reviewer → fix must-fixes → doc-writer → conventional commit → push.
+   - /bugfix <what>: branch fix/<name> → reproduce → failing test first → root cause → fix → full suite green → commit "fix: …" → push.
+   - /qa: tester + reviewer on the current branch and uncommitted changes. Report only, change nothing.
+   - /ship: open a PR to main with gh, wait for CI, squash-merge when green, delete the branch, pull main.
+   - /backup: quick save. Check that no secrets or huge files are staged, commit (prefix wip: if unfinished), push the current branch.
+   - /end-day: add today's entry at the top of PROGRESS.md, tick finished ROADMAP tasks, update CHANGELOG.md (and CLAUDE.md if commands or structure changed), run the tests, commit and push. Never leave work unpushed. If tests fail, push to the branch as wip: and say so, never to main.
+   Add project-specific commands if the stack needs them (e.g. /deploy, /db-migrate). Don't reuse built-in names (/plan, /review, /debug, /run, /verify, /status, /init) or /evaluate.
+10. Scaffold the app with the approved stack using its official generator (if it needs an empty folder, generate in a temp folder and move the files in). Add the test runner, linter/formatter, one passing smoke test, .env.example, and .github/workflows/ci.yml (install → lint → test on every push and PR). Start the app once and run the tests to prove they work, then put the exact commands in CLAUDE.md.
+
+## PHASE 4 — GITHUB BACKUP
+11. Run `gh auth status`. If gh isn't installed or I'm not logged in, give me the exact commands for my OS (I'm on Windows, PowerShell) and wait.
+12. Commit everything ("chore: project setup"), then run `gh repo create <folder-name> --private --source=. --remote=origin --push` with a one-line description from the PRD. Show me the repo URL.
+13. Finish with a short recap: the idea-council verdict, what you created, the agents, the installed skills, the commands, and the first roadmap task. Remind me to restart Claude Code so it loads the new agents, skills and commands, then run /start-day.
+
+## DAILY WORKFLOW (put in CLAUDE.md)
+- Start every session with /start-day. End it with /end-day.
+- One task at a time: plan → build → test → review → document → commit → push.
+- Before a task that needs know-how we don't have, check find-skills for a matching skill; show me options before installing.
+- main always works. New work goes on feat/… or fix/… branches and reaches main through /ship.
+- Hand research, test runs and reviews to subagents so the main chat stays clean.
+- Conventional commits: feat, fix, docs, test, refactor, chore.
+- New decision → DECISIONS.md. Scope change → update PRD and ROADMAP first. Big new feature idea → run /evaluate on it first.
+
+## GOLDEN RULES (put in CLAUDE.md)
+- Never commit or print secrets. Keys live in .env (git-ignored); keep .env.example updated with placeholders.
+- Ask me before: adding dependencies or skills not in ARCHITECTURE.md / CLAUDE.md, deleting files, changing the database schema, force-pushing, or anything that costs money.
+- Never say "done" or "it works" unless you ran it and saw it pass.
+- Definition of Done: tests pass, lint is clean, reviewer's must-fixes are fixed, docs and CHANGELOG are updated, work is committed and pushed.
+- Unsure what I want? Ask. Something you can decide yourself? Pick a sensible default and log it in DECISIONS.md.
+- If a task gets bigger than planned, stop and re-plan with me.
+- Prefer simple, proven, well-supported tech. Keep CLAUDE.md short and current.
+
+
+## MY PROJECT
+Name: Flaky Test Detective (repo name: flaky-test-detective)
+
+What it is: a tool for SDETs / QA engineers that finds flaky tests. You drop in test result reports from several CI runs (JUnit XML first — Playwright, Cypress, pytest, Maven Surefire and TestNG all export it — then Playwright JSON and Cucumber JSON). It merges them by test ID and shows:
+- Flaky tests: the same test passed and failed on the same commit/branch, or flips pass↔fail across runs. Each gets a flakiness score (fail rate, number of flips, how recent).
+- Failure clusters: groups failures by normalized error message / stack trace, so "47 failures" becomes "3 root causes" (timeouts, element not found, network, assertion).
+- Slowest tests and duration spread (tests whose time varies a lot are often flaky).
+- Per-test history: a pass/fail timeline across runs.
+- Export: a Markdown report (for a PR or Jira ticket) and a quarantine list.
+
+Who it's for: me first (SDET: Selenium, Cucumber, REST Assured, Playwright), then QA engineers and dev teams who have flaky CI but no budget for paid tools (BuildPulse, Trunk, Datadog Test Optimization, Currents).
+
+Key idea / how it's different: local-first and private. The web app runs fully in the browser: reports are parsed on the device and nothing is uploaded, with no account and no server (same idea as my H3samBot). Free and open source.
+
+Later (not MVP):
+- A GitHub Action / CLI (`npx flaky-test-detective ./reports`) that comments a flaky-test summary on PRs, reusing the same parser core.
+- A Claude Code skill that reads the report and suggests fixes for the top flaky tests.
+- Fetching artifacts straight from GitHub Actions runs.
+
+Fits my portfolio: shows my SDET skills plus modern full-stack work. Sample reports from my own repos (sdet-playwright-ts-template, sdet-bdd-framework-template, MyFrameWorkTemp) can be the demo data.
+
+My default preferences (confirm in Phase 2): Next.js + TypeScript web app on Vercel, a parser core as a pure TS package with heavy unit tests, Vitest + Playwright, IndexedDB for keeping past uploads on the device, a polished, non-generic UI.
