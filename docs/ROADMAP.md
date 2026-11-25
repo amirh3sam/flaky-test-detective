@@ -7,7 +7,8 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 - [x] Competitor check (Judge's cheapest next test): Allure 3 tested with history on 24 real Kafka runs; Flakiness.io tested locally only (owner skipped the account/upload test). Gate **passed narrowly by owner decision**: 1 hard + 2 soft gaps, see `docs/COMPETITORS.md`. (FR-15)
   - Still open: the Flakiness.io account test (skipped). Covered by the M2 re-check task.
-- [ ] Collect real fixtures: run sdet-playwright-ts-template, sdet-bdd-framework-template and MyFrameWorkTemp 10+ times with planted flaky tests, plus one public repo's artifacts, including the 3 Kafka Gradle retry flakes from the competitor check (FR-2, FR-10)
+- [x] Collect real fixtures: Kafka Gradle retry flakes (24 runs), sdet-playwright-ts-template with planted flaky tests (22 runs), one Surefire + Cucumber report from sdet-bdd-framework-template. 5 sets in `packages/core/fixtures/` (FR-2, FR-10)
+- [ ] More fixtures: sdet-bdd-framework-template and MyFrameWorkTemp 10+ runs with planted flaky tests (needs Maven installed; owner OK) (FR-2, FR-10)
 - [ ] Spike, max 1 h: can the browser download a GitHub Actions artifact (direct / via the redirect URL / via a relay)? Log the result in DECISIONS (FR-11)
 - [x] Phase 3: agents, community skills, workflow commands
 - [x] Scaffold the npm-workspaces monorepo (apps/web, packages/core, packages/cli) + Biome + Vitest + Playwright + one smoke test

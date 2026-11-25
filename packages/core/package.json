@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "tsup src/index.ts --format esm --clean",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
     "fast-xml-parser": "5.12.1",

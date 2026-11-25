@@ -9,7 +9,8 @@ Newest on top.
   - CI workflow written. Private GitHub repo created and pushed (Phase 4).
   - M0 competitor check: Allure 3 tested on 24 real Kafka runs (0 of 3 retry flakes flagged). Flakiness.io account test skipped by the owner. Gate **passed narrowly** (see COMPETITORS.md).
   - Added Flaky Test Detective to the "Currently building" section on amirhesambadiei.com (deployed).
-- **Next:** `/ship` the competitor branch, then M0: collect real fixtures (Kafka retry flakes + owner's template repos).
+  - Competitor check merged (PR #1). Fixtures collected: 240 real reports in 5 sets (Kafka, Playwright template with planted flaky tests, BDD Surefire). Found that Playwright's JUnit hides retry-passes.
+- **Next:** M0 spike: browser download of GitHub Actions artifacts (FR-11). Vercel setup needs the owner's login.
 - **Blockers:** none. Note: TS 7 misses Next's generated global types (see DECISIONS).
 
 ## 2026-11-20

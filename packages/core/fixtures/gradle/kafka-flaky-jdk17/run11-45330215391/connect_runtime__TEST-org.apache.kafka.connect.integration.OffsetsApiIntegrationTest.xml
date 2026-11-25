@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.kafka.connect.integration.OffsetsApiIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-24T05:30:03.130Z" hostname="runnervm0hi8g" time="60.27">
+  <properties/>
+  <testcase name="testAlterSinkConnectorOffsetsDifferentKafkaClusterTargeted()" classname="org.apache.kafka.connect.integration.OffsetsApiIntegrationTest" time="46.369"/>
+  <testcase name="testResetSinkConnectorOffsetsOverriddenConsumerGroupId()" classname="org.apache.kafka.connect.integration.OffsetsApiIntegrationTest" time="8.468"/>
+  <testcase name="testGetSinkConnectorOffsetsDifferentKafkaClusterTargeted()" classname="org.apache.kafka.connect.integration.OffsetsApiIntegrationTest" time="5.387"/>
+  <system-out><![CDATA[[2026-11-24 05:30:06,358] INFO Created unified SSL config - KeyStore: /tmp/serverKS17035062048109148275.jks, TrustStore: /tmp/kafka.server.truststore18321479102156874278.jks (org.apache.kafka.common.test.SslManager:52)
+[2026-11-24 05:30:06,863] INFO Registered `kafka:type=kafka.Log4jController` MBean (org.apache.kafka.server.logger.Log4jControllerRegistration:45)
+Bootstrap metadata: BootstrapMetadata(records=[ApiMessageAndVersion(FeatureLevelRecord(name='metadata.version', featureLevel=35) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='eligible.leader.replicas.version', featureLevel=1) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='group.version', featureLevel=1) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='share.version', featureLevel=2) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='streams.version', featureLevel=1) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='transaction.version', featureLevel=2) at version 0)], metadataVersionLevel=35, source=format command)
+Formatting metadata directory /tmp/kafka-865470166725233083/combined_0_0 with metadata.version 4.5-IV1.
+[2026-11-24 05:30:09,588] INFO CONTROLLER: resolved ephemeral port to 35073 (org.apache.kafka.metadata.ListenerInfo:271)
+[2026-11-24 05:30:09,611] INFO authorizerStart completed for endpoint CONTROLLER. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures:168)
+[2026-11-24 05:30:09,781] INFO [LogLoader partition=__cluster_metadata-0, dir=/tmp/kafka-865470166725233083/combined_0_0] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog:2589)
+[2026-11-24 05:30:09,782] INFO [LogLoader partition=__cluster_metadata-0, dir=/tmp/kafka-865470166725233083/combined_0_0] Reloading from producer snapshot and rebuilding producer state from offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog:2611)
+[2026-11-24 05:30:09,782] INFO [LogLoader partition=__cluster_metadata-0, dir=/tmp/kafka-865470166725233083/combined_0_0] Producer state recovery took 0ms for snapshot load and 0ms for segment recovery from offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog:2647)
+[2026-11-24 05:30:09,816] INFO [RaftLog partition=__cluster_metadata-0] Initialized snapshots with IDs [OffsetAndEpoch[offset=0, epoch=0]] from /tmp/kafka-865470166725233083/combined_0_0/__cluster_metadata-0 (org.apache.kafka.raft.internals.KafkaRaftLog:794)
+[2026-11-24 05:30:09,901] INFO [raft-expiration-reaper]: Starting (org.apache.kafka.raft.TimingWheelExpirationService$ExpiredOperationReaper:133)
+[2026-11-24 05:30:09,937] INFO [RaftManager id=0] Reading KRaft snapshot and log as part of the initialization (org.apache.kafka.raft.KafkaRaftClient:508)
+[2026-11-24 05:30:09,947] INFO [RaftManager id=0] Loading snapshot (OffsetAndEpoch[offset=0, epoch=0]) since log start offset (0) is greater than the internal listener's next offset (-1) (org.apache.kafka.raft.internals.KRaftControlRecordStateMachine:273)
+[2026-11-24 05:30:09,958] INFO [RaftManager id=0] Starting voters are VoterSet(voters={0=VoterNode(voterKey=ReplicaKey(id=0, directoryId=<undefined>), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=localhost/<unresolved>:35073}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:0])}) (org.apache.kafka.raft.KafkaRaftClient:510)
+[2026-11-24 05:30:09,980] INFO [RaftManager id=0] Starting request manager with static voters: [localhost:35073 (id: 0 rack: null isFenced: false)] (org.apache.kafka.raft.KafkaRaftClient:536)
+[... 29990 lines trimmed for the fixture ...]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

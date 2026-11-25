@@ -1,0 +1,51 @@
+<testsuites id="" name="" tests="8" failures="1" skipped="0" errors="0" time="4.450646">
+<testsuite name="api\users.api.spec.ts" timestamp="2026-11-25T23:23:30.662Z" hostname="chromium" tests="2" failures="0" skipped="0" time="0.66" errors="0">
+<testcase name="REST API Contract &amp; Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object" classname="api\users.api.spec.ts" time="0.295">
+</testcase>
+<testcase name="REST API Contract &amp; Payload Verification @api @smoke › POST /users creates a new user record and returns status 201" classname="api\users.api.spec.ts" time="0.365">
+</testcase>
+</testsuite>
+<testsuite name="planted\flaky.spec.ts" timestamp="2026-11-25T23:23:30.662Z" hostname="chromium" tests="3" failures="1" skipped="0" time="1.115" errors="0">
+<testcase name="Planted flaky @planted › random failure ~30% of attempts" classname="planted\flaky.spec.ts" time="0.016">
+</testcase>
+<testcase name="Planted flaky @planted › race against a tight timeout" classname="planted\flaky.spec.ts" time="1.093">
+</testcase>
+<testcase name="Planted flaky @planted › always fails (not flaky, consistently failing)" classname="planted\flaky.spec.ts" time="0.006">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium\error-context.md]]
+]]>
+</system-out>
+<failure message="planted permanent failure" type="expect.toBe">
+<![CDATA[  [chromium] › planted\flaky.spec.ts:16:3 › Planted flaky @planted › always fails (not flaky, consistently failing) 
+
+    Error: planted permanent failure
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      15 |
+      16 |   test('always fails (not flaky, consistently failing)', () => {
+    > 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);
+         |                                                ^
+      18 |   });
+      19 | });
+      20 |
+        at C:\work\pw-template\tests\planted\flaky.spec.ts:17:48
+
+    Error Context: ..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium\error-context.md
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="ui\login.spec.ts" timestamp="2026-11-25T23:23:30.662Z" hostname="chromium" tests="3" failures="0" skipped="0" time="4.982" errors="0">
+<testcase name="User Authentication Suite @regression › Successful login with valid credentials @smoke" classname="ui\login.spec.ts" time="1.423">
+</testcase>
+<testcase name="User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative" classname="ui\login.spec.ts" time="1.756">
+</testcase>
+<testcase name="User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative" classname="ui\login.spec.ts" time="1.803">
+</testcase>
+</testsuite>
+</testsuites>

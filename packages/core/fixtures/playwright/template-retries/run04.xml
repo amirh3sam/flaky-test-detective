@@ -1,0 +1,112 @@
+<testsuites id="" name="" tests="8" failures="1" skipped="0" errors="0" time="5.639887000000001">
+<testsuite name="api\users.api.spec.ts" timestamp="2026-11-25T23:21:32.804Z" hostname="chromium" tests="2" failures="0" skipped="0" time="0.644" errors="0">
+<testcase name="REST API Contract &amp; Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object" classname="api\users.api.spec.ts" time="0.281">
+</testcase>
+<testcase name="REST API Contract &amp; Payload Verification @api @smoke › POST /users creates a new user record and returns status 201" classname="api\users.api.spec.ts" time="0.363">
+</testcase>
+</testsuite>
+<testsuite name="planted\flaky.spec.ts" timestamp="2026-11-25T23:21:32.804Z" hostname="chromium" tests="3" failures="1" skipped="0" time="1.403" errors="0">
+<testcase name="Planted flaky @planted › random failure ~30% of attempts" classname="planted\flaky.spec.ts" time="0.033">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-a0a28-ndom-failure-30-of-attempts-chromium\error-context.md]]
+
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-a0a28-ndom-failure-30-of-attempts-chromium-retry1\trace.zip]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Planted flaky @planted › race against a tight timeout" classname="planted\flaky.spec.ts" time="1.312">
+</testcase>
+<testcase name="Planted flaky @planted › always fails (not flaky, consistently failing)" classname="planted\flaky.spec.ts" time="0.058">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium\error-context.md]]
+
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry1\error-context.md]]
+
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry1\trace.zip]]
+
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry2\error-context.md]]
+]]>
+</system-out>
+<failure message="planted permanent failure" type="expect.toBe">
+<![CDATA[  [chromium] › planted\flaky.spec.ts:16:3 › Planted flaky @planted › always fails (not flaky, consistently failing) 
+
+    Error: planted permanent failure
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      15 |
+      16 |   test('always fails (not flaky, consistently failing)', () => {
+    > 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);
+         |                                                ^
+      18 |   });
+      19 | });
+      20 |
+        at C:\work\pw-template\tests\planted\flaky.spec.ts:17:48
+
+    Error Context: ..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: planted permanent failure
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      15 |
+      16 |   test('always fails (not flaky, consistently failing)', () => {
+    > 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);
+         |                                                ^
+      18 |   });
+      19 | });
+      20 |
+        at C:\work\pw-template\tests\planted\flaky.spec.ts:17:48
+
+    Error Context: ..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: planted permanent failure
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      15 |
+      16 |   test('always fails (not flaky, consistently failing)', () => {
+    > 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);
+         |                                                ^
+      18 |   });
+      19 | });
+      20 |
+        at C:\work\pw-template\tests\planted\flaky.spec.ts:17:48
+
+    Error Context: ..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry2\error-context.md
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="ui\login.spec.ts" timestamp="2026-11-25T23:21:32.804Z" hostname="chromium" tests="3" failures="0" skipped="0" time="6.937" errors="0">
+<testcase name="User Authentication Suite @regression › Successful login with valid credentials @smoke" classname="ui\login.spec.ts" time="1.713">
+</testcase>
+<testcase name="User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative" classname="ui\login.spec.ts" time="2.687">
+</testcase>
+<testcase name="User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative" classname="ui\login.spec.ts" time="2.537">
+</testcase>
+</testsuite>
+</testsuites>

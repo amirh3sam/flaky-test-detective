@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.amir.bdd.runners.CukesRunner" time="18.664" tests="3" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="java.runtime.version" value="17.0.11+7-LTS-207"/>
+    <property name="file.encoding" value="Cp1252"/>
+    <property name="browser" value="chrome-headless"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="java.version" value="17.0.11"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+  </properties>
+  <testcase name="Successful login with valid credentials from configuration" classname="User Authentication (Login Functionality)" time="8.263">
+    <system-out><![CDATA[
+@regression @smoke
+Scenario: Successful login with valid credentials from configuration     &amp#27;[90m# features/login.feature:11&amp#27;[0m
+▶ Starting Scenario: Successful login with valid credentials from configuration
+  &amp#27;[32mGiven &amp#27;[0m&amp#27;[32mthe user is on the login page&amp#27;[0m                                    &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_user_is_on_the_login_page()&amp#27;[0m
+  &amp#27;[32mWhen &amp#27;[0m&amp#27;[32mthe user logs in with valid credentials from configuration&amp#27;[0m        &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_user_logs_in_with_valid_credentials_from_configuration()&amp#27;[0m
+  &amp#27;[32mThen &amp#27;[0m&amp#27;[32mthe flash message should contain &amp#27;[0m&amp#27;[32m&amp#27;[1m"You logged into a secure area!"&amp#27;[0m &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_flash_message_should_contain(java.lang.String)&amp#27;[0m
+]]></system-out>
+    <system-err><![CDATA[Nov 06, 2026 9:07:07 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 156
+Nov 06, 2026 9:07:07 AM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 156.0.8078.80. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.26.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+]]></system-err>
+  </testcase>
+  <testcase name="Example #1.1" classname="Examples" time="3.563">
+    <system-out><![CDATA[
+@regression @negative
+Scenario Outline: Unsuccessful login with invalid credentials (Data-Driven)       &amp#27;[90m# features/login.feature:22&amp#27;[0m
+▶ Starting Scenario: Unsuccessful login with invalid credentials (Data-Driven)
+  &amp#27;[32mGiven &amp#27;[0m&amp#27;[32mthe user is on the login page&amp#27;[0m                                             &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_user_is_on_the_login_page()&amp#27;[0m
+  &amp#27;[32mWhen &amp#27;[0m&amp#27;[32mthe user enters username &amp#27;[0m&amp#27;[32m&amp#27;[1m"invalidUser"&amp#27;[0m&amp#27;[32m and password &amp#27;[0m&amp#27;[32m&amp#27;[1m"SuperSecretPassword!"&amp#27;[0m &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_user_enters_username_and_password(java.lang.String,java.lang.String)&amp#27;[0m
+  &amp#27;[32mThen &amp#27;[0m&amp#27;[32mthe flash message should contain &amp#27;[0m&amp#27;[32m&amp#27;[1m"Your username is invalid!"&amp#27;[0m               &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_flash_message_should_contain(java.lang.String)&amp#27;[0m
+]]></system-out>
+    <system-err><![CDATA[Nov 06, 2026 9:07:10 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 156
+Nov 06, 2026 9:07:10 AM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 156.0.8078.80. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.26.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+]]></system-err>
+  </testcase>
+  <testcase name="Example #1.2" classname="Examples" time="5.972">
+    <system-out><![CDATA[
+@regression @negative
+Scenario Outline: Unsuccessful login with invalid credentials (Data-Driven) &amp#27;[90m# features/login.feature:23&amp#27;[0m
+▶ Starting Scenario: Unsuccessful login with invalid credentials (Data-Driven)
+  &amp#27;[32mGiven &amp#27;[0m&amp#27;[32mthe user is on the login page&amp#27;[0m                                       &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_user_is_on_the_login_page()&amp#27;[0m
+  &amp#27;[32mWhen &amp#27;[0m&amp#27;[32mthe user enters username &amp#27;[0m&amp#27;[32m&amp#27;[1m"tomsmith"&amp#27;[0m&amp#27;[32m and password &amp#27;[0m&amp#27;[32m&amp#27;[1m"wrongPassword123"&amp#27;[0m  &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_user_enters_username_and_password(java.lang.String,java.lang.String)&amp#27;[0m
+  &amp#27;[32mThen &amp#27;[0m&amp#27;[32mthe flash message should contain &amp#27;[0m&amp#27;[32m&amp#27;[1m"Your password is invalid!"&amp#27;[0m         &amp#27;[90m# com.amir.bdd.step_definitions.LoginStepDefs.the_flash_message_should_contain(java.lang.String)&amp#27;[0m
+]]></system-out>
+    <system-err><![CDATA[Nov 06, 2026 9:07:14 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 156
+Nov 06, 2026 9:07:14 AM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 156.0.8078.80. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.26.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+]]></system-err>
+  </testcase>
+</testsuite>

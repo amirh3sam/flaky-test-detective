@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.kafka.controller.QuorumControllerTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-25T05:11:41.192Z" hostname="runnervm0hi8g" time="2.534">
+  <properties/>
+  <testcase name="testMinIsrUpdateWithElr()" classname="org.apache.kafka.controller.QuorumControllerTest" time="2.448"/>
+  <system-out><![CDATA[[2026-11-25 05:11:41,362] INFO Elected new leader: LeaderAndEpoch[leaderId=OptionalInt[0], epoch=1]. (org.apache.kafka.controller.MockRaftClient$SharedLogData:283)
+[2026-11-25 05:11:41,369] DEBUG append(batch=LeaderChangeBatch(newLeader=LeaderAndEpoch[leaderId=OptionalInt[0], epoch=1]), nextEndOffset=0) (org.apache.kafka.controller.MockRaftClient$SharedLogData:260)
+[2026-11-25 05:11:41,377] DEBUG [MockRaftClient 0] Node 0: running log check. (org.apache.kafka.controller.MockRaftClient:475)
+[2026-11-25 05:11:42,212] INFO [QuorumController id=0] Registering periodic task maybeFenceStaleBroker to run every 37 ms (org.apache.kafka.controller.PeriodicTaskControlManager:167)
+[2026-11-25 05:11:42,213] INFO [QuorumController id=0] Registering periodic task electUnclean to run every 300000 ms (org.apache.kafka.controller.PeriodicTaskControlManager:167)
+[2026-11-25 05:11:42,213] INFO [QuorumController id=0] Registering periodic task expireDelegationTokens to run every 300000 ms (org.apache.kafka.controller.PeriodicTaskControlManager:167)
+[2026-11-25 05:11:42,214] INFO [QuorumController id=0] Registering periodic task generatePeriodicPerformanceMessage to run every 60000 ms (org.apache.kafka.controller.PeriodicTaskControlManager:167)
+[2026-11-25 05:11:42,215] DEBUG [QuorumController id=0] Creating in-memory snapshot -1 (org.apache.kafka.timeline.SnapshotRegistry:232)
+[2026-11-25 05:11:42,215] INFO [QuorumController id=0] Creating new QuorumController with clusterId ipxKWseTRJOt7tuOOik4Wg (org.apache.kafka.controller.QuorumController:1656)
+[2026-11-25 05:11:42,216] INFO [MockRaftClient 0] Node 0: registered MetaLogListener 661412623 (org.apache.kafka.controller.MockRaftClient:633)
+[2026-11-25 05:11:42,217] DEBUG [MockRaftClient 0] Node 0: running log check. (org.apache.kafka.controller.MockRaftClient:475)
+[2026-11-25 05:11:42,242] DEBUG [MockRaftClient 0] Node 0: Executing handleLeaderChange LeaderAndEpoch[leaderId=OptionalInt[0], epoch=1] (org.apache.kafka.controller.MockRaftClient:517)
+[2026-11-25 05:11:42,248] DEBUG [QuorumController id=0] Executing handleLeaderChange[1]. (org.apache.kafka.controller.QuorumController:619)
+[2026-11-25 05:11:42,248] INFO [QuorumController id=0] In the new epoch 1, the leader is (none). (org.apache.kafka.controller.QuorumController:1124)
+[2026-11-25 05:11:42,248] DEBUG [QuorumController id=0] Processed handleLeaderChange[1] in 601 us (org.apache.kafka.controller.QuorumController:549)
+[... 297 lines trimmed for the fixture ...]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

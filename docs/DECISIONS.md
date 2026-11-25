@@ -4,6 +4,18 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-25 — Fixtures
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | Fixtures are real reports, cleaned by a script: personal paths replaced, Surefire properties allow-listed, `system-out/err` trimmed to 15 lines. Failures untouched | Real data, small repo (170 MB → 1.7 MB), no personal data | Synthetic reports; commit raw |
+| 2 | Playwright adapter must detect retry-pass from `-retryN` attachment paths in `<system-out>` | Playwright's JUnit reporter shows only the final result: a retry-pass is a plain pass | Ignore Playwright retries; require the JSON reporter |
+| 3 | `packages/core/fixtures/**/*.xml -text` in .gitattributes | Git must never change fixture bytes (line endings) | Normalise to LF |
+| 4 | Core typecheck split: `tsconfig.json` (src, no Node types) + `tsconfig.test.json` (src + test, Node types) | Keeps `src` pure while tests can read fixture files | Node types everywhere |
+| 5 | A fixtures test guards validity, no personal data, total counts (615 cases, 38 failures) and the known Kafka flake locations | Stops silent edits or leaks | No guard |
+| 6 | MyFrameWorkTemp and 10+ BDD runs postponed to a new task | Maven isn't installed; installing tools needs the owner's OK | Install Maven now |
+
+---
+
 ## 2026-11-25 — M0 competitor gate: passed narrowly
 - **Decision:** go ahead with M1. Owner skipped the Flakiness.io account test; the gate was judged on Allure (tested on 24 real Kafka runs) and Flakiness.io's local converter plus docs. Details: `docs/COMPETITORS.md`.
 - **Why:** 3 gaps. (1) Allure flagged 0 of 3 real retry-pass flakes (verified). (2) Nothing tested gives local cross-run flaky detection without an account or upload. (3) Both need manual, run-by-run work to analyse CI history you already have (Allure: a script generating in order; Flakiness.io: one upload per run with `--commit-id`). Gap 4 (automatic root-cause grouping) is unverified and not counted.
