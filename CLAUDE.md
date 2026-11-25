@@ -102,6 +102,6 @@ StartupPrompt.txt  the setup brief this project was started from
 - `docs/ARCHITECTURE.md` — stack, data model, algorithms, deploy
 - `docs/ROADMAP.md` — milestones and tasks
 - `docs/roadmap.html` — visual progress page, published at https://claude.ai/artifact/7S7mtsokeNCeoxHmwFpYCH (slug `341899d2-0d7b-41c4-8dc1-79212519a7e2`). When ROADMAP.md changes, update the `M` data block in it and republish.
-- `docs/COMPETITORS.md` — M0 comparison with Flakiness.io / Allure (TBD)
+- `docs/COMPETITORS.md` — M0 comparison with Flakiness.io / Allure (draft: Allure done, Flakiness.io cross-run pending)
 - `docs/DECISIONS.md` — decision log
 - `docs/PROGRESS.md` — daily log
