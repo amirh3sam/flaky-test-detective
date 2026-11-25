@@ -1,6 +1,6 @@
 # Competitor check — Flakiness.io and Allure (M0, FR-15)
 
-Status: **draft, 2026-11-25.** Allure tested hands-on. Flakiness.io tested locally only; cross-run needs an account (see "Still to do").
+Status: **done, 2026-11-25. Gate: PASSED (narrowly).** Allure tested hands-on. Flakiness.io tested locally only; owner chose to skip the account-based cross-run test.
 Gate (Judge's condition): find **3 things they miss**, or stop and rethink.
 
 ## Test data
@@ -41,12 +41,21 @@ How tested: `flakiness-junit-xml --disable-upload --commit-id <sha> <run-folder>
 3. **Analysing history you already have.** Both tools build history going forward from when you wire them into CI. Loading 12 past runs into Allure took a hand-written script (generate in order, carry the history file). ⚠️ verified for Allure; for Flakiness.io, old runs can be uploaded one by one with `--commit-id`, so it's manual, not impossible
 4. **Automatic failure grouping by root cause.** Allure needs manual regex categories. Flakiness.io: unknown. ❓ to verify
 
-**Verdict for now:** 1 hard gap (Allure, verified), 2 softer gaps, 1 unverified. **Not yet enough to call the gate passed.** It depends on what Flakiness.io's cross-run view and error grouping really do.
+## Gate verdict: PASSED, narrowly (owner decision 2026-11-25: judge on what we have)
+Gaps 1–3 count; gap 4 does not (unverified).
+- **Gap 1 is hard and verified:** a local, retry-aware flaky detector finds what Allure misses on real data.
+- **Gaps 2 and 3 are real but soft:** Flakiness.io is free and self-hostable, so it's "no account, no upload, no CI change" versus "some setup", not "possible" versus "impossible".
+- The Judge's DON'T BUILD trigger ("Flakiness.io's free viewer already merges several JUnit runs and groups failures with almost no setup") was **not met** as far as we could check: its local viewer shows one report, and cross-run analysis needs an upload.
 
-## Still to do
-- [ ] Flakiness.io cross-run test: free account (GitHub login), upload the 24 runs with their commit SHAs, and check whether the 3 flakes are flagged, how failures are grouped, and whether durations are tracked. **Needs the owner's OK** (account + uploading public Kafka data).
-- [ ] Check whether `flakiness show` sends report data to their server (browser network tab).
-- [ ] Second producer (pytest or Playwright JUnit), e.g. from the owner's template repos (overlaps with the fixtures task).
+**What this means for the product:**
+- **Lead with:** retry-aware flake detection, fully local, on CI history you already have (GitHub fetch / CLI bundle). Kafka-style retry flakes go in the sample data and the demo.
+- **Don't claim:** better detection than Flakiness.io. We haven't compared it. Compare honestly on setup, privacy and retries only.
+- **Risk stays open:** if Flakiness.io adds a local cross-run mode, gaps 2–3 shrink. Re-check before launch (M2).
+
+## Not done (owner skipped)
+- Flakiness.io cross-run test with an account and uploaded runs (flake flagging, error grouping, durations).
+- Whether `flakiness show` sends report data to their server.
+- A second producer (pytest or Playwright JUnit); covered later by the fixtures task.
 
 ## Lesson for our parser
 With DTD/entity processing turned off (safety), we must still decode the five built-in XML entities (`&lt; &gt; &amp; &quot; &apos;`) and numeric references, or we'll show `&lt;` like Allure. Add a test for it.

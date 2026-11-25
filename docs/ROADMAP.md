@@ -5,7 +5,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 ## M0 — Setup & validation
 
-- [ ] Competitor check (Judge's cheapest next test): load 10+ real JUnit runs into Flakiness.io and Allure with history, and write `docs/COMPETITORS.md` with 3 things they miss. **If fewer than 3, stop and rethink.** (FR-15)
+- [x] Competitor check (Judge's cheapest next test): load 10+ real JUnit runs into Flakiness.io and Allure with history, and write `docs/COMPETITORS.md` with 3 things they miss. **If fewer than 3, stop and rethink.** (FR-15)
 - [ ] Collect real fixtures: run sdet-playwright-ts-template, sdet-bdd-framework-template and MyFrameWorkTemp 10+ times with planted flaky tests, plus one public repo's artifacts (FR-2, FR-10)
 - [ ] Spike, max 1 h: can the browser download a GitHub Actions artifact (direct / via the redirect URL / via a relay)? Log the result in DECISIONS (FR-11)
 - [x] Phase 3: agents, community skills, workflow commands
