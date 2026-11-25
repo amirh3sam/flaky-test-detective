@@ -93,7 +93,7 @@ StartupPrompt.txt  the setup brief this project was started from
 
 ## Links
 
-- GitHub: TBD
+- GitHub: https://github.com/amirh3sam/flaky-test-detective (private)
 - Web: TBD
 
 ## Docs index
