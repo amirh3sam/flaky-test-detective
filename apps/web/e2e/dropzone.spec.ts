@@ -1,38 +1,11 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { strToU8, zipSync } from "fflate";
-
-const fixtures = join(__dirname, "..", "..", "..", "packages", "core", "fixtures");
-const retries = (n: number) =>
-  join(fixtures, "playwright", "template-retries", `run${String(n).padStart(2, "0")}.xml`);
-const five = [1, 2, 3, 4, 5];
-
-/** Fails the test on page errors and on any request that leaves the app's own origin. */
-function watch(page: Page, baseURL: string | undefined) {
-  const origin = new URL(baseURL ?? "http://localhost").origin;
-  const errors: string[] = [];
-  const outside: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("request", (r) => {
-    if (!r.url().startsWith(origin) && !r.url().startsWith("data:") && !r.url().startsWith("blob:"))
-      outside.push(r.url());
-  });
-  return () => {
-    expect(errors).toEqual([]);
-    // Report data never leaves the page: every request stayed on the app's own origin.
-    expect(outside).toEqual([]);
-  };
-}
+import { five, open, retries, watch } from "./helpers";
 
 /** A folder like `ci/run01/report.xml`, as a CI download would give. */
-// Wait for hydration: a drop or file pick before React attaches its handlers is lost.
-async function open(page: Page) {
-  await page.goto("/");
-  await page.locator('[data-testid="dropzone"][data-ready="true"]').waitFor();
-}
-
 function runFolder(): string {
   const root = mkdtempSync(join(tmpdir(), "ftd-"));
   for (const n of five) {

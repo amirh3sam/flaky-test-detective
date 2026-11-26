@@ -1,4 +1,4 @@
-import { MAX_SKIP_TEXT, singleLine } from "@ftd/core";
+import { MAX_SKIP_TEXT, singleLine } from "@/lib/core";
 
 export interface SkipRow {
   file: string;

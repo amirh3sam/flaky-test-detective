@@ -1,4 +1,4 @@
-import type { AnalysisResult, Verdict } from "@ftd/core";
+import type { AnalysisResult, Verdict } from "./core";
 
 const FLAKY: Verdict[] = ["flaky-same-commit", "flaky-retry", "flipped"];
 const STRENGTH: Partial<Record<Verdict, number>> = {

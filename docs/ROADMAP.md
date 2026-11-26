@@ -12,7 +12,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Spike, max 1 h: can the browser download a GitHub Actions artifact? **Yes, directly** (Chromium, Firefox, WebKit); no relay needed. See DECISIONS (FR-11)
 - [x] Phase 3: agents, community skills, workflow commands
 - [x] Scaffold the npm-workspaces monorepo (apps/web, packages/core, packages/cli) + Biome + Vitest + Playwright + one smoke test
-- [ ] CI workflow (lint → typecheck → test → build → e2e) + Vercel project + private GitHub repo
+- [ ] CI workflow (lint → typecheck → test → build → e2e) + Vercel project + private GitHub repo (Root Directory `apps/web`; on the first preview deploy verify the CSP hashes: `curl -I` must show real `'sha256-...'` in `script-src`, see DECISIONS "Security headers (CSP)" #3)
 
 ## M1 — MVP
 
@@ -35,7 +35,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Parse worker with comlink + progress (FR-1)
 - [x] Dropzone: files, folders, .zip (fflate), error list (FR-1)
 - [x] Remove the /dev/worker probe once the dropzone covers its e2e
-- [ ] Security headers + CSP (default-src 'self', worker-src 'self', connect-src 'self' + GitHub API, frame-ancestors 'none', no-referrer) with an e2e header test (privacy)
+- [x] Security headers + CSP (default-src 'self', worker-src 'self', connect-src 'self' + GitHub API, frame-ancestors 'none', no-referrer) with an e2e header test (privacy)
 - [x] IndexedDB projects/runs + reload keeps data + delete all (FR-13)
 - [ ] Project overview: Flaky tab with filters + verdict badges (FR-5)
 - [ ] Clusters tab (FR-6)

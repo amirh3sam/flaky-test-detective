@@ -1,6 +1,6 @@
-import type { AnalysisResult, AnalyzeProgress, AnalyzeRun, MergeResult } from "@ftd/core";
 import * as Comlink from "comlink";
 import type { ParseWorkerApi, SourcesResult } from "../worker/parse.worker";
+import type { AnalysisResult, AnalyzeProgress, AnalyzeRun, MergeResult } from "./core";
 import type { SourceInput } from "./prepare-sources";
 
 export interface Analyzer {
