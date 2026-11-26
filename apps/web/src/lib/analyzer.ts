@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalyzeProgress, AnalyzeRun } from "@ftd/core";
+import type { AnalysisResult, AnalyzeProgress, AnalyzeRun, MergeResult } from "@ftd/core";
 import * as Comlink from "comlink";
 import type { ParseWorkerApi, SourcesResult } from "../worker/parse.worker";
 import type { SourceInput } from "./prepare-sources";
@@ -14,6 +14,13 @@ export interface Analyzer {
     input: SourceInput,
     onProgress?: (progress: AnalyzeProgress) => void,
   ): Promise<SourcesResult>;
+  /** Recomputes scores, clusters and durations of saved data in the worker. */
+  analyzeSaved(stored: MergeResult): Promise<SourcesResult>;
+  /** Adds an import to saved data and analyzes the union; `duplicateRuns` were already saved. */
+  addToSaved(
+    stored: MergeResult,
+    added: MergeResult,
+  ): Promise<{ analysis: Omit<AnalysisResult, "skipped">; duplicateRuns: number }>;
   scope(): Promise<"worker" | "main">;
   /** Stops the worker and rejects calls still running; a later call starts a fresh worker. */
   dispose(): void;
@@ -76,6 +83,8 @@ export function createAnalyzer(): Analyzer {
           onProgress && Comlink.proxy(onProgress),
         ),
       ),
+    analyzeSaved: (stored) => guarded(() => start().analyzeSaved(stored)),
+    addToSaved: (stored, added) => guarded(() => start().addToSaved(stored, added)),
     scope: () => guarded(() => start().scope()),
     dispose: () => stop("The analysis was cancelled"),
   };

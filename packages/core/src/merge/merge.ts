@@ -23,7 +23,7 @@ export interface MergeOptions {
 /** Worst first. When one run holds the same test twice, the worst copy is the run's result. */
 const SEVERITY: Record<Status, number> = { error: 3, failed: 2, passed: 1, skipped: 0 };
 
-const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** "run2" before "run10": digit runs compare as numbers. */
 function compareNatural(a: string, b: string): number {
@@ -47,7 +47,7 @@ function compareNatural(a: string, b: string): number {
  * before run10); runs without a start time come last, ordered by label. The sort is stable, so
  * identical labels keep input order.
  */
-function compareRuns(a: Run, b: Run): number {
+export function compareRuns(a: Run, b: Run): number {
   if (a.startedAt !== undefined && b.startedAt !== undefined) {
     const diff = Date.parse(a.startedAt) - Date.parse(b.startedAt);
     if (diff !== 0) return diff;

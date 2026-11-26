@@ -15,6 +15,7 @@ export type {
   SkippedFile,
 } from "./analyze";
 export {
+  analyzeMerge,
   analyzeRuns,
   DEFAULT_MAX_FILES,
   DEFAULT_MAX_TOTAL_CHARS,
@@ -56,7 +57,13 @@ export { singleLine } from "./export/escape";
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
 export type { MergeOptions, MetaReport, RunFile, RunInput, RunMetaGuess } from "./merge";
-export { looksLikeSha, mergeRuns, normalizeTimestamp, runMetaFromFiles } from "./merge";
+export {
+  combineMerges,
+  looksLikeSha,
+  mergeRuns,
+  normalizeTimestamp,
+  runMetaFromFiles,
+} from "./merge";
 export * from "./model/schemas";
 export type * from "./model/types";
 export { adaptReport, detectProducer } from "./parse/adapters";

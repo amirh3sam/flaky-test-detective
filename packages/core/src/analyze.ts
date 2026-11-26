@@ -32,6 +32,8 @@ export interface AnalyzeOptions {
   maxFiles?: number;
   /** Total text length (UTF-16 units, about bytes for XML) past which files are skipped. Default `DEFAULT_MAX_TOTAL_CHARS`. */
   maxTotalChars?: number;
+  /** Project id on the merged runs. Default `mergeRuns`' own default. */
+  projectId?: string;
 }
 
 export const DEFAULT_MAX_FILES = 5000;
@@ -162,14 +164,27 @@ export function analyzeRuns(
     });
   }
 
-  const merge = withSignatures(mergeRuns(inputs));
+  return {
+    ...analyzeMerge(
+      withSignatures(
+        mergeRuns(inputs, options.projectId === undefined ? {} : { projectId: options.projectId }),
+      ),
+    ),
+    skipped,
+  };
+}
+
+/**
+ * Everything derived from a merge: scores, clusters, durations. Used after parsing and after
+ * loading saved data, so stored runs are the one source of truth and nothing derived is saved.
+ */
+export function analyzeMerge(merge: MergeResult): Omit<AnalysisResult, "skipped"> {
   const stats = scoreTests(merge);
   return {
     merge,
     stats,
     clusters: clusterFailures(merge).clusters,
     durations: durationStats(merge, stats),
-    skipped,
   };
 }
 
