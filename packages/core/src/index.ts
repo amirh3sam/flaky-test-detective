@@ -57,13 +57,32 @@ export {
 export { singleLine } from "./export/escape";
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
-export type { MergeOptions, MetaReport, RunFile, RunInput, RunMetaGuess } from "./merge";
+export type {
+  MergeOptions,
+  MetaReport,
+  ProjectFile,
+  RunFile,
+  RunInput,
+  RunMetaGuess,
+} from "./merge";
 export {
   combineMerges,
+  fromProjectFile,
   looksLikeSha,
+  MAX_PROJECT_FILE_CHARS,
+  MAX_PROJECT_RESULTS,
+  MAX_PROJECT_RUNS,
   mergeRuns,
   normalizeTimestamp,
+  PROJECT_FILE_EXTENSION,
+  PROJECT_FILE_FORMAT,
+  PROJECT_FILE_VERSION,
+  ProjectFileError,
+  ProjectFileSchema,
+  parseProjectFileText,
+  projectFileText,
   runMetaFromFiles,
+  toProjectFile,
 } from "./merge";
 export * from "./model/schemas";
 export type * from "./model/types";

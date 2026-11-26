@@ -15,6 +15,7 @@ import {
   quarantineCount,
   TOP_N_OPTIONS,
 } from "@/lib/export-actions";
+import { buildProjectFile, PROJECT_FILE_MIME, projectFileName } from "@/lib/project-file";
 
 const control =
   "min-h-11 rounded-md border border-line-strong bg-surface px-3 text-sm placeholder:text-muted";
@@ -33,7 +34,14 @@ interface Manual {
  * FR-9: copy or download the Markdown report and the quarantine list. Text is built on click
  * (core is pure and fast: about 10 ms for 2,900 tests, see DECISIONS), so it stays on the main thread.
  */
-export function ExportPanel({ result }: { result: AnalysisResult }) {
+export function ExportPanel({
+  result,
+  sample = false,
+}: {
+  result: AnalysisResult;
+  /** True for bundled sample data; the project file then says "sample" in its name. */
+  sample?: boolean;
+}) {
   const ids = useId();
   const [title, setTitle] = useState("");
   const [topN, setTopN] = useState<number>(10);
@@ -91,6 +99,12 @@ export function ExportPanel({ result }: { result: AnalysisResult }) {
   };
 
   const report = () => buildReport(result, { title, topN });
+
+  const downloadProject = () => {
+    const name = projectFileName(result.merge.runs, new Date(), sample);
+    downloadText(name, buildProjectFile(result.merge, sample), PROJECT_FILE_MIME);
+    announce(downloadedMessage(name));
+  };
 
   return (
     <section
@@ -220,6 +234,23 @@ export function ExportPanel({ result }: { result: AnalysisResult }) {
               Download .json
             </button>
           </div>
+        </fieldset>
+
+        <fieldset className="min-w-0 space-y-3 lg:col-span-2">
+          <legend className="text-sm font-semibold">Project file</legend>
+          <p className="text-sm">
+            Every run, test and result as one file, to keep a backup or move your data to another
+            browser. Drop it on the home page to import it. It holds parsed results only: no raw
+            reports and no tokens.
+          </p>
+          <button
+            type="button"
+            className={button}
+            onClick={downloadProject}
+            data-testid="download-project"
+          >
+            Download project file
+          </button>
         </fieldset>
       </div>
 

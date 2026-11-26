@@ -190,7 +190,7 @@ export function Importer() {
       await loading.current;
       if (!current()) return;
 
-      const notes = [...collected.notes];
+      const notes = [...collected.notes, ...(result.notes ?? [])];
       let shown: SourcesResult = result;
       let persisted = false;
       if (sample) {

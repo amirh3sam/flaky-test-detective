@@ -19,13 +19,13 @@ const MAX_DEPTH = 32;
 
 /**
  * A file picked or dropped on its own is always kept, so a wrong type gets a clear reason from
- * the parser. Inside a folder only `.xml` and `.zip` are kept: a folder drop often holds
+ * the parser. Inside a folder only `.xml`, `.zip` and `.ftd-project.json` are kept: a folder drop often holds
  * thousands of unrelated files that would otherwise use up the file cap.
  */
 export function wanted(path: string): boolean {
   if (!path.includes("/")) return true;
   const lower = path.toLowerCase();
-  return lower.endsWith(".xml") || lower.endsWith(".zip");
+  return lower.endsWith(".xml") || lower.endsWith(".zip") || lower.endsWith(".ftd-project.json");
 }
 
 /** From `<input type=file>`: `webkitRelativePath` is set when a folder was chosen. */

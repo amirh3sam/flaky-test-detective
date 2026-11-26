@@ -45,7 +45,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Export buttons (FR-9)
 - [ ] Narrow screens: report tables must not scroll the whole page sideways at 360 px (FR-5 to FR-8 tabs)
 - [x] Sample data in one click (FR-10)
-- [ ] Project export/import file (FR-13)
+- [x] Project export/import file (FR-13)
 
 **Getting many runs**
 

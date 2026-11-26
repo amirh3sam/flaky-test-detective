@@ -10,6 +10,7 @@ import {
   MergeResultSchema,
 } from "../lib/core";
 import { prepareSources, type SourceInput } from "../lib/prepare-sources";
+import { overlapNote, readProjectFiles, splitProjectFiles } from "../lib/project-file";
 import { DEFAULT_PROJECT_ID } from "../lib/storage-plan";
 
 // Not in the DOM lib; only defined inside a worker.
@@ -18,6 +19,8 @@ declare const WorkerGlobalScope: unknown;
 export interface SourcesResult extends AnalysisResult {
   /** Files inside zips that were not `.xml` and were left out silently. */
   ignored: number;
+  /** Things to tell the user, such as project-file runs that were already in the drop. */
+  notes?: string[];
 }
 
 /** Why the cast: on this side the callback is a Comlink remote proxy at runtime, which the declared function type hides. Releasing it closes its message port. */
@@ -54,12 +57,24 @@ const api = {
     onProgress?: (progress: AnalyzeProgress) => void,
   ): SourcesResult {
     try {
-      const { runs, skipped, ignored } = prepareSources(input);
+      const { projectFiles, others } = splitProjectFiles(input.files);
+      const projectChars = projectFiles.reduce((sum, file) => sum + file.text.length, 0);
+      const { runs, skipped, ignored } = prepareSources({ ...input, files: others }, projectChars);
       const result = analyzeRuns(
         { runs },
         { projectId: DEFAULT_PROJECT_ID, ...(onProgress === undefined ? {} : { onProgress }) },
       );
-      return { ...result, skipped: [...skipped, ...result.skipped], ignored };
+      const projects = readProjectFiles(projectFiles, new Set(result.merge.runs.map((r) => r.id)));
+      const withProjects =
+        projects.merge.runs.length === 0
+          ? result
+          : { ...result, ...analyzeMerge(combineMerges(result.merge, projects.merge)) };
+      return {
+        ...withProjects,
+        skipped: [...skipped, ...result.skipped, ...projects.skipped],
+        ignored,
+        notes: projects.overlapRuns > 0 ? [overlapNote(projects.overlapRuns)] : [],
+      };
     } finally {
       release(onProgress);
     }
