@@ -100,6 +100,69 @@ describe("detectProducer", () => {
     expect(detectProducer(two)).toBe("gradle");
   });
 
+  it("says playwright for the file-per-suite shape with project hostname and totals", () => {
+    const totals = { totals: { tests: 1 } };
+    const report = makeReport([makeSuite([makeCase("t")], { hostname: "chromium" })], totals);
+    expect(detectProducer(report)).toBe("playwright");
+    const noHostname = makeReport([makeSuite([makeCase("t")], { hostname: undefined })], totals);
+    expect(detectProducer(noHostname)).toBe("unknown");
+  });
+
+  it("does not say playwright without totals, properties, nesting or other classnames", () => {
+    const suite = () => makeSuite([makeCase("t")]);
+    const totals = { totals: { tests: 1 } };
+    expect(detectProducer(makeReport([suite()]))).toBe("gradle");
+    expect(detectProducer(makeReport([suite()], { ...totals, properties: { a: "b" } }))).toBe(
+      "unknown",
+    );
+    const withProps = makeSuite([makeCase("t")], { properties: { a: "b" } });
+    expect(detectProducer(makeReport([withProps], totals))).toBe("unknown");
+    const nested = makeSuite([], { suites: [suite()] });
+    expect(detectProducer(makeReport([nested], totals))).toBe("unknown");
+    const otherClass = makeSuite([makeCase("t", "passed", { classname: "B" })]);
+    expect(detectProducer(makeReport([otherClass], totals))).toBe("unknown");
+    const noTimestamp = makeSuite([makeCase("t")], { timestamp: undefined });
+    expect(detectProducer(makeReport([noTimestamp], totals))).toBe("unknown");
+  });
+
+  it("accepts a custom root name (PLAYWRIGHT_JUNIT_SUITE_NAME) but never takes jest or pytest", () => {
+    const suites = () => [makeSuite([makeCase("t")])];
+    const totals = { tests: 1 };
+    expect(detectProducer(makeReport(suites(), { totals, name: "e2e" }))).toBe("playwright");
+    expect(detectProducer(makeReport(suites(), { totals, name: "jest tests" }))).toBe("jest-junit");
+    expect(detectProducer(makeReport(suites(), { totals, name: "pytest tests" }))).toBe("pytest");
+  });
+
+  it("keeps Surefire and Gradle away from playwright", () => {
+    const javaSuite = makeSuite([makeCase("t")], { properties: { "java.version": "17" } });
+    expect(detectProducer(makeReport([javaSuite], { totals: { tests: 1 } }))).toBe("surefire");
+    expect(detectProducer(gradleReport([makeCase("t", "failed"), makeCase("t")]))).toBe("gradle");
+    const bareSurefire = makeSuite([withRetry("t", "flaky")], { hostname: undefined });
+    expect(detectProducer(makeReport([bareSurefire], { totals: { tests: 1 } }))).toBe("surefire");
+  });
+
+  it("says cucumber for one bare suite named Cucumber without hostname or properties", () => {
+    const suite = (extra: Partial<ParsedSuite> = {}) =>
+      makeSuite([makeCase("s")], { name: "Cucumber", hostname: undefined, ...extra });
+    expect(detectProducer(makeReport([suite()]))).toBe("cucumber");
+    expect(detectProducer(makeReport([suite({ name: "cucumber" })]))).toBe("unknown");
+    expect(detectProducer(makeReport([suite({ hostname: "h" })]))).toBe("gradle");
+    expect(detectProducer(makeReport([suite({ properties: { a: "b" } })]))).toBe("unknown");
+    expect(detectProducer(makeReport([suite(), suite()]))).toBe("unknown");
+    expect(detectProducer(makeReport([suite({ suites: [suite()] })]))).toBe("unknown");
+    expect(detectProducer(makeReport([suite()], { totals: { tests: 1 } }))).toBe("unknown");
+    expect(detectProducer(makeReport([suite()], { name: "x" }))).toBe("unknown");
+  });
+
+  it("checks surefire java.* properties before cucumber", () => {
+    const suite = makeSuite([makeCase("s")], {
+      name: "Cucumber",
+      hostname: undefined,
+      properties: { "java.version": "17" },
+    });
+    expect(detectProducer(makeReport([suite]))).toBe("surefire");
+  });
+
   it("says unknown when signals are missing or contradict", () => {
     expect(detectProducer(makeReport([]))).toBe("unknown");
     expect(detectProducer(makeReport([makeSuite([], { hostname: undefined })]))).toBe("unknown");
@@ -315,6 +378,154 @@ describe("adaptReport: pytest", () => {
     const cases = adaptReport(report, "pytest").suites.flatMap((s) => s.cases);
     expect(cases).toHaveLength(2);
     expect(cases.every((c) => c.retryCount === 0 && !c.passedOnRetry)).toBe(true);
+  });
+});
+
+describe("adaptReport: playwright", () => {
+  const attach = (...paths: string[]) => paths.map((p) => `[[ATTACHMENT|${p}]]`).join("\n\n");
+  const run = (testCase: ParsedCase) => adaptedCases(gradleReport([testCase]), "playwright")[0];
+  const caseWith = (status: ParsedCase["status"], systemOut?: string) =>
+    makeCase("t", status, { systemOut });
+
+  it("finds retry1 on a passing test: passedOnRetry with one failed rerun before the primary", () => {
+    const out = attach(
+      "..\\test-results\\t-chromium\\test-failed-1.png",
+      "..\\test-results\\t-chromium-retry1\\trace.zip",
+    );
+    const adapted = run(caseWith("passed", out));
+    expect(adapted).toMatchObject({ status: "passed", passedOnRetry: true, retryCount: 1 });
+    expect(adapted?.attempts.map((a) => `${a.kind}:${a.status}`)).toEqual([
+      "rerun:failed",
+      "primary:passed",
+    ]);
+    expect(adapted?.attempts[0]?.message).toBeUndefined();
+  });
+
+  it("takes the highest retry number and reads forward slashes too", () => {
+    const out = attach(
+      "test-results/t-chromium-retry1/trace.zip",
+      "test-results/t-chromium-retry2/trace.zip",
+    );
+    expect(run(caseWith("passed", out))).toMatchObject({ passedOnRetry: true, retryCount: 2 });
+  });
+
+  it("counts retry2 even when retry1 left no attachment", () => {
+    const adapted = run(caseWith("passed", attach("a/t-chromium-retry2/error-context.md")));
+    expect(adapted?.retryCount).toBe(2);
+    expect(adapted?.attempts.map((a) => a.kind)).toEqual(["rerun", "rerun", "primary"]);
+  });
+
+  it("counts a retry once however many attachments it has", () => {
+    const out = attach(
+      "a/t-chromium-retry1/trace.zip",
+      "a/t-chromium-retry1/error-context.md",
+      "a/t-chromium-retry1/video.webm",
+    );
+    expect(run(caseWith("passed", out))?.retryCount).toBe(1);
+  });
+
+  it("keeps a test that still failed after its retries as failed, not passedOnRetry", () => {
+    const out = attach("a/t-chromium-retry1/trace.zip", "a/t-chromium-retry2/trace.zip");
+    const adapted = run(caseWith("failed", out));
+    expect(adapted).toMatchObject({ status: "failed", passedOnRetry: false, retryCount: 2 });
+    expect(adapted?.attempts.map((a) => `${a.kind}:${a.status}`)).toEqual([
+      "rerun:failed",
+      "rerun:failed",
+      "primary:failed",
+    ]);
+  });
+
+  it("sees no retry without attachments, or with only first-attempt attachments", () => {
+    expect(run(caseWith("passed"))).toMatchObject({ passedOnRetry: false, retryCount: 0 });
+    const first = attach("a/t-chromium/test-failed-1.png", "a/t-chromium/trace.zip");
+    expect(run(caseWith("passed", first))).toMatchObject({ passedOnRetry: false, retryCount: 0 });
+  });
+
+  it.each([
+    "a/retry-button-chromium/trace.zip",
+    "a/t-retryable/trace.zip",
+    "a/t-chromium-retry1x/trace.zip",
+    "a/t-chromium-retry0/trace.zip",
+    "a/t-chromium-retry01/trace.zip",
+    "a/t-chromium-retry1000/trace.zip",
+    "a/t-chromium-retry1",
+    "a/t-chromium-retry1/sub/trace.zip",
+    "a/t-chromium-Retry1/trace.zip",
+    "a/t-chromium_retry1/trace.zip",
+  ])("does not read %s as a retry", (path) => {
+    expect(run(caseWith("passed", attach(path)))).toMatchObject({
+      passedOnRetry: false,
+      retryCount: 0,
+    });
+  });
+
+  it("reads several attachments on one line and a path that contains a single ]", () => {
+    const oneLine =
+      "[[ATTACHMENT|a/t-chromium/x.png]] [[ATTACHMENT|a/t-chromium-retry2/trace.zip]]";
+    expect(run(caseWith("passed", oneLine))?.retryCount).toBe(2);
+    const bracket = attach("a/t [1]-chromium-retry1/trace.zip");
+    expect(run(caseWith("passed", bracket))?.retryCount).toBe(1);
+  });
+
+  it("ignores a path that spans lines, is over 1,024 characters or has no closing brackets", () => {
+    expect(run(caseWith("passed", "[[ATTACHMENT|a/t-retry1/\nx]]"))?.retryCount).toBe(0);
+    const long = attach(`${"d".repeat(1100)}/t-chromium-retry1/trace.zip`);
+    expect(run(caseWith("passed", long))?.retryCount).toBe(0);
+    expect(run(caseWith("passed", "[[ATTACHMENT|a/t-chromium-retry1/x"))?.retryCount).toBe(0);
+  });
+
+  it("keeps retryCount for a skipped case but never sets passedOnRetry", () => {
+    const adapted = run(caseWith("skipped", attach("a/t-chromium-retry1/trace.zip")));
+    expect(adapted).toMatchObject({ status: "skipped", passedOnRetry: false, retryCount: 1 });
+  });
+
+  it("stays linear on many openers without a closing ]]", () => {
+    for (const hostile of [
+      "[[ATTACHMENT|".repeat(100_000),
+      `${"[[ATTACHMENT|a".repeat(50_000)}]]`,
+      "[[ATTACHMENT|a\n".repeat(100_000),
+    ]) {
+      const started = performance.now();
+      expect(run(caseWith("passed", hostile))?.retryCount).toBe(0);
+      expect(performance.now() - started).toBeLessThan(500);
+    }
+  });
+
+  it("ignores -retryN text that is not an attachment line", () => {
+    const out = "console output: see a/t-chromium-retry1/trace.zip";
+    expect(run(caseWith("passed", out))?.retryCount).toBe(0);
+  });
+
+  it("keeps real flaky attempts (includeRetries) and does not count the attachments again", () => {
+    const both = { ...withRetry("t", "flaky"), systemOut: attach("a/t-chromium-retry1/trace.zip") };
+    const adapted = run(both);
+    expect(adapted).toMatchObject({ passedOnRetry: true, retryCount: 1 });
+    expect(adapted?.attempts).toHaveLength(2);
+  });
+
+  it("never merges duplicate test names and does not mutate the input", () => {
+    const cases = [caseWith("failed"), caseWith("passed", attach("a/t-chromium-retry1/x"))];
+    const report = gradleReport(cases);
+    const before = structuredClone(report);
+    const adapted = adaptedCases(report, "playwright");
+    expect(adapted.map((c) => c.retryCount)).toEqual([0, 1]);
+    expect(report).toEqual(before);
+  });
+});
+
+describe("adaptReport: cucumber", () => {
+  it("only normalizes: outline rows and repeated names stay separate cases", () => {
+    const names = [
+      "Login - #1.1: wrong password",
+      "Login - #1.2: unknown user",
+      "Logout",
+      "Logout",
+    ];
+    const cases = names.map((name, i) => makeCase(name, i === 3 ? "failed" : "passed"));
+    const adapted = adaptedCases(gradleReport(cases), "cucumber");
+    expect(adapted.map((c) => c.name)).toEqual(names);
+    expect(adapted.map((c) => c.status)).toEqual(["passed", "passed", "passed", "failed"]);
+    expect(adapted.every((c) => !c.passedOnRetry && c.retryCount === 0)).toBe(true);
   });
 });
 

@@ -25,6 +25,7 @@ describe("fixtures", () => {
   it("has the expected sets", () => {
     const sets = new Set(files.map((f) => pathParts(f).slice(0, 2).join("/")));
     expect([...sets].sort()).toEqual([
+      "cucumber/cucumber-java-framework",
       "gradle/kafka-flaky-jdk17",
       "gradle/kafka-flaky-jdk25",
       "jest-junit/vsts-retrospectives",
@@ -64,8 +65,8 @@ describe("fixtures", () => {
 
   it("keeps every test case and failure from the original reports", () => {
     const all = files.map(read).join("\n");
-    expect(count(all, /<testcase\b/g)).toBe(36943);
-    expect(count(all, /<(failure|error)\b/g)).toBe(50);
+    expect(count(all, /<testcase\b/g)).toBe(37127);
+    expect(count(all, /<(failure|error)\b/g)).toBe(58);
   });
 
   it("keeps the Kafka Gradle retry flakes where the README says", () => {

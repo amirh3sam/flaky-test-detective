@@ -17,3 +17,11 @@
 | 3 login UI tests | `..........` |
 
 Note: file names here are `runNN.xml`; run timestamps are in each `<testsuite timestamp>`. Paths use Windows separators (`api\users.api.spec.ts`).
+
+## Detecting retries (adapter rule)
+
+The reporter writes `<testsuites id="" name="">` (both from env vars, empty by default), one flat `<testsuite name=<file> hostname=<project> timestamp=...>` per test file and `<testcase classname=<same file> name="describe › test">`. See [junit.ts](https://github.com/microsoft/playwright/blob/main/packages/playwright/src/reporters/junit.ts).
+
+- Without the reporter option `includeRetries`, only the final result is kept. The adapter reads `[[ATTACHMENT|…-retryN/<file>]]` lines in a case's `<system-out>` (the folder name must end in `-retryN`, N = 1–999). retryCount = highest N.
+- **Limitation:** retries leave an attachment only when `trace`, `screenshot`, `video` or the error context is saved for the retry (here the retry writes `trace.zip` and `error-context.md`). With `trace`/`screenshot`/`video` off, a retry-pass is a plain pass and cannot be detected from the JUnit file. Use the reporter's `includeRetries` option (written as `<flakyFailure>`, handled like Surefire) or the Playwright JSON report (later task).
+- Result on these fixtures, passedOnRetry per run, oldest first: `template-retries` 1,1,0,1,0,0,0,2,1,1,1,1 (9, all the two planted flaky tests, always 1 retry); `always fails` has retryCount 2 and stays failed in every run; `template-no-retries` 0 in all 10 runs.

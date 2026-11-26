@@ -22,7 +22,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Base JUnit parser, safe XML settings, nested suites + decode built-in XML entities and numeric references with entity processing off, with a test (FR-2)
 - [x] Producer adapters + snapshot fixtures: Surefire/Failsafe (retries), Gradle (FR-2). Surefire retry samples are hand-written (no real report with retries yet)
 - [x] Producer adapters + fixtures: jest-junit, pytest (FR-2)
-- [ ] Producer adapters + fixtures: Playwright junit, Cucumber junit (FR-2)
+- [x] Producer adapters + fixtures: Playwright junit (`-retryN` attachments), Cucumber junit (FR-2)
 - [ ] Test identity + parameter families (FR-3)
 - [ ] Merge runs + run metadata from properties/filenames (FR-3, FR-4)
 - [ ] Verdicts + flaky score, unit-tested hand cases (FR-5)

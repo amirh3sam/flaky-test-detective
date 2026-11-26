@@ -1,7 +1,7 @@
 # Fixtures
 
 Real test reports used by the parser and analysis tests. Each producer folder has a README with sources.
-**Sources and licences:** the fixtures are CI test output from [microsoft/vsts-extension-retrospectives](https://github.com/microsoft/vsts-extension-retrospectives/blob/main/LICENSE) (MIT), [SQLMesh/sqlmesh](https://github.com/SQLMesh/sqlmesh/blob/main/LICENSE) (Apache-2.0), [databricks/dbt-databricks](https://github.com/databricks/dbt-databricks/blob/main/LICENSE) (Apache-2.0) and [apache/kafka](https://github.com/apache/kafka/blob/trunk/LICENSE) (Apache-2.0), unmodified apart from the cleaning script. The Playwright and Surefire sets are the owner's own.
+**Sources and licences:** the fixtures are CI test output from [microsoft/vsts-extension-retrospectives](https://github.com/microsoft/vsts-extension-retrospectives/blob/main/LICENSE) (MIT), [SQLMesh/sqlmesh](https://github.com/SQLMesh/sqlmesh/blob/main/LICENSE) (Apache-2.0), [databricks/dbt-databricks](https://github.com/databricks/dbt-databricks/blob/main/LICENSE) (Apache-2.0) [apache/kafka](https://github.com/apache/kafka/blob/trunk/LICENSE) (Apache-2.0) and [niranjankagri/cucumber-java-framework](https://github.com/niranjankagri/cucumber-java-framework/blob/main/LICENSE) (MIT), unmodified apart from the cleaning script. The Playwright and Surefire sets are the owner's own.
 
 Cleaned with a script that:
 - replaced personal paths with `C:\work\…` or `C:\Users\user\…`
@@ -15,6 +15,7 @@ Failures, test names, times and structure are untouched. Never edit a fixture by
 |---|---|---|---|
 | `gradle/kafka-flaky-jdk17` | Gradle + JUnit 5 (Apache Kafka CI) | 12 | Real retry flakes (same test twice in one run), parameterized names, module folders |
 | `gradle/kafka-flaky-jdk25` | same, JDK 25 | 12 | Same tests on a second environment; 1 retry flake |
+| `cucumber/cucumber-java-framework` | Cucumber's own JUnit formatter (cucumber-jvm 8.0.4, Selenium) | 23 | One bare `<testsuite name="Cucumber">`, classname = feature, outline rows `#1.1`, a flake candidate, a 7-failure run and its re-run (same run id), a scenario rename |
 | `playwright/template-retries` | Playwright 1.65 JUnit reporter, retries=2 | 12 | Retry-pass looks like a plain pass; only `-retryN` attachment paths show it |
 | `playwright/template-no-retries` | Playwright 1.65, retries=0 | 10 | Cross-run flips, consistently failing test, real HTTP 429 outage at the end |
 | `surefire/bdd-cucumber` | Maven Surefire + Cucumber 7.20 JUnit Platform | 1 (2 report files) | Cucumber scenarios and outline rows ("Example #1.1"), ANSI colour codes in output |

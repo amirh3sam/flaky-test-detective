@@ -75,7 +75,15 @@ export const ParsedReportSchema = z.object({
     .optional(),
 });
 
-export const ProducerSchema = z.enum(["surefire", "gradle", "jest-junit", "pytest", "unknown"]);
+export const ProducerSchema = z.enum([
+  "surefire",
+  "gradle",
+  "jest-junit",
+  "pytest",
+  "playwright",
+  "cucumber",
+  "unknown",
+]);
 
 /** A parsed case plus what the producer adapter learned about retries. status stays the final outcome. */
 export const NormalizedCaseSchema = ParsedCaseSchema.extend({

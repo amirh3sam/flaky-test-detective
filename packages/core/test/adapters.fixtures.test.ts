@@ -23,6 +23,9 @@ const FLAKY_RUNS = [
 const DBT_SET = "pytest/dbt-databricks-sql-endpoint";
 const SQLMESH_SET = "pytest/sqlmesh-windows";
 const JEST_SET = "jest-junit/vsts-retrospectives";
+const PLAYWRIGHT_RETRIES = "playwright/template-retries";
+const PLAYWRIGHT_NO_RETRIES = "playwright/template-no-retries";
+const CUCUMBER_SET = "cucumber/cucumber-java-framework";
 
 const real = xmlFiles(FIXTURES).map((path) => {
   const parts = pathParts(path);
@@ -56,11 +59,12 @@ describe("producer detection on real fixtures", () => {
       bySet.set(set, (bySet.get(set) ?? new Set()).add(detectProducer(report)));
     }
     expect(Object.fromEntries([...bySet].map(([set, found]) => [set, [...found]]))).toEqual({
+      "cucumber/cucumber-java-framework": ["cucumber"],
       "gradle/kafka-flaky-jdk17": ["gradle"],
       "gradle/kafka-flaky-jdk25": ["gradle"],
       "jest-junit/vsts-retrospectives": ["jest-junit"],
-      "playwright/template-no-retries": ["unknown"],
-      "playwright/template-retries": ["unknown"],
+      "playwright/template-no-retries": ["playwright"],
+      "playwright/template-retries": ["playwright"],
       "pytest/dbt-databricks-sql-endpoint": ["pytest"],
       "pytest/sqlmesh-windows": ["pytest"],
       "surefire/bdd-cucumber": ["surefire"],
@@ -106,11 +110,13 @@ describe("adapting real fixtures", () => {
     }
   });
 
-  it("keeps Playwright, BDD and jest-junit case counts unchanged", () => {
+  it("keeps Playwright, Cucumber, BDD and jest-junit case counts unchanged", () => {
     for (const { set, report, adapted } of real) {
       if (set.startsWith("gradle/") || set.startsWith("pytest/")) continue;
-      expect(casesOf(adapted)).toHaveLength(flattenCases(report).length);
-      expect(casesOf(adapted).every((c) => !c.passedOnRetry)).toBe(true);
+      expect(casesOf(adapted), set).toHaveLength(flattenCases(report).length);
+      if (set !== PLAYWRIGHT_RETRIES) {
+        expect(casesOf(adapted).every((c) => !c.passedOnRetry && c.retryCount === 0)).toBe(true);
+      }
     }
   });
 });
@@ -209,6 +215,74 @@ describe("adapting real pytest fixtures", () => {
   });
 });
 
+describe("adapting real Playwright fixtures", () => {
+  const withRetries = real.filter((p) => p.set === PLAYWRIGHT_RETRIES);
+  const without = real.filter((p) => p.set === PLAYWRIGHT_NO_RETRIES);
+  const perRun = (files: typeof real, pick: (c: NormalizedCase) => boolean) =>
+    files.map(({ adapted }) => casesOf(adapted).filter(pick).length);
+
+  it("finds the planted flaky tests that passed on retry, per run", () => {
+    expect(withRetries).toHaveLength(12);
+    expect(perRun(withRetries, (c) => c.passedOnRetry)).toEqual([
+      1, 1, 0, 1, 0, 0, 0, 2, 1, 1, 1, 1,
+    ]);
+  });
+
+  it("only marks the two planted flaky tests as passedOnRetry, always after exactly 1 retry", () => {
+    const hits = withRetries.flatMap(({ adapted }) =>
+      casesOf(adapted).filter((c) => c.passedOnRetry),
+    );
+    expect(hits).toHaveLength(9);
+    for (const hit of hits) {
+      expect(hit.name).toMatch(/random failure ~30%|race against a tight timeout/);
+      expect(hit).toMatchObject({ status: "passed", retryCount: 1 });
+      expect(hit.attempts.map((a) => `${a.kind}:${a.status}`)).toEqual([
+        "rerun:failed",
+        "primary:passed",
+      ]);
+    }
+  });
+
+  it("keeps the always-failing test failed with 2 retries in every run", () => {
+    for (const { adapted } of withRetries) {
+      const always = casesOf(adapted).filter((c) => c.name.includes("always fails"));
+      expect(always).toHaveLength(1);
+      expect(always[0]).toMatchObject({ status: "failed", passedOnRetry: false, retryCount: 2 });
+    }
+  });
+
+  it("sees no retry in any no-retries run", () => {
+    expect(without).toHaveLength(10);
+    expect(perRun(without, (c) => c.passedOnRetry || c.retryCount > 0)).toEqual(Array(10).fill(0));
+  });
+});
+
+describe("adapting real Cucumber fixtures", () => {
+  const cucumber = real.filter((p) => p.set === CUCUMBER_SET);
+
+  it("keeps all 8 scenarios per run, outline rows included, without merging", () => {
+    expect(cucumber).toHaveLength(23);
+    for (const { name, adapted } of cucumber) {
+      const found = casesOf(adapted);
+      expect(found, name).toHaveLength(8);
+      expect(
+        found.filter((c) => /- #1\.\d+: /.test(c.name)),
+        name,
+      ).toHaveLength(2);
+    }
+  });
+
+  it("reads the two failing runs as failures without retries", () => {
+    const failed = cucumber.map(
+      ({ adapted }) => casesOf(adapted).filter((c) => c.status === "failed").length,
+    );
+    expect(failed.filter((n) => n > 0)).toEqual([1, 7]);
+    for (const { adapted } of cucumber) {
+      expect(casesOf(adapted).every((c) => !c.passedOnRetry && c.retryCount === 0)).toBe(true);
+    }
+  });
+});
+
 // A compact view keeps the snapshot readable: identity, outcome and retry facts only.
 function outline(report: AdaptedReport) {
   return casesOf(report).map((c) => ({
@@ -240,6 +314,16 @@ describe("adapter snapshots", () => {
 
   it.each(bdd.map((p) => [p.name, p] as const))("%s", (_name, { adapted }) => {
     expect(outline(adapted)).toMatchSnapshot();
+  });
+
+  it.each([
+    ["playwright retries run08 (two passedOnRetry)", PLAYWRIGHT_RETRIES, "run08"],
+    ["playwright no-retries run10", PLAYWRIGHT_NO_RETRIES, "run10"],
+    ["cucumber run01 (outline rows)", CUCUMBER_SET, "run01-"],
+    ["cucumber run05 (one failure)", CUCUMBER_SET, "run05-"],
+  ])("%s", (_label, set, run) => {
+    const file = real.find((p) => p.set === set && p.run.split("/")[1]?.startsWith(run));
+    expect(outline((file as (typeof real)[number]).adapted)).toMatchSnapshot();
   });
 
   it.each([JEST_SET, SQLMESH_SET, "pytest/dbt-databricks-sql-endpoint"])(

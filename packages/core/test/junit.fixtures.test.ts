@@ -22,6 +22,7 @@ const failureElements = (cases: ParsedCase[]) =>
   cases.flatMap((c) => c.attempts).filter((a) => a.kind === "primary" && a.status !== "passed");
 
 const EXPECTED_CASES_PER_SET: Record<string, number> = {
+  "cucumber/cucumber-java-framework": 184,
   "gradle/kafka-flaky-jdk17": 218,
   "gradle/kafka-flaky-jdk25": 217,
   "jest-junit/vsts-retrospectives": 16356,
@@ -33,18 +34,18 @@ const EXPECTED_CASES_PER_SET: Record<string, number> = {
 };
 
 describe("real fixtures", () => {
-  it("parses all 262 files and every result passes the schema", () => {
-    expect(parsed).toHaveLength(262);
+  it("parses all 285 files and every result passes the schema", () => {
+    expect(parsed).toHaveLength(285);
     for (const { path, report } of parsed) {
       expect(ParsedReportSchema.safeParse(report).success, path).toBe(true);
     }
   });
 
   it("keeps every case and failure/error element", () => {
-    expect(allCases).toHaveLength(36943);
+    expect(allCases).toHaveLength(37127);
     const attempts = allCases.flatMap((c) => c.attempts);
-    expect(attempts.filter((a) => a.status === "failed" || a.status === "error")).toHaveLength(50);
-    expect(failureElements(allCases).filter((a) => a.status !== "skipped")).toHaveLength(50);
+    expect(attempts.filter((a) => a.status === "failed" || a.status === "error")).toHaveLength(58);
+    expect(failureElements(allCases).filter((a) => a.status !== "skipped")).toHaveLength(58);
   });
 
   it("has the expected case count per set", () => {
@@ -132,6 +133,7 @@ function outline(report: ParsedReport) {
 // The Jest and pytest reports hold thousands of cases each; they are checked by count and by
 // targeted tests, not by whole-report snapshots.
 const SNAPSHOT_SETS = [
+  "cucumber/cucumber-java-framework",
   "gradle/kafka-flaky-jdk17",
   "gradle/kafka-flaky-jdk25",
   "playwright/template-no-retries",
