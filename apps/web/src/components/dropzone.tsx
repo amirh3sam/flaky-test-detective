@@ -1,6 +1,6 @@
 "use client";
 
-import { type DragEvent, useId, useRef, useState } from "react";
+import { type DragEvent, useEffect, useId, useRef, useState } from "react";
 import {
   type Collected,
   collectFromEntries,
@@ -25,6 +25,9 @@ export function Dropzone({ busy, onCollect }: DropzoneProps) {
   const files = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
   const hintId = useId();
+  // Set once React has attached the handlers, so tests (and nothing else) can wait for it.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -70,6 +73,7 @@ export function Dropzone({ busy, onCollect }: DropzoneProps) {
         }}
         onDrop={onDrop}
         data-testid="dropzone"
+        data-ready={ready ? "true" : undefined}
         className={`rounded-xl border-2 border-dashed p-6 text-center motion-safe:transition-colors sm:p-10 ${
           over ? "border-accent bg-accent-soft" : "border-line-strong bg-surface"
         }`}

@@ -27,6 +27,12 @@ function watch(page: Page, baseURL: string | undefined) {
 }
 
 /** A folder like `ci/run01/report.xml`, as a CI download would give. */
+// Wait for hydration: a drop or file pick before React attaches its handlers is lost.
+async function open(page: Page) {
+  await page.goto("/");
+  await page.locator('[data-testid="dropzone"][data-ready="true"]').waitFor();
+}
+
 function runFolder(): string {
   const root = mkdtempSync(join(tmpdir(), "ftd-"));
   for (const n of five) {
@@ -46,7 +52,7 @@ function runZip(name = "ci-runs.zip") {
 
 test.describe("dropzone", () => {
   test("empty state explains what to drop and is keyboard reachable", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await expect(
       page.getByRole("heading", { level: 1, name: "Flaky Test Detective" }),
     ).toBeVisible();
@@ -65,7 +71,7 @@ test.describe("dropzone", () => {
   });
 
   test("Enter on Choose files opens the file picker", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await page.getByRole("button", { name: "Choose files" }).focus();
     const chooser = page.waitForEvent("filechooser");
     await page.keyboard.press("Enter");
@@ -85,7 +91,7 @@ test.describe("dropzone", () => {
         }
       }).observe(document, { subtree: true, childList: true, attributes: true });
     });
-    await page.goto("/");
+    await open(page);
     const workerStarted = page.waitForEvent("worker");
     await page.getByTestId("folder-input").setInputFiles(runFolder());
 
@@ -110,7 +116,7 @@ test.describe("dropzone", () => {
 
   test("a .zip of runs gives the same result", async ({ page, baseURL }) => {
     const check = watch(page, baseURL);
-    await page.goto("/");
+    await open(page);
     await page.getByTestId("file-input").setInputFiles(runZip());
     await expect(page.getByTestId("runs")).toHaveText("5");
     await expect(page.getByTestId("flaky")).toHaveText("2");
@@ -119,7 +125,7 @@ test.describe("dropzone", () => {
   });
 
   test("two zips with the same run folders stay separate runs", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await page.getByTestId("file-input").setInputFiles([runZip("a.zip"), runZip("b.zip")]);
     await expect(page.getByTestId("runs")).toHaveText("10");
   });
@@ -133,7 +139,7 @@ test.describe("dropzone", () => {
       "run01/ok.xml": xml,
       "notes.txt": strToU8("ignored"),
     });
-    await page.goto("/");
+    await open(page);
     await page
       .getByTestId("file-input")
       .setInputFiles({ name: "mixed.zip", mimeType: "application/zip", buffer: Buffer.from(zip) });
@@ -152,7 +158,7 @@ test.describe("dropzone", () => {
     baseURL,
   }) => {
     const check = watch(page, baseURL);
-    await page.goto("/");
+    await open(page);
     await page.getByTestId("file-input").setInputFiles([
       ...five.map((n) => ({
         name: `run0${n}.xml`,
@@ -178,7 +184,7 @@ test.describe("dropzone", () => {
   });
 
   test("a long error list is collapsed and file names stay text", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     const evil = '<img src=x onerror="window.__pwned=1">.xml';
     await page.getByTestId("file-input").setInputFiles([
       { name: evil, mimeType: "text/xml", buffer: Buffer.from("nope") },
@@ -200,7 +206,7 @@ test.describe("dropzone", () => {
   });
 
   test("dropping files on the zone works like choosing them", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     const files = five.map((n) => ({
       name: `run0${n}.xml`,
       text: readFileSync(retries(n), "utf8"),
@@ -217,7 +223,7 @@ test.describe("dropzone", () => {
   });
 
   test("a zip with nothing to read says so", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     await page.getByTestId("file-input").setInputFiles({
       name: "nothing.zip",
       mimeType: "application/zip",
@@ -242,7 +248,7 @@ test.describe("dropzone", () => {
         },
       });
     });
-    await page.goto("/");
+    await open(page);
     await page.getByTestId("file-input").setInputFiles(retries(1));
     await expect(page.getByRole("progressbar")).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
@@ -276,7 +282,7 @@ test.describe("dropzone", () => {
         },
       });
     });
-    await page.goto("/");
+    await open(page);
     await page.getByTestId("file-input").setInputFiles(retries(1));
     const alert = page.getByTestId("error");
     await expect(alert).toContainText("The analysis stopped");
