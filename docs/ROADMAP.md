@@ -26,7 +26,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Test identity + parameter families (FR-3)
 - [x] Merge runs + run metadata from properties/filenames (FR-3, FR-4)
 - [x] Verdicts + flaky score, unit-tested hand cases (FR-5)
-- [ ] Error normalization + clusters (FR-6)
+- [x] Error normalization + clusters (FR-6)
 - [ ] Duration stats: median, CV (FR-7)
 - [ ] Markdown + quarantine export (FR-9)
 

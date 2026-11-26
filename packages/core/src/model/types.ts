@@ -3,6 +3,9 @@ import type {
   AdaptedReportSchema,
   AdaptedSuiteSchema,
   AttemptSchema,
+  ClusterKindSchema,
+  ClusterMemberSchema,
+  ClusterSchema,
   IdentifiedCaseSchema,
   MergeResultSchema,
   NormalizedCaseSchema,
@@ -45,3 +48,6 @@ export type Project = z.infer<typeof ProjectSchema>;
 export type MergeResult = z.infer<typeof MergeResultSchema>;
 export type Verdict = z.infer<typeof VerdictSchema>;
 export type TestStats = z.infer<typeof TestStatsSchema>;
+export type ClusterKind = z.infer<typeof ClusterKindSchema>;
+export type ClusterMember = z.infer<typeof ClusterMemberSchema>;
+export type Cluster = z.infer<typeof ClusterSchema>;

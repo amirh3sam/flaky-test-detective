@@ -6,6 +6,18 @@ export function isFailingStatus(status: TestStatus): boolean {
   return status === "failed" || status === "error";
 }
 
+export type { ClusterReport, FailureFingerprint } from "./cluster";
+export {
+  clusterFailures,
+  errorKind,
+  errorSignature,
+  failureExample,
+  KIND_RULES,
+  NO_MESSAGE_SIGNATURE,
+  resultKey,
+  stripAnsi,
+  withSignatures,
+} from "./cluster";
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
 export type { MergeOptions, MetaReport, RunFile, RunInput, RunMetaGuess } from "./merge";

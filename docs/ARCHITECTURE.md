@@ -111,6 +111,7 @@ interface Cluster {
   kind: "timeout" | "locator" | "network" | "assertion" | "other";
   testIds: string[];
   resultCount: number;
+  members: { runId; testId; recovered: boolean }[]; // every failing (run, test); recovered = passed on retry
 }
 interface TestStats {
   testId;
@@ -162,7 +163,7 @@ Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, fil
   - `recency` = share of the last 5 runs that were unstable (a retry-pass, or a result that differs from the run before).
   - Weights 0.45 / 0.25 / 0.2 / 0.1 are exported constants (`DEFAULT_WEIGHTS`), overridable and unit-tested on hand-made cases. The score is rounded to an integer; `insufficient` tests score 0.
   - Verdict rules come before the score, per FR-5: a known commit with pass and fail → `flaky-same-commit`; any retry-pass → `flaky-retry` (it names no commit); under 3 runs → `insufficient`; all fail → `consistently-failing`; any flip → `flipped`; else `stable`. Lists sort by verdict strength (same-commit, retry, flipped, consistently-failing, stable, insufficient), then score, then id. Details: DECISIONS "Flaky score" (code: `packages/core/src/score/`).
-- **Error signature:** take the first meaningful line plus the top 3 non-framework stack frames. Replace numbers, hex, UUIDs, ISO dates, ports, URLs' query strings and temp paths with placeholders. Then assign a kind by regex (timeout / locator / network / assertion).
+- **Error signature:** first meaningful line (plus Playwright `Locator:`/`Received:` and the last `Caused by:`) and the top 3 non-framework frames (the innermost 3 for Python), line numbers dropped. Numbers, hex, UUIDs, ISO dates, ports, IPs, URL query strings and absolute/temp paths become placeholders (`<N>`, `<HEX>`, `<UUID>`, `<DATE>`, `<PORT>`, `<PATH>`, `<ADDR>`). Kind by ordered regexes: timeout, locator, network, assertion, else other. A failed result counts once (its primary failure); failed attempts of retry-passes are clustered too. Details and regexes: DECISIONS "Failure clusters" (code: `packages/core/src/cluster/`).
 
 ## 7. Integrations, auth, env vars
 
