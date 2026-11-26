@@ -23,7 +23,7 @@ exports[`export on real fixtures > playwright/template-retries > Markdown report
 
 | # | Kind | Failures | Tests | Example |
 | --- | --- | --- | --- | --- |
-| 1 | assertion | 12 | 1 | \` planted permanent failure \` |
+| 1 | assertion | 12 | 1 | \` planted permanent failure expect(received).toBe(expected) // Object.is equality Expected: 3 Received: 2 \` |
 
 ## Slowest tests
 

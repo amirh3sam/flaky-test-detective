@@ -9,6 +9,7 @@ const FRAME_COUNT = 3;
 const KIND_LINES = 25;
 const KIND_CHARS = 2000;
 const EXAMPLE_CHARS = 1000;
+const EXAMPLE_DETAIL_LINES = 4;
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI escape sequences start with ESC
 const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
@@ -91,7 +92,11 @@ const isSeparator = (line: string) => /^[_=\-─━~\s]{4,}$/.test(line);
 const isNoise = (line: string) =>
   /^\[[^\]]*\]\s*›/.test(line) ||
   /^(?:Error Context|Call log|Retry #\d+|Traceback \(most recent call last\))/.test(line) ||
-  /^\.\.\. \d+ (?:more|common frames omitted)/.test(line);
+  /^\.\.\. \d+ (?:more|common frames omitted)/.test(line) ||
+  // Playwright lists attachments after the error ("attachment #2: trace (application/zip) ───").
+  /^attachment #\d+:/.test(line) ||
+  /^Usage:$|^npx playwright show-trace\b/.test(line) ||
+  /(?:^|\/|\\)test-results(?:\/|\\)/.test(line);
 
 const isMeaningful = (line: string) =>
   line !== "" && !isFrame(line) && !isCodeFrame(line) && !isSeparator(line) && !isNoise(line);
@@ -224,6 +229,12 @@ export function errorSignature(
 /** Readable sample of a failure: the original message, else the first readable stack lines. */
 export function failureExample(message?: string, stack?: string): string {
   const text = message?.trim() ? stripAnsi(message.slice(0, MAX_INPUT)).trim() : "";
-  if (text !== "") return text.slice(0, EXAMPLE_CHARS);
-  return toLines(stack).filter(isMeaningful).slice(0, 5).join("\n").slice(0, EXAMPLE_CHARS);
+  const detail = toLines(stack).filter(isMeaningful);
+  if (text === "") return detail.slice(0, 5).join("\n").slice(0, EXAMPLE_CHARS);
+  // A short message such as Playwright's "expect(received).toBe(expected)" hides the cause
+  // ("Received: 429") in the stack, so add the next meaningful lines the message doesn't have.
+  const extra = [...new Set(detail)]
+    .filter((line) => !text.includes(line) && !line.includes(text))
+    .slice(0, EXAMPLE_DETAIL_LINES);
+  return [text, ...extra].join("\n").slice(0, EXAMPLE_CHARS);
 }
