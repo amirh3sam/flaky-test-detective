@@ -204,3 +204,22 @@ export const TestStatsSchema = z.object({
   medianMs: z.number().nonnegative().optional(),
   cv: z.number().nonnegative().optional(),
 });
+
+export const ClusterKindSchema = z.enum(["timeout", "locator", "network", "assertion", "other"]);
+
+/** One failing (run, test) inside a cluster. `recovered`: the result passed on a retry. */
+export const ClusterMemberSchema = z.object({
+  runId: z.string().min(1),
+  testId: z.string().min(1),
+  recovered: z.boolean(),
+});
+
+/** Failures that share one normalized error signature (FR-6). */
+export const ClusterSchema = z.object({
+  signature: z.string().min(1),
+  example: z.string(),
+  kind: ClusterKindSchema,
+  testIds: z.array(z.string()),
+  resultCount: z.number().int().positive(),
+  members: z.array(ClusterMemberSchema),
+});

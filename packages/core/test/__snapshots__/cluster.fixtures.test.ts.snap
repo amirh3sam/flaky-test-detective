@@ -1,0 +1,142 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`clusterFailures on real fixtures > Cucumber (run20 and others): 8 failures in 4 clusters, one timeout 1`] = `
+[
+  {
+    "kind": "assertion",
+    "recovered": 0,
+    "results": 3,
+    "signature": "Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+  at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java)",
+    "tests": 3,
+  },
+  {
+    "kind": "assertion",
+    "recovered": 0,
+    "results": 3,
+    "signature": "Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+  at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java)
+  at com.automation.ui.steps.LoginSteps.theAdminIsLoggedIn(LoginSteps.java)",
+    "tests": 3,
+  },
+  {
+    "kind": "timeout",
+    "recovered": 0,
+    "results": 1,
+    "signature": "Expected condition failed: waiting for element found by By.xpath: //a[@role='menuitem' and normalize-space()='Logout'] to be clickable, but the element was not found: org.openqa.selenium.NoSuchElement
+  at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java)
+  at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java)
+  at com.automation.ui.pages.BasePage.click(BasePage.java)",
+    "tests": 1,
+  },
+  {
+    "kind": "assertion",
+    "recovered": 0,
+    "results": 1,
+    "signature": "Unexpected username in results: <N> ==> expected: <true> but was: <false>
+  at com.automation.ui.steps.AdminSteps.lambda$onlyMatchingUsersAreListed$<N>(AdminSteps.java)
+  at com.automation.ui.steps.AdminSteps.onlyMatchingUsersAreListed(AdminSteps.java)",
+    "tests": 1,
+  },
+]
+`;
+
+exports[`clusterFailures on real fixtures > Kafka jdk17: the 2 retry-passed thread leaks are one cluster across 2 runs 1`] = `
+[
+  {
+    "kind": "assertion",
+    "recovered": 2,
+    "results": 2,
+    "signature": "org.opentest4j.AssertionFailedError: Thread leak detected: <THREAD> ==> expected: <true> but was: <false>
+  at org.apache.kafka.common.test.junit.ClusterTestExtensions.afterEach(ClusterTestExtensions.java)",
+    "tests": 1,
+  },
+]
+`;
+
+exports[`clusterFailures on real fixtures > Playwright with retries: the always-failing test is one cluster although every retry repeats it 1`] = `
+[
+  {
+    "kind": "assertion",
+    "recovered": 0,
+    "results": 12,
+    "signature": "planted permanent failure
+Received: <N>
+  at planted/flaky.spec.ts
+  at planted/flaky.spec.ts
+  at planted/flaky.spec.ts",
+    "tests": 1,
+  },
+]
+`;
+
+exports[`clusterFailures on real fixtures > Playwright without retries: 22 failures in 4 clusters; the reqres 429 outage is network 1`] = `
+[
+  {
+    "kind": "assertion",
+    "recovered": 0,
+    "results": 10,
+    "signature": "planted permanent failure
+Received: <N>
+  at planted/flaky.spec.ts",
+    "tests": 1,
+  },
+  {
+    "kind": "timeout",
+    "recovered": 0,
+    "results": 5,
+    "signature": "expect(locator).toBeVisible() failed
+Locator: locator('#go')
+Received: hidden
+  at planted/flaky.spec.ts",
+    "tests": 1,
+  },
+  {
+    "kind": "network",
+    "recovered": 0,
+    "results": 4,
+    "signature": "expect(received).toBe(expected) // Object.is equality
+Received: 429
+  at api/users.api.spec.ts",
+    "tests": 2,
+  },
+  {
+    "kind": "assertion",
+    "recovered": 0,
+    "results": 3,
+    "signature": "planted random flake
+Received: <N>
+  at planted/flaky.spec.ts",
+    "tests": 1,
+  },
+]
+`;
+
+exports[`clusterFailures on real fixtures > dbt-databricks: the 7 AADSTS900023 setup errors of one run are one cluster 1`] = `
+[
+  {
+    "kind": "other",
+    "recovered": 0,
+    "results": 7,
+    "signature": "failed on setup with "dbt_common.exceptions.base.DbtDatabaseError: Database Error
+  at databricks/impl.py
+  at base/impl.py
+  at databricks/connections.py",
+    "tests": 7,
+  },
+]
+`;
+
+exports[`clusterFailures on real fixtures > sqlmesh on Windows: the 3 robocopy setup errors are one cluster despite different temp dirs 1`] = `
+[
+  {
+    "kind": "other",
+    "recovered": 0,
+    "results": 3,
+    "signature": "failed on setup with "Exception: robocopy command: 'robocopy <PATH> <PATH> /E /COPY:D' failed with exit code: <N>"
+  at jupyter/test_magics.py
+  at tests/conftest.py",
+    "tests": 3,
+  },
+]
+`;
