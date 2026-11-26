@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="390.061" tests="8" skipped="0" failures="7" errors="0" timestamp="2026-11-11T02:46:44.193772560Z">
+<testcase classname="Admin user management" name="[TC-105] Open the System Users page from the menu" time="24.474">
+<failure type="org.opentest4j.AssertionFailedError" message="Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;">
+<![CDATA[org.opentest4j.AssertionFailedError: Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java:38)
+	at com.automation.ui.steps.LoginSteps.theAdminIsLoggedIn(LoginSteps.java:86)
+	at ✽.the admin is logged in(classpath:features/admin.feature:11)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is logged in................................................failed
+When the admin opens the "Admin" menu.......................................skipped
+Then the System Users page is displayed.....................................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin user management" name="[TC-106] Search users by username and status" time="16.139">
+<failure type="org.opentest4j.AssertionFailedError" message="Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;">
+<![CDATA[org.opentest4j.AssertionFailedError: Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java:38)
+	at com.automation.ui.steps.LoginSteps.theAdminIsLoggedIn(LoginSteps.java:86)
+	at ✽.the admin is logged in(classpath:features/admin.feature:11)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is logged in................................................failed
+Given the admin is on the System Users page.................................skipped
+When the admin filters by username "Admin"..................................skipped
+And the admin filters by status "Enabled"...................................skipped
+And the admin runs the search...............................................skipped
+Then only users named "Admin" with status "Enabled" are listed..............skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin user management" name="[TC-107] Reset clears the search filters" time="44.412">
+<failure type="org.opentest4j.AssertionFailedError" message="Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;">
+<![CDATA[org.opentest4j.AssertionFailedError: Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java:38)
+	at com.automation.ui.steps.LoginSteps.theAdminIsLoggedIn(LoginSteps.java:86)
+	at ✽.the admin is logged in(classpath:features/admin.feature:11)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is logged in................................................failed
+Given the admin is on the System Users page.................................skipped
+When the admin filters by username "Admin"..................................skipped
+And the admin filters by status "Enabled"...................................skipped
+And the admin resets the filters............................................skipped
+Then the username and status filters are empty..............................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-101] Successful login with valid credentials" time="39.655">
+<failure type="org.opentest4j.AssertionFailedError" message="Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;">
+<![CDATA[org.opentest4j.AssertionFailedError: Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java:38)
+	at ✽.the user is on the login page(classpath:features/login.feature:12)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the user is on the login page.........................................failed
+When the user logs in with valid credentials................................skipped
+Then the dashboard is displayed.............................................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-102] Login is rejected when &lt;reason&gt; - #1.1: [TC-102] Login is rejected when the password is wrong" time="77.508">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with username "Admin" and password "wrong123".........passed
+Then the error message "Invalid credentials" is shown.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-102] Login is rejected when &lt;reason&gt; - #1.2: [TC-102] Login is rejected when the user is unknown" time="48.082">
+<failure type="org.opentest4j.AssertionFailedError" message="Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;">
+<![CDATA[org.opentest4j.AssertionFailedError: Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java:38)
+	at ✽.the user is on the login page(classpath:features/login.feature:12)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the user is on the login page.........................................failed
+When the user logs in with username "nobody42" and password "admin123"......skipped
+Then the error message "Invalid credentials" is shown.......................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-103] Login is not submitted without a password" time="41.527">
+<failure type="org.opentest4j.AssertionFailedError" message="Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;">
+<![CDATA[org.opentest4j.AssertionFailedError: Login page is not displayed, URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at com.automation.ui.steps.LoginSteps.theUserIsOnTheLoginPage(LoginSteps.java:38)
+	at ✽.the user is on the login page(classpath:features/login.feature:12)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the user is on the login page.........................................failed
+When the user logs in with username "Admin" and no password.................skipped
+Then the "Password" field shows "Required"..................................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-104] Successful logout" time="98.043">
+<failure type="org.openqa.selenium.TimeoutException" message="Expected condition failed: waiting for element found by By.xpath: //a[@role='menuitem' and normalize-space()='Logout'] to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: no such element: Unable to locate element: {&quot;method&quot;:&quot;xpath&quot;,&quot;selector&quot;:&quot;//a[@role='menuitem' and normalize-space()='Logout']&quot;}.
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.52.0', revision: '5b37fd4 5b37fd4d98c08d6a43a0790417f91b8f6f32fb5c'
+System info: os.name: 'Linux', os.arch: 'amd64', os.version: '7.0.0-1019-azure', java.version: '17.0.21'
+Driver info: org.openqa.selenium.chrome.ChromeDriver
+Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 156.0.8078.79, chrome: {chromedriverVersion: 156.0.8078.80 (fb096c0011f9..., userDataDir: /tmp/org.chromium.Chromium....}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:38409}, goog:processID: 4798, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: linux, proxy: Proxy(), se:cdp: ws://localhost:38409/devtoo..., se:cdpVersion: 156.0.8078.79, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+Session ID: 4ab8a31b436816a4d5a957f7632d4f15">
+<![CDATA[org.openqa.selenium.TimeoutException: Expected condition failed: waiting for element found by By.xpath: //a[@role='menuitem' and normalize-space()='Logout'] to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: no such element: Unable to locate element: {"method":"xpath","selector":"//a[@role='menuitem' and normalize-space()='Logout']"}.
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.52.0', revision: '5b37fd4 5b37fd4d98c08d6a43a0790417f91b8f6f32fb5c'
+System info: os.name: 'Linux', os.arch: 'amd64', os.version: '7.0.0-1019-azure', java.version: '17.0.21'
+Driver info: org.openqa.selenium.chrome.ChromeDriver
+Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 156.0.8078.79, chrome: {chromedriverVersion: 156.0.8078.80 (fb096c0011f9..., userDataDir: /tmp/org.chromium.Chromium....}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:38409}, goog:processID: 4798, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: linux, proxy: Proxy(), se:cdp: ws://localhost:38409/devtoo..., se:cdpVersion: 156.0.8078.79, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+Session ID: 4ab8a31b436816a4d5a957f7632d4f15
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:85)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:234)
+	at com.automation.ui.pages.BasePage.click(BasePage.java:49)
+	at com.automation.ui.pages.AppPage.logout(AppPage.java:48)
+	at com.automation.ui.steps.LoginSteps.theUserLogsOut(LoginSteps.java:125)
+	at ✽.the user logs out(classpath:features/login.feature:38)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+Given the user has logged in with valid credentials.........................passed
+When the user logs out......................................................failed
+Then the login page is displayed............................................skipped
+]]></system-out>
+</testcase>
+</testsuite>

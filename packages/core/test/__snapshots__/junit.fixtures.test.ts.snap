@@ -1,5 +1,100 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`fixture snapshots > cucumber/cucumber-java-framework 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Admin user management",
+          "durationMs": 22532,
+          "failure": undefined,
+          "name": "Open the System Users page from the menu",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Admin user management",
+          "durationMs": 7522,
+          "failure": undefined,
+          "name": "Search users by username and status",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Admin user management",
+          "durationMs": 7352,
+          "failure": undefined,
+          "name": "Reset clears the search filters",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Login",
+          "durationMs": 5253,
+          "failure": undefined,
+          "name": "Successful login with valid credentials",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Login",
+          "durationMs": 5040,
+          "failure": undefined,
+          "name": "Login is rejected when <reason> - #1.1: Login is rejected when the password is wrong",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Login",
+          "durationMs": 5357,
+          "failure": undefined,
+          "name": "Login is rejected when <reason> - #1.2: Login is rejected when the user is unknown",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Login",
+          "durationMs": 3688,
+          "failure": undefined,
+          "name": "Login is not submitted without a password",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Login",
+          "durationMs": 7175,
+          "failure": undefined,
+          "name": "Successful logout",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 64128,
+      "name": "Cucumber",
+      "suites": [],
+    },
+  ],
+  "totals": undefined,
+}
+`;
+
 exports[`fixture snapshots > gradle/kafka-flaky-jdk17 1`] = `
 {
   "suites": [

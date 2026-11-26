@@ -4,6 +4,21 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-25 — Playwright and Cucumber adapters
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | `Producer` gets `playwright` and `cucumber`. Adapter code moves to `src/parse/producers/` (`shared`, `gradle`, `pytest`, `playwright`, `cucumber`); `adapters.ts` keeps detection and `adaptReport` | `adapters.ts` would pass 300 lines | One big file |
+| 2 | Playwright detection (after jest/pytest, before the Surefire and Gradle rules): `<testsuites>` totals present, root name allowed (`PLAYWRIGHT_JUNIT_SUITE_NAME`; `jest tests` and `pytest tests` are checked earlier), no properties anywhere, suites flat, every suite has hostname (the project, e.g. `chromium`) and timestamp, every `classname` equals its suite name (the file), at least one case. All 22 Playwright fixtures match; no other set or Surefire sample does | Root `id=""`/`name=""` are not kept by the parser, so the structure is the signal. Gradle has no totals, Surefire has properties, jest and pytest have root names | Look for `[[ATTACHMENT|` (absent in all-pass reports); keep root `id` in the parser |
+| 3 | Playwright normalizer = the Surefire normalizer plus attachments: when a case has no flaky/rerun attempts, `[[ATTACHMENT|…]]` lines whose last folder ends in `-retryN` (`-retry([1-9]\d{0,2})/file`, either slash) give retryCount = highest N. Adds N earlier `rerun`/`failed` attempts without message (the JUnit reporter keeps only the final result), before the primary. Passed → `passedOnRetry`; failed after retries → not | Real fixtures: retry-pass is a plain pass with `…-chromium-retry1\trace.zip`. A report written with the reporter's `includeRetries` option has real `flakyFailure` attempts, which win, so nothing is counted twice | Count every "retry" substring; JSON reporter only |
+| 4 | Attachment scan is a linear `indexOf` loop (an earlier regex was quadratic on many `[[ATTACHMENT|` openers without `]]`): path at most 1,024 chars, no line break inside, at most 10,000 attachments per case. N is limited to 3 digits, and `retry0`, `retry01`, `retry1x`, `-retryable`, `retry-button-…`, text outside an attachment line and a non-final folder do not match | A hostile report must not ask for millions of attempts; test titles can contain the word | Looser regex |
+| 5 | **Known limit:** a retry that saves no attachment (`trace`, `screenshot`, `video` off for the retry) is invisible in the JUnit file. Documented in the Playwright fixture README; the Playwright JSON parser (later) or `includeRetries` fixes it. Rare false positive: a test with no project suffix whose title slug ends in `-retry1` (the folder name is the slug plus the project). A skipped case keeps retryCount but is never passedOnRetry | Not detectable from the data | Guess from `time` |
+| 6 | Real counts: `template-retries` passedOnRetry per run (run01-12) = 1,1,0,1,0,0,0,2,1,1,1,1 (9, only the two planted flaky tests, always 1 retry); the always-failing test has retryCount 2 and stays failed; `template-no-retries` has 0 in all 10 runs | Matches the planted behaviour | |
+| 7 | Cucumber: new real set `cucumber/cucumber-java-framework` (23 runs, cucumber-jvm 8.0.4 JUnit formatter, MIT, public GitHub Actions artifacts). Detected as `cucumber` when there is one bare top-level `<testsuite name="Cucumber">` with no hostname, properties, root name or totals; the Surefire rules run first, so `surefire/bdd-cucumber` stays surefire | A real sample exists. cucumber-js `--format junit` uses the same junit-xml-formatter, but no real cucumber-js sample was found, so that is not verified | Detect by classname shapes |
+| 8 | The Cucumber adapter only normalizes: outline rows (`… - #1.1: …`) and repeated names stay separate cases; nothing is stripped. Identity (removing `#n.m`, the `[TC-nnn]` prefix that appears in run13) is FR-3 | Never merge in the adapter, no retries in this dialect | Strip the row suffix now |
+| 9 | Guard totals: 285 fixture files, 37,127 cases, 58 failures | 23 Cucumber files (184 cases, 8 failures) added | |
+
+---
+
 ## 2026-11-25 — jest-junit and pytest adapters
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
@@ -70,7 +85,7 @@ Browsers drop the `Authorization` header on the cross-origin redirect, so the to
 | 2 | Playwright adapter must detect retry-pass from `-retryN` attachment paths in `<system-out>` | Playwright's JUnit reporter shows only the final result: a retry-pass is a plain pass | Ignore Playwright retries; require the JSON reporter |
 | 3 | `packages/core/fixtures/**/*.xml -text` in .gitattributes | Git must never change fixture bytes (line endings) | Normalise to LF |
 | 4 | Core typecheck split: `tsconfig.json` (src, no Node types) + `tsconfig.test.json` (src + test, Node types) | Keeps `src` pure while tests can read fixture files | Node types everywhere |
-| 5 | A fixtures test guards validity, no personal data, total counts (36,943 cases, 50 failures once the Jest and pytest sets were added) and the known Kafka flake locations | Stops silent edits or leaks | No guard |
+| 5 | A fixtures test guards validity, no personal data, total counts (36,943 cases, 50 failures once the Jest and pytest sets were added; now 37,127 and 58 with Cucumber) and the known Kafka flake locations | Stops silent edits or leaks | No guard |
 | 6 | MyFrameWorkTemp and 10+ BDD runs postponed to a new task | Maven isn't installed; installing tools needs the owner's OK | Install Maven now |
 
 ---

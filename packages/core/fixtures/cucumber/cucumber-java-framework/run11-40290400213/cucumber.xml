@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="45.799" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:10:30.085191119Z">
+<testcase classname="Admin user management" name="Open the System Users page from the menu" time="9.277">
+<system-out><![CDATA[
+Given the admin is logged in................................................passed
+When the admin opens the "Admin" menu.......................................passed
+Then the System Users page is displayed.....................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin user management" name="Search users by username and status" time="6.897">
+<system-out><![CDATA[
+Given the admin is logged in................................................passed
+Given the admin is on the System Users page.................................passed
+When the admin filters by username "Admin"..................................passed
+And the admin filters by status "Enabled"...................................passed
+And the admin runs the search...............................................passed
+Then only users named "Admin" with status "Enabled" are listed..............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin user management" name="Reset clears the search filters" time="7.642">
+<system-out><![CDATA[
+Given the admin is logged in................................................passed
+Given the admin is on the System Users page.................................passed
+When the admin filters by username "Admin"..................................passed
+And the admin filters by status "Enabled"...................................passed
+And the admin resets the filters............................................passed
+Then the username and status filters are empty..............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="Successful login with valid credentials" time="4.556">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with valid credentials................................passed
+Then the dashboard is displayed.............................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="Login is rejected when &lt;reason&gt; - #1.1: Login is rejected when the password is wrong" time="4.116">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with username "Admin" and password "wrong123".........passed
+Then the error message "Invalid credentials" is shown.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="Login is rejected when &lt;reason&gt; - #1.2: Login is rejected when the user is unknown" time="3.884">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with username "nobody42" and password "admin123"......passed
+Then the error message "Invalid credentials" is shown.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="Login is not submitted without a password" time="2.682">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with username "Admin" and no password.................passed
+Then the "Password" field shows "Required"..................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="Successful logout" time="6.584">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+Given the user has logged in with valid credentials.........................passed
+When the user logs out......................................................passed
+Then the login page is displayed............................................passed
+]]></system-out>
+</testcase>
+</testsuite>

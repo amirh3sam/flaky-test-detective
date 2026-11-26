@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="57.329" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-02T00:56:08.281479498Z">
+<testcase classname="Admin user management" name="[TC-105] Open the System Users page from the menu" time="16.687">
+<system-out><![CDATA[
+Given the admin is logged in................................................passed
+When the admin opens the "Admin" menu.......................................passed
+Then the System Users page is displayed.....................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin user management" name="[TC-106] Search users by username and status" time="8.262">
+<system-out><![CDATA[
+Given the admin is logged in................................................passed
+Given the admin is on the System Users page.................................passed
+When the admin filters by username "Admin"..................................passed
+And the admin filters by status "Enabled"...................................passed
+And the admin runs the search...............................................passed
+Then only users named "Admin" with status "Enabled" are listed..............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin user management" name="[TC-107] Reset clears the search filters" time="9.214">
+<system-out><![CDATA[
+Given the admin is logged in................................................passed
+Given the admin is on the System Users page.................................passed
+When the admin filters by username "Admin"..................................passed
+And the admin filters by status "Enabled"...................................passed
+And the admin resets the filters............................................passed
+Then the username and status filters are empty..............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-101] Successful login with valid credentials" time="5.06">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with valid credentials................................passed
+Then the dashboard is displayed.............................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-102] Login is rejected when &lt;reason&gt; - #1.1: [TC-102] Login is rejected when the password is wrong" time="3.979">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with username "Admin" and password "wrong123".........passed
+Then the error message "Invalid credentials" is shown.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-102] Login is rejected when &lt;reason&gt; - #1.2: [TC-102] Login is rejected when the user is unknown" time="3.669">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with username "nobody42" and password "admin123"......passed
+Then the error message "Invalid credentials" is shown.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-103] Login is not submitted without a password" time="3.605">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+When the user logs in with username "Admin" and no password.................passed
+Then the "Password" field shows "Required"..................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Login" name="[TC-104] Successful logout" time="6.623">
+<system-out><![CDATA[
+Given the user is on the login page.........................................passed
+Given the user has logged in with valid credentials.........................passed
+When the user logs out......................................................passed
+Then the login page is displayed............................................passed
+]]></system-out>
+</testcase>
+</testsuite>

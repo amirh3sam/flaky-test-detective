@@ -1,5 +1,191 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`adapter snapshots > cucumber run01 (outline rows) 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Admin user management",
+    "failure": undefined,
+    "name": "Open the System Users page from the menu",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Admin user management",
+    "failure": undefined,
+    "name": "Search users by username and status",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Admin user management",
+    "failure": undefined,
+    "name": "Reset clears the search filters",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Successful login with valid credentials",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Login is rejected when <reason> - #1.1: Login is rejected when the password is wrong",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Login is rejected when <reason> - #1.2: Login is rejected when the user is unknown",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Login is not submitted without a password",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Successful logout",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > cucumber run05 (one failure) 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Admin user management",
+    "failure": undefined,
+    "name": "Open the System Users page from the menu",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+    ],
+    "classname": "Admin user management",
+    "failure": "Unexpected username in results: 09876543 ==> expected: <true> but was: <false>",
+    "name": "Search users by username and status",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Admin user management",
+    "failure": undefined,
+    "name": "Reset clears the search filters",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Successful login with valid credentials",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Login is rejected when <reason> - #1.1: Login is rejected when the password is wrong",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Login is rejected when <reason> - #1.2: Login is rejected when the user is unknown",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Login is not submitted without a password",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Login",
+    "failure": undefined,
+    "name": "Successful logout",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+]
+`;
+
 exports[`adapter snapshots > first 30 cases of jest-junit/vsts-retrospectives 1`] = `
 [
   {
@@ -1051,6 +1237,196 @@ exports[`adapter snapshots > kafka kafka-flaky-jdk25/run07-45494264708 1`] = `
     "name": "testClassicClose [1] Type=Raft-Isolated, MetadataVersion=4.5-IV1,BrokerSecurityProtocol=PLAINTEXT,BrokerListenerName=ListenerName(EXTERNAL),ControllerSecurityProtocol=PLAINTEXT,ControllerListenerName=ListenerName(CONTROLLER)",
     "passedOnRetry": true,
     "retryCount": 1,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > playwright no-retries run10 1`] = `
+[
+  {
+    "attempts": [
+      "primary:failed",
+    ],
+    "classname": "api\\users.api.spec.ts",
+    "failure": "expect(received).toBe(expected) // Object.is equality",
+    "name": "REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+    ],
+    "classname": "api\\users.api.spec.ts",
+    "failure": "expect(received).toBe(expected) // Object.is equality",
+    "name": "REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+    ],
+    "classname": "planted\\flaky.spec.ts",
+    "failure": "planted random flake",
+    "name": "Planted flaky @planted › random failure ~30% of attempts",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+    ],
+    "classname": "planted\\flaky.spec.ts",
+    "failure": "expect(locator).toBeVisible() failed",
+    "name": "Planted flaky @planted › race against a tight timeout",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+    ],
+    "classname": "planted\\flaky.spec.ts",
+    "failure": "planted permanent failure",
+    "name": "Planted flaky @planted › always fails (not flaky, consistently failing)",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "ui\\login.spec.ts",
+    "failure": undefined,
+    "name": "User Authentication Suite @regression › Successful login with valid credentials @smoke",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "ui\\login.spec.ts",
+    "failure": undefined,
+    "name": "User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "ui\\login.spec.ts",
+    "failure": undefined,
+    "name": "User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > playwright retries run08 (two passedOnRetry) 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "api\\users.api.spec.ts",
+    "failure": undefined,
+    "name": "REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "api\\users.api.spec.ts",
+    "failure": undefined,
+    "name": "REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "rerun:failed",
+      "primary:passed",
+    ],
+    "classname": "planted\\flaky.spec.ts",
+    "failure": undefined,
+    "name": "Planted flaky @planted › random failure ~30% of attempts",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "rerun:failed",
+      "primary:passed",
+    ],
+    "classname": "planted\\flaky.spec.ts",
+    "failure": undefined,
+    "name": "Planted flaky @planted › race against a tight timeout",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "rerun:failed",
+      "rerun:failed",
+      "primary:failed",
+    ],
+    "classname": "planted\\flaky.spec.ts",
+    "failure": "planted permanent failure",
+    "name": "Planted flaky @planted › always fails (not flaky, consistently failing)",
+    "passedOnRetry": false,
+    "retryCount": 2,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "ui\\login.spec.ts",
+    "failure": undefined,
+    "name": "User Authentication Suite @regression › Successful login with valid credentials @smoke",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "ui\\login.spec.ts",
+    "failure": undefined,
+    "name": "User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "ui\\login.spec.ts",
+    "failure": undefined,
+    "name": "User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative",
+    "passedOnRetry": false,
+    "retryCount": 0,
     "status": "passed",
   },
 ]
