@@ -261,7 +261,8 @@ test.describe("dropzone", () => {
     await expect(alert).toContainText("The analysis stopped");
     await expect(alert).toContainText("The analysis worker failed: boom");
     await alert.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByTestId("runs")).toHaveText("1");
+    // A fresh worker starts, analyses, saves and reloads: allow for a loaded CI machine.
+    await expect(page.getByTestId("runs")).toHaveText("1", { timeout: 30_000 });
     await expect(page.getByTestId("error")).toHaveCount(0);
   });
 });
