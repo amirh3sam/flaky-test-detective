@@ -186,7 +186,7 @@ describe("markdownReport sections", () => {
       durations: [row("ms", 42.4, 0.1), row("sec", 2500, 0.2), row("min", 125_000, 0.3)],
     });
     expect(md).toContain("| 42 ms |");
-    expect(md).toContain("| 2.50 s |");
+    expect(md).toContain("| 2.5 s |");
     expect(md).toContain("| 2.1 min |");
   });
 

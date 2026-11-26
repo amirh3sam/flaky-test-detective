@@ -39,7 +39,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] IndexedDB projects/runs + reload keeps data + delete all (FR-13)
 - [x] Project overview: Flaky tab with filters + verdict badges (FR-5)
 - [x] Clusters tab (FR-6)
-- [ ] Slow & variable tab with sparklines (FR-7)
+- [x] Slow & variable tab with sparklines (FR-7)
 - [ ] Test detail + SVG timeline (FR-8)
 - [ ] Runs tab: edit labels/commits (FR-4)
 - [ ] Export buttons (FR-9)

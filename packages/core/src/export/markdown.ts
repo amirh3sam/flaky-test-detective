@@ -8,6 +8,7 @@ import type {
   Verdict,
 } from "../model/types";
 import { code, MAX_MESSAGE, MAX_NAME, plain } from "./escape";
+import { formatDuration } from "./format";
 
 export const VERDICT_LABELS: Record<Verdict, string> = {
   "flaky-same-commit": "flaky (same commit)",
@@ -47,12 +48,6 @@ const NONE = "_None._";
 function table(header: string[], rows: string[][]): string[] {
   const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
   return [line(header), line(header.map(() => "---")), ...rows.map(line)];
-}
-
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${Math.round(ms)} ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(2)} s`;
-  return `${(ms / 60_000).toFixed(1)} min`;
 }
 
 function dateRange(merge: MergeResult): string | undefined {

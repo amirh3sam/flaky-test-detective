@@ -4,6 +4,18 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Slow & variable tab (FR-7)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | **Lists come from core** (`slowestTests`, `mostVariableTests`, `suites` on `AnalysisResult.durations`), so the UI shows exactly what the Markdown report shows. One suite filter and one "Top 20 / Top 50" choice apply to both lists. No sorting or paging in the tab: the lists are already ranked and short | Thin UI, one definition | Own sorting |
+| 2 | **Duration format** is one function, `formatDuration` in `@ftd/core` (`src/export/format.ts`), used by the Markdown report and the Slow tab so screen and export agree. The value is rounded first, then the unit is chosen: under 1 s "850 ms", under 1 min "12.3 s", under 1 h "9.3 min", else "1.5 h"; one decimal, no trailing zero. So 999.6 ms is "1 s", 59 990 ms is "1 min", 3 599 950 ms is "1 h" (never "1000 ms", "60 s", "60 min"). The Markdown report used two decimals for seconds ("2.50 s"); it now reads "2.5 s" (export snapshots updated) | One definition, no off-by-rounding units | Separate formatters |
+| 3 | **CV words** (`cvLabel`): under 0.2 "steady", 0.2 to under 0.5 "variable", 0.5 and up "very variable". The thresholds are a reading aid for the number shown beside it, not a verdict; they are also written in the tab | Plain words for people who do not know CV | Number only |
+| 4 | **Sparkline** (`buildSparkline`, plain SVG): one slot per run in run order, y axis from 0 to the largest duration (a steady test is a flat line, spikes are not exaggerated), a `null` run breaks the line (never drawn as 0), one dot per run with a duration up to 30 runs (line only beyond). Only attributes and CSS classes, no `style` attribute. `role="img"`, `aria-label` and `<title>` say "Duration over N runs: min, median, max, K without a time"; `data-runs` carries N for tests | Accessible, CSP-safe, no chart library | Hidden data table per row (heavy) |
+| 5 | **Guard note** under the variable list: tests under 100 ms or with fewer than 3 runs are left out (core's `DEFAULT_MIN_MEDIAN_MS` and `DEFAULT_MIN_SAMPLES`, read from core, so the note cannot drift). If nothing qualifies the tab says why | Explains why a test may be missing | none |
+| 6 | Test names link to `/project?tab=flaky&q=<name>` (same link as the Clusters tab). The tab stays mounted when hidden, so its filters survive a tab switch | Consistency | none |
+
+---
+
 ## 2026-11-26 — Clusters tab (FR-6)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |

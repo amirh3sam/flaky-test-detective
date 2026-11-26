@@ -224,7 +224,7 @@ test.describe("project overview, Flaky tab (FR-5)", () => {
       "aria-selected",
       "true",
     );
-    await expect(page.getByTestId("soon")).toBeVisible();
+    await expect(page.getByTestId("slow-tab")).toBeVisible();
     await page.goto("/project?tab=nonsense");
     await expect(page.getByTestId("flaky-tab")).toBeVisible();
     check();
