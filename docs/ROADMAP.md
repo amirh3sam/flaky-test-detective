@@ -41,7 +41,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Clusters tab (FR-6)
 - [x] Slow & variable tab with sparklines (FR-7)
 - [x] Test detail + SVG timeline (FR-8)
-- [ ] Runs tab: edit labels/commits (FR-4)
+- [x] Runs tab: edit labels/commits (FR-4)
 - [ ] Export buttons (FR-9)
 - [ ] Sample data in one click (FR-10)
 - [ ] Project export/import file (FR-13)

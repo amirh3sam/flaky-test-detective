@@ -3,15 +3,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
-import type { AnalysisResult } from "@/lib/core";
+import type { AnalysisResult, MergeResult } from "@/lib/core";
 import { loadSaved } from "@/lib/db";
 import { commitText, dateRangeText, summarizeRuns } from "@/lib/flaky-table";
-import { getSessionResult } from "@/lib/session-result";
+import { getSessionResult, setSessionResult } from "@/lib/session-result";
 import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
 import { parseFrom } from "@/lib/test-detail";
 import { ClustersTab } from "./clusters-tab";
 import { FlakyTab } from "./flaky-tab";
 import { Progress } from "./progress";
+import { RunsTab } from "./runs-tab";
 import { SlowTab } from "./slow-tab";
 import { type TabDef, Tabs } from "./tabs";
 import { TestDetailView } from "./test-detail";
@@ -22,10 +23,6 @@ const TABS: readonly TabDef[] = [
   { id: "slow", label: "Slow & variable" },
   { id: "runs", label: "Runs" },
 ];
-
-const SOON: Record<string, string> = {
-  runs: "Every run with its date and commit, and a way to correct them.",
-};
 
 type State =
   | { kind: "loading"; label: string }
@@ -111,7 +108,16 @@ export function ProjectView() {
           {state.message} You can delete the saved data on the start page and import again.
         </Notice>
       )}
-      {state.kind === "ready" && <Report result={state.result} />}
+      {state.kind === "ready" && (
+        <Report
+          result={state.result}
+          onResult={(result) => {
+            // Keep the edited analysis for the start page and a return visit in this tab.
+            setSessionResult(result);
+            setState({ kind: "ready", result });
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -144,8 +150,27 @@ function Notice({
   );
 }
 
-function Report({ result }: { result: AnalysisResult }) {
+function Report({
+  result,
+  onResult,
+}: {
+  result: AnalysisResult;
+  onResult: (result: AnalysisResult) => void;
+}) {
   const params = useSearchParams();
+  // One worker for edits, started on first use and stopped when the report closes.
+  const analyzer = useRef<Analyzer | undefined>(undefined);
+  useEffect(
+    () => () => {
+      analyzer.current?.dispose();
+      analyzer.current = undefined;
+    },
+    [],
+  );
+  const reanalyze = (merge: MergeResult) => {
+    analyzer.current ??= createAnalyzer();
+    return analyzer.current.analyzeSaved(merge);
+  };
   const requested = params.get("tab");
   const active = TABS.find((tab) => tab.id === requested)?.id ?? "flaky";
   const summary = summarizeRuns(result.merge.runs);
@@ -214,15 +239,7 @@ function Report({ result }: { result: AnalysisResult }) {
           <div hidden={active !== "slow"}>
             <SlowTab result={result} />
           </div>
-          {active === "runs" && (
-            <div
-              className="rounded-xl border border-dashed border-line-strong p-6"
-              data-testid="soon"
-            >
-              <p className="font-semibold">Coming soon</p>
-              <p className="mt-1 text-sm text-muted">{SOON[active]}</p>
-            </div>
-          )}
+          {active === "runs" && <RunsTab result={result} analyze={reanalyze} onResult={onResult} />}
         </Tabs>
       </div>
     </div>

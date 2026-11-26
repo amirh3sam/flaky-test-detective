@@ -4,6 +4,19 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Runs tab (FR-4)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | **`/project?tab=runs`**: a table in run order (position, label, started in UTC, commit as 7 characters or "unknown", branch, producer, tests, failed, passed on retry, source) with an **Edit** button per row. Dates, commits and branches that are not known say "unknown", never a guess. Runs are paged at 100 per page, so 2,000 runs stay light | Same table pattern as the Flaky tab; FR-4 "unknown" wording | Show every run at once |
+| 2 | **Inline editor, not a dialog or `window.prompt`:** Edit opens a form row under the run (label, commit, branch; labelled inputs, hint and error text tied with `aria-describedby`, `aria-invalid`, an error icon next to the red text). Focus goes to the label; Esc or Cancel closes it; after Save or Cancel focus returns to that run's Edit button (it follows the run if a new label moves it to another page). Errors move focus to the first bad field and are also written to the polite status line. Save and Cancel use `aria-disabled` while saving, so focus is never lost | No focus trap to build; works at 1280 px | Modal dialog |
+| 3 | **Validation:** label required, trimmed, at most 100 characters; branch optional, at most 200; commit optional, **7 to 40 hex digits or 64** (SHA-256), any case, stored in lower case. A typed commit is explicit, so core's `looksLikeSha` (which guesses from file names and rejects `1234567` or `deadbeef`) is not used. Empty commit or branch = "unknown" and the key is removed, never stored as an empty string. A short SHA and the full SHA of one commit count as different commits (no lookup is possible in the browser) | A real commit must not be refused; the same commit written in two cases must match | Reuse `looksLikeSha` |
+| 4 | **Run ids stay the same after an edit.** An id is a hash of the metadata at import time; the edit writes only the `runs` record under the same key. Results, tests and the project record point at that id, so nothing is re-keyed or copied. Consequence: importing the same files again after an edit rebuilds the original hash, so it is skipped as the same run ("already saved") and the edited copy is kept (unit-tested with `planSave`, e2e-tested) | Editing must never orphan results | Re-hash and re-key |
+| 5 | **Save flow:** `updateRun` (one readwrite transaction on `runs`, abort on error) → `loadSaved` → `analyzeSaved` in the worker → the page gets the new result (also kept as the session result). Verdicts, header line and the other tabs follow. The status line says "Saved run … Tests that are “flaky (same commit)”: N (was M)". `applyRunEdit` (pure) re-sorts runs and results, since a new label can move an undated run | One source of truth after a save; derived data is never stored | Patch the old analysis |
+| 6 | **When saving is not possible** (private mode, run not stored, quota): the edit is applied to the in-memory result only (`applyRunEdit` then `analyzeSaved`), and a warning under the table says it is lost when the page closes. The status line starts "Changed, not saved,". The warning stays until a later edit is saved | Honest, and the demo still works | Block the edit |
+| 7 | **Not in this task:** editing the start date, producer or source; undo; bulk edit | Scope: FR-4 asks for labels and commits | |
+
+---
+
 ## 2026-11-26 — Test detail and SVG timeline (FR-8)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
