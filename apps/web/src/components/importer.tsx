@@ -3,26 +3,49 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
 import type { Collected } from "@/lib/collect";
+import { deleteAll, loadSaved, saveImport, storageSupported } from "@/lib/db";
 import { readFiles } from "@/lib/read-files";
+import {
+  DAMAGED_MESSAGE,
+  StorageError,
+  toStorageError,
+  UNAVAILABLE_MESSAGE,
+} from "@/lib/storage-plan";
 import { topFlaky } from "@/lib/top-flaky";
 import type { SourcesResult } from "@/worker/parse.worker";
 import { Dropzone } from "./dropzone";
 import { ErrorList, type SkipRow } from "./error-list";
 import { Progress, type ProgressState } from "./progress";
+import { SavedData } from "./saved-data";
 import { Summary } from "./summary";
 
 type View =
-  | { kind: "idle"; notice?: string }
+  | { kind: "idle"; notice?: string; focusNotice?: boolean }
   | { kind: "working"; progress: ProgressState }
   | { kind: "error"; message: string }
-  | { kind: "done"; result: SourcesResult; skipped: SkipRow[]; ignored: number; notes: string[] };
+  | {
+      kind: "done";
+      result: SourcesResult;
+      skipped: SkipRow[];
+      ignored: number;
+      notes: string[];
+      /** True when the result is stored in this browser. */
+      persisted: boolean;
+    };
 
 const PROGRESS_INTERVAL_MS = 60;
 
-function statusText(view: View): string {
+/** A storage problem has its own readable message; anything else (a damaged file) keeps its own. */
+const problemText = (error: unknown): string =>
+  error instanceof Error && !(error instanceof StorageError)
+    ? error.message
+    : toStorageError(error).message;
+
+function statusText(view: View, saved: SourcesResult | undefined): string {
   switch (view.kind) {
     case "idle":
-      return view.notice ?? "";
+      if (view.notice) return view.notice;
+      return saved ? `Loaded saved data: ${saved.merge.runs.length} runs.` : "";
     case "working":
       return view.progress.label;
     case "error":
@@ -40,11 +63,46 @@ export function Importer() {
   const latest = useRef(0);
   const lastInput = useRef<Collected | undefined>(undefined);
   const [view, setView] = useState<View>({ kind: "idle" });
+  /** The analysis of what is saved in this browser; shown whenever no newer result is. */
+  const [saved, setSaved] = useState<SourcesResult | undefined>(undefined);
+  /** Settles when the first read of saved data is over (never rejects), so an import waits for it. */
+  const loading = useRef<Promise<void>>(Promise.resolve());
+  const savingWorks = useRef(storageSupported());
+  /** Set when saved data cannot be read; the panel offers "Delete all data". */
+  const [damaged, setDamaged] = useState<string | undefined>(undefined);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
+  const focusKey = view.kind === "idle" && view.focusNotice ? view.notice : undefined;
+  // Focus a notice once, when it appears (not on every render).
+  useEffect(() => {
+    if (focusKey !== undefined) noticeRef.current?.focus();
+  }, [focusKey]);
 
   useEffect(() => {
     const instance = createAnalyzer();
     analyzer.current = instance;
-    return () => instance.dispose();
+    // Set by cleanup (also StrictMode's first, discarded run): a stale load writes nothing.
+    let stale = false;
+    loading.current = (async () => {
+      try {
+        const stored = await loadSaved();
+        // An import that started meanwhile shows its own result (it combines with saved data itself).
+        if (stale || stored === undefined || latest.current !== 0) return;
+        const result = await instance.analyzeSaved(stored);
+        if (!stale && latest.current === 0) setSaved(result);
+      } catch (error) {
+        if (stale || latest.current !== 0) return;
+        if (error instanceof StorageError && error.problem === "unavailable") {
+          savingWorks.current = false;
+          setView({ kind: "idle", notice: error.message });
+        } else {
+          setDamaged(DAMAGED_MESSAGE);
+        }
+      }
+    })();
+    return () => {
+      stale = true;
+      instance.dispose();
+    };
   }, []);
 
   /**
@@ -98,12 +156,69 @@ export function Importer() {
         report({ label: "Analyzing reports", done: p.done, total: p.total }, p.done >= p.total),
       );
       if (!current()) return;
+      await loading.current;
+      if (!current()) return;
+
+      const notes = [...collected.notes];
+      let shown: SourcesResult = result;
+      let persisted = false;
+      if (savingWorks.current) {
+        let writing = false;
+        try {
+          const stored = await loadSaved();
+          if (stored !== undefined) {
+            const added = await instance.addToSaved(stored, result.merge);
+            if (!current()) return;
+            if (added.duplicateRuns > 0) {
+              notes.push(
+                added.duplicateRuns === result.merge.runs.length
+                  ? "These runs are already saved, so nothing was added."
+                  : `${added.duplicateRuns} ${added.duplicateRuns === 1 ? "run was" : "runs were"} already saved and skipped.`,
+              );
+            }
+          }
+          if (result.merge.runs.length > 0) {
+            writing = true;
+            await saveImport(result.merge);
+            writing = false;
+          }
+          if (stored !== undefined || result.merge.runs.length > 0) {
+            // Show what is really stored (another tab may have added runs meanwhile).
+            const after = await loadSaved();
+            if (!current()) return;
+            if (after !== undefined) {
+              shown = {
+                ...result,
+                ...(await instance.analyzeSaved(after)),
+                skipped: result.skipped,
+              };
+              persisted = true;
+            }
+          }
+        } catch (error) {
+          if (!current()) return;
+          if (error instanceof StorageError && error.problem === "unavailable") {
+            savingWorks.current = false;
+            notes.push(problemText(error));
+          } else if (writing) {
+            notes.push(problemText(error));
+          } else {
+            setDamaged(DAMAGED_MESSAGE);
+            notes.push("The new runs are shown but were not saved.");
+          }
+        }
+      } else {
+        notes.push(UNAVAILABLE_MESSAGE);
+      }
+      if (!current()) return;
       finished = true;
+      if (persisted) setSaved(shown);
       setView({
         kind: "done",
-        result,
+        result: shown,
+        persisted,
         ignored: collected.ignored + result.ignored,
-        notes: collected.notes,
+        notes,
         skipped: [
           ...collected.unreadable,
           ...read.rejected,
@@ -122,7 +237,23 @@ export function Importer() {
   const cancel = () => {
     latest.current += 1;
     analyzer.current?.dispose();
-    setView({ kind: "idle", notice: "Cancelled. Nothing was kept." });
+    setView({
+      kind: "idle",
+      notice: saved ? "Cancelled. Nothing was added." : "Cancelled. Nothing was kept.",
+    });
+  };
+
+  const deleteSaved = async () => {
+    latest.current += 1;
+    analyzer.current?.dispose();
+    await deleteAll();
+    setSaved(undefined);
+    setDamaged(undefined);
+    setView({
+      kind: "idle",
+      notice: "All saved data was deleted from this browser.",
+      focusNotice: true,
+    });
   };
 
   const busy = view.kind === "working";
@@ -133,13 +264,27 @@ export function Importer() {
 
       {/* Always in the page so assistive tech reliably announces changes. */}
       <p role="status" aria-live="polite" className="sr-only" data-testid="status">
-        {statusText(view)}
+        {statusText(view, saved)}
       </p>
 
+      {damaged !== undefined && <SavedData runs={0} damaged={damaged} onDelete={deleteSaved} />}
+
       {view.kind === "idle" && view.notice && (
-        <p className="rounded-lg border border-line bg-warn-soft px-4 py-3 text-sm text-warn">
+        <p
+          tabIndex={-1}
+          ref={noticeRef}
+          className="rounded-lg border border-line bg-warn-soft px-4 py-3 text-sm text-warn"
+          data-testid="notice"
+        >
           {view.notice}
         </p>
+      )}
+
+      {view.kind === "idle" && saved && (
+        <>
+          <Summary result={saved} />
+          <SavedData runs={saved.merge.runs.length} onDelete={deleteSaved} />
+        </>
       )}
 
       {view.kind === "working" && (
@@ -191,6 +336,9 @@ export function Importer() {
       {view.kind === "done" && (
         <>
           <Summary result={view.result} />
+          {view.persisted && (
+            <SavedData runs={view.result.merge.runs.length} onDelete={deleteSaved} />
+          )}
           {view.ignored > 0 && (
             <p className="text-sm text-muted">
               {view.ignored.toLocaleString("en-US")} other{" "}

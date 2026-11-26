@@ -36,7 +36,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Dropzone: files, folders, .zip (fflate), error list (FR-1)
 - [x] Remove the /dev/worker probe once the dropzone covers its e2e
 - [ ] Security headers + CSP (default-src 'self', worker-src 'self', connect-src 'self' + GitHub API, frame-ancestors 'none', no-referrer) with an e2e header test (privacy)
-- [ ] IndexedDB projects/runs + reload keeps data + delete all (FR-13)
+- [x] IndexedDB projects/runs + reload keeps data + delete all (FR-13)
 - [ ] Project overview: Flaky tab with filters + verdict badges (FR-5)
 - [ ] Clusters tab (FR-6)
 - [ ] Slow & variable tab with sparklines (FR-7)
