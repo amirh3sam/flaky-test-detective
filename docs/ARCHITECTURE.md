@@ -145,6 +145,8 @@ IndexedDB stores: `projects`, `runs`, `tests`, `results` (index on testId and ru
 
 Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, files: [{ name, content }] }] }`, validated with zod.
 
+Project file `.ftd-project.json` (FR-13, built): `{ format: 'ftd-project', version: 1, exportedFrom?: 'flaky-test-detective', project: { name }, runs: Run[], tests: TestCase[], results: Result[] }`. Parsed data only (what IndexedDB holds), no raw XML and no tokens; written in canonical order with sorted keys. Validated in the worker by `fromProjectFile` (zod, caps of 2,000 runs and 2,000,000 results, unique ids, every result points at a listed run and test; a newer `version` is refused with a clear message). Distinct from the bundle: a different `format` value and extension.
+
 ## 5. Routes / API
 
 - `/`: landing, "Try sample data", import (files / bundle / GitHub).

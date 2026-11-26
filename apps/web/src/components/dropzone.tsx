@@ -97,7 +97,8 @@ export function Dropzone({ busy, onCollect }: DropzoneProps) {
         <p id={hintId} className="mx-auto mt-1 max-w-xl text-sm text-muted">
           XML files, folders or <span className="font-mono">.zip</span> archives from several CI
           runs. Put each run in its own folder (<span className="font-mono">run01</span>,{" "}
-          <span className="font-mono">run02</span>…), or use one file per run.
+          <span className="font-mono">run02</span>…), or use one file per run. A project file (
+          <span className="font-mono">.ftd-project.json</span>) from an earlier export works too.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <button
@@ -124,7 +125,7 @@ export function Dropzone({ busy, onCollect }: DropzoneProps) {
           ref={files}
           type="file"
           multiple
-          accept=".xml,.zip,text/xml,application/xml,application/zip"
+          accept=".xml,.zip,.json,text/xml,application/xml,application/zip,application/json"
           className="hidden"
           tabIndex={-1}
           aria-label="Report files"

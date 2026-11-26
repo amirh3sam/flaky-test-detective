@@ -243,7 +243,7 @@ function Report({
       )}
       {/* Stays mounted (hidden) while a test is open, so the tab's filters are still there on Back. */}
       <div hidden={testId !== null} onClickCapture={remember} className="space-y-5">
-        <ExportPanel result={result} />
+        <ExportPanel result={result} sample={sample !== undefined} />
         <Tabs tabs={TABS} active={active} onChange={select} label="Report sections">
           {/* Stays mounted while hidden, so its search, filters and page survive a tab switch. */}
           <div hidden={active !== "flaky"}>

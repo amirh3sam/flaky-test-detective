@@ -23,11 +23,18 @@ export interface PreparedSources {
 }
 
 /** Unzips (with the safety rules) and groups everything into runs. Runs in the worker. */
-export function prepareSources(input: SourceInput): PreparedSources {
+export function prepareSources(
+  input: SourceInput,
+  /** Text already taken from the shared import budget (project files), so `.json` plus zips cannot pass the cap. */
+  reservedChars = 0,
+): PreparedSources {
   const files = [...input.files];
   const skipped: SkippedFile[] = [];
   let ignored = 0;
-  let budget = DEFAULT_MAX_TOTAL_CHARS - files.reduce((sum, file) => sum + file.text.length, 0);
+  let budget =
+    DEFAULT_MAX_TOTAL_CHARS -
+    reservedChars -
+    files.reduce((sum, file) => sum + file.text.length, 0);
   for (const zip of input.zips) {
     const extracted = extractZip(new Uint8Array(zip.data), zip.name, {
       maxTotalBytes: Math.max(0, budget),

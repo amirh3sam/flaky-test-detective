@@ -37,11 +37,13 @@ function dirEntry(name: string, children: EntryLike[], batchSize = 2): EntryLike
 }
 
 describe("wanted", () => {
-  it("keeps a loose file of any type and only xml or zip inside folders", () => {
+  it("keeps a loose file of any type and only xml, zip or a project file inside folders", () => {
     expect(wanted("notes.txt")).toBe(true);
     expect(wanted("ci/run01/a.XML")).toBe(true);
     expect(wanted("ci/runs.zip")).toBe(true);
     expect(wanted("ci/run01/shot.png")).toBe(false);
+    expect(wanted("ci/backup.ftd-project.json")).toBe(true);
+    expect(wanted("ci/other.json")).toBe(false);
   });
 });
 
