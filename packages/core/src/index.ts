@@ -8,6 +8,8 @@ export function isFailingStatus(status: TestStatus): boolean {
 
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
+export type { MergeOptions, MetaReport, RunFile, RunInput, RunMetaGuess } from "./merge";
+export { looksLikeSha, mergeRuns, normalizeTimestamp, runMetaFromFiles } from "./merge";
 export * from "./model/schemas";
 export type * from "./model/types";
 export { adaptReport, detectProducer } from "./parse/adapters";

@@ -14,7 +14,7 @@ Newest on top.
   - Spike merged (PR #3). M1 started: data model (parse-time slice) and base JUnit parser, 339 tests, core coverage 99%. Reviewer + privacy-security must-fixes fixed (quadratic DOCTYPE pre-check, Infinity durations, loose root-level cases).
   - Base parser merged (PR #4). Surefire/Gradle adapters: `passedOnRetry` on exactly the 3 Kafka flakes, 382 tests.
   - Surefire/Gradle adapters merged (PR #5). Real jest-junit (Microsoft) and pytest (SQLMesh, Databricks) fixtures added; jest-junit and pytest adapters: pytest-rerunfailures reruns found (7 passed on retry in 10 dbt runs). 429 tests.
-- **Next:** M1 merge runs + run metadata (FR-3 merge, FR-4); test identity (FR-3) is built on `feat/test-identity`. Vercel setup needs the owner's login; Maven fixtures wait for the owner's OK.
+- **Next:** M1 verdicts + flaky score (FR-5); merge runs + run metadata (FR-3, FR-4) is built on `feat/merge-runs`. Vercel setup needs the owner's login; Maven fixtures wait for the owner's OK.
 - **Blockers:** none. Note: TS 7 misses Next's generated global types (see DECISIONS).
 
 ## 2026-11-20
