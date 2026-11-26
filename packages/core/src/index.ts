@@ -1,7 +1,13 @@
-export const CORE_VERSION = "0.0.0";
+import type { TestStatus } from "./model/types";
 
-export type TestStatus = "passed" | "failed" | "error" | "skipped";
+export const CORE_VERSION = "0.0.0";
 
 export function isFailingStatus(status: TestStatus): boolean {
   return status === "failed" || status === "error";
 }
+
+export * from "./model/schemas";
+export type * from "./model/types";
+export type { JunitParseErrorCode, ParseJunitOptions } from "./parse/junit";
+export { flattenCases, JunitParseError, parseJunit } from "./parse/junit";
+export { decodeXmlEntities } from "./parse/xml";

@@ -11,7 +11,8 @@ Newest on top.
   - Added Flaky Test Detective to the "Currently building" section on amirhesambadiei.com (deployed).
   - Competitor check merged (PR #1). Fixtures collected: 240 real reports in 5 sets (Kafka, Playwright template with planted flaky tests, BDD Surefire). Found that Playwright's JUnit hides retry-passes.
   - Fixtures merged (PR #2). M0 spike: GitHub artifacts download straight from the browser in Chromium, Firefox and WebKit, so no relay is needed (FR-11).
-- **Next:** Vercel setup (needs the owner's login), then M1 core parser. Maven fixtures wait for the owner's OK.
+  - Spike merged (PR #3). M1 started: data model (parse-time slice) and base JUnit parser, 339 tests, core coverage 99%. Reviewer + privacy-security must-fixes fixed (quadratic DOCTYPE pre-check, Infinity durations, loose root-level cases).
+- **Next:** M1 producer adapters (Surefire/Gradle first). Vercel setup needs the owner's login; Maven fixtures wait for the owner's OK.
 - **Blockers:** none. Note: TS 7 misses Next's generated global types (see DECISIONS).
 
 ## 2026-11-20

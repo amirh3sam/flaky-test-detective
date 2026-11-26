@@ -1,0 +1,346 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fixture snapshots > gradle/kafka-flaky-jdk17 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest",
+          "durationMs": 26781,
+          "failure": undefined,
+          "name": "testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = false",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest",
+          "durationMs": 1448,
+          "failure": undefined,
+          "name": "testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = true",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 28348,
+      "name": "org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest",
+      "suites": [],
+    },
+  ],
+  "totals": undefined,
+}
+`;
+
+exports[`fixture snapshots > gradle/kafka-flaky-jdk25 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest",
+          "durationMs": 22938,
+          "failure": undefined,
+          "name": "testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = false",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest",
+          "durationMs": 2550,
+          "failure": undefined,
+          "name": "testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = true",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 25600,
+      "name": "org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest",
+      "suites": [],
+    },
+  ],
+  "totals": undefined,
+}
+`;
+
+exports[`fixture snapshots > playwright/template-no-retries 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "api\\users.api.spec.ts",
+          "durationMs": 265,
+          "failure": undefined,
+          "name": "REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "api\\users.api.spec.ts",
+          "durationMs": 338,
+          "failure": undefined,
+          "name": "REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 603,
+      "name": "api\\users.api.spec.ts",
+      "suites": [],
+    },
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:failed",
+          ],
+          "classname": "planted\\flaky.spec.ts",
+          "durationMs": 14,
+          "failure": "planted random flake",
+          "name": "Planted flaky @planted › random failure ~30% of attempts",
+          "status": "failed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "planted\\flaky.spec.ts",
+          "durationMs": 902,
+          "failure": undefined,
+          "name": "Planted flaky @planted › race against a tight timeout",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:failed",
+          ],
+          "classname": "planted\\flaky.spec.ts",
+          "durationMs": 12,
+          "failure": "planted permanent failure",
+          "name": "Planted flaky @planted › always fails (not flaky, consistently failing)",
+          "status": "failed",
+        },
+      ],
+      "durationMs": 928,
+      "name": "planted\\flaky.spec.ts",
+      "suites": [],
+    },
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "ui\\login.spec.ts",
+          "durationMs": 1442,
+          "failure": undefined,
+          "name": "User Authentication Suite @regression › Successful login with valid credentials @smoke",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "ui\\login.spec.ts",
+          "durationMs": 1431,
+          "failure": undefined,
+          "name": "User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "ui\\login.spec.ts",
+          "durationMs": 1139,
+          "failure": undefined,
+          "name": "User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 4012,
+      "name": "ui\\login.spec.ts",
+      "suites": [],
+    },
+  ],
+  "totals": {
+    "durationMs": 3169,
+    "errors": 0,
+    "failures": 2,
+    "skipped": 0,
+    "tests": 8,
+  },
+}
+`;
+
+exports[`fixture snapshots > playwright/template-retries 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "api\\users.api.spec.ts",
+          "durationMs": 355,
+          "failure": undefined,
+          "name": "REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "api\\users.api.spec.ts",
+          "durationMs": 367,
+          "failure": undefined,
+          "name": "REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 722,
+      "name": "api\\users.api.spec.ts",
+      "suites": [],
+    },
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "planted\\flaky.spec.ts",
+          "durationMs": 12,
+          "failure": undefined,
+          "name": "Planted flaky @planted › random failure ~30% of attempts",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "planted\\flaky.spec.ts",
+          "durationMs": 2304,
+          "failure": undefined,
+          "name": "Planted flaky @planted › race against a tight timeout",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:failed",
+          ],
+          "classname": "planted\\flaky.spec.ts",
+          "durationMs": 33,
+          "failure": "planted permanent failure",
+          "name": "Planted flaky @planted › always fails (not flaky, consistently failing)",
+          "status": "failed",
+        },
+      ],
+      "durationMs": 2349,
+      "name": "planted\\flaky.spec.ts",
+      "suites": [],
+    },
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "ui\\login.spec.ts",
+          "durationMs": 4551,
+          "failure": undefined,
+          "name": "User Authentication Suite @regression › Successful login with valid credentials @smoke",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "ui\\login.spec.ts",
+          "durationMs": 4695,
+          "failure": undefined,
+          "name": "User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "ui\\login.spec.ts",
+          "durationMs": 2472,
+          "failure": undefined,
+          "name": "User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 11718,
+      "name": "ui\\login.spec.ts",
+      "suites": [],
+    },
+  ],
+  "totals": {
+    "durationMs": 6262,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 0,
+    "tests": 8,
+  },
+}
+`;
+
+exports[`fixture snapshots > surefire/bdd-cucumber 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "User Authentication (Login Functionality)",
+          "durationMs": 8263,
+          "failure": undefined,
+          "name": "Successful login with valid credentials from configuration",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Examples",
+          "durationMs": 3563,
+          "failure": undefined,
+          "name": "Example #1.1",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Examples",
+          "durationMs": 5972,
+          "failure": undefined,
+          "name": "Example #1.2",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 18664,
+      "name": "com.amir.bdd.runners.CukesRunner",
+      "suites": [],
+    },
+  ],
+  "totals": undefined,
+}
+`;

@@ -131,6 +131,15 @@ interface Project {
   runIds: string[];
 }
 ```
+Parse-time types (`packages/core/src/model/`, zod schemas with inferred types). These are only the parser's output and are never stored. The merge step maps them into `Result`:
+
+```ts
+interface Attempt { status: Status; kind: "primary" | "flaky" | "rerun" | "extra"; message?; type?; stack?; systemOut?; systemErr?; durationMs? }
+interface ParsedCase { name; classname?; file?; durationMs?; status: Status; attempts: Attempt[] /* run order, exactly one "primary" */; failure?; systemOut?; systemErr?; properties? }
+interface ParsedSuite { name; file?; timestamp?; hostname?; durationMs?; properties; systemOut?; systemErr?; cases: ParsedCase[]; suites: ParsedSuite[] }
+interface ParsedReport { format: "junit"; suites: ParsedSuite[]; properties; totals? }
+```
+
 IndexedDB stores: `projects`, `runs`, `tests`, `results` (index on testId and runId). Raw XML is not kept, only the parsed data. Schema version starts at 1, with migrations in `apps/web/src/lib/db.ts`.
 
 Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, files: [{ name, content }] }] }`, validated with zod.
