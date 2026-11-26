@@ -4,6 +4,20 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-25 — Base JUnit parser
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | Parse-time types (`ParsedReport/Suite/Case/Attempt`) separate from the stored `Result` (owner OK) | The parser keeps everything; merge decides what to store | Parse straight into `Result` |
+| 2 | Primary status precedence: error > failure > skipped > passed (owner OK) | An error is the stronger signal | Failure first |
+| 3 | `attempts` in run order: flaky attempts, then primary, then extra same-run failures (`kind: "extra"`), then reruns. Exactly one `primary` | Flip counting needs chronological order; "extra" keeps duplicates from looking like retries | Primary always first |
+| 4 | The same testcase twice in one file stays two cases; adapters merge later | Base parser stays producer-neutral | Merge in the base parser |
+| 5 | Own single-pass entity decoder (5 named + numeric); CDATA left raw; invalid code points left literal | fast-xml-parser entity processing is off for safety | Turn entity processing on |
+| 6 | Reject `<!DOCTYPE`/`<!ENTITY` with a linear scanner (skips CDATA/comments); `maxNestedTags: 100`; 50 MB default size cap | No XXE / billion laughs; a regex pre-check was quadratic (review finding) | Rely on the parser alone |
+| 7 | `time`: seconds → ms, safe integers only; comma is a thousands separator only in `1,234` form, else a decimal comma | Covers English and European locales; `1e308` gave Infinity | `Number()` only |
+| 8 | Loose `<testcase>` directly under `<testsuites>` goes into a synthetic suite | No silent data loss | Drop or throw |
+
+---
+
 ## 2026-11-25 — GitHub artifacts download straight from the browser (M0 spike, FR-11)
 
 **Finding (tested, not assumed):** a page on `http://localhost` downloaded a real `apache/kafka` artifact zip (514 KB, valid `PK` header) with plain `fetch` in **Chromium, Firefox and WebKit** (Playwright 1.65).

@@ -1,21 +1,8 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-
-const FIXTURES = join(import.meta.dirname, "..", "fixtures");
-
-function xmlFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return xmlFiles(path);
-    return path.endsWith(".xml") ? [path] : [];
-  });
-}
+import { FIXTURES, pathParts, read, xmlFiles } from "./helpers";
 
 const files = xmlFiles(FIXTURES);
-const read = (path: string) => readFileSync(path, "utf8");
-const pathParts = (path: string) => relative(FIXTURES, path).split(sep);
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
 // Owner's names and email, and GitHub token prefixes (any case).

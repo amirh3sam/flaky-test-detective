@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Added
 
+- `@ftd/core` JUnit XML parser (`parseJunit`, `flattenCases`) with zod schemas: nested suites, Surefire flaky/rerun attempts, XML entity decoding with entity processing off, DOCTYPE/ENTITY rejected, size and nesting limits. Tested on all 240 real fixtures.
 - M0 spike result: GitHub Actions artifacts download straight from the browser; the planned relay is dropped (DECISIONS, PRD FR-11, ARCHITECTURE).
 - Real report fixtures in `packages/core/fixtures/` (Kafka Gradle retry flakes, Playwright template with planted flaky tests, Surefire + Cucumber), with source notes and a guard test.
 - `docs/COMPETITORS.md`: M0 competitor check (Allure 3 on 24 real Kafka runs, Flakiness.io local); gate passed narrowly.
