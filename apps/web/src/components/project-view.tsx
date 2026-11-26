@@ -10,6 +10,7 @@ import { getSessionResult, setSessionResult } from "@/lib/session-result";
 import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
 import { parseFrom } from "@/lib/test-detail";
 import { ClustersTab } from "./clusters-tab";
+import { ExportPanel } from "./export-panel";
 import { FlakyTab } from "./flaky-tab";
 import { Progress } from "./progress";
 import { RunsTab } from "./runs-tab";
@@ -227,7 +228,8 @@ function Report({
         />
       )}
       {/* Stays mounted (hidden) while a test is open, so the tab's filters are still there on Back. */}
-      <div hidden={testId !== null} onClickCapture={remember}>
+      <div hidden={testId !== null} onClickCapture={remember} className="space-y-5">
+        <ExportPanel result={result} />
         <Tabs tabs={TABS} active={active} onChange={select} label="Report sections">
           {/* Stays mounted while hidden, so its search, filters and page survive a tab switch. */}
           <div hidden={active !== "flaky"}>
