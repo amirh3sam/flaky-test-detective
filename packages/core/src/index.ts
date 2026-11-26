@@ -8,6 +8,7 @@ export function isFailingStatus(status: TestStatus): boolean {
 
 export * from "./model/schemas";
 export type * from "./model/types";
+export { adaptReport, detectProducer } from "./parse/adapters";
 export type { JunitParseErrorCode, ParseJunitOptions } from "./parse/junit";
 export { flattenCases, JunitParseError, parseJunit } from "./parse/junit";
 export { decodeXmlEntities } from "./parse/xml";

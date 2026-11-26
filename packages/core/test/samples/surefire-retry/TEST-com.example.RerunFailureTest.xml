@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite version="3.0" name="com.example.RerunFailureTest" time="1.0" tests="2" errors="1" skipped="0" failures="1">
+  <properties>
+    <property name="java.version" value="17.0.11"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+  </properties>
+  <testcase name="alwaysFails" classname="com.example.RerunFailureTest" time="0.3">
+    <failure message="boom" type="java.lang.AssertionError">java.lang.AssertionError: boom
+	at com.example.RerunFailureTest.alwaysFails(RerunFailureTest.java:9)</failure>
+    <rerunFailure message="boom" type="java.lang.AssertionError" time="0.2">
+      <stackTrace>java.lang.AssertionError: boom
+	at com.example.RerunFailureTest.alwaysFails(RerunFailureTest.java:9)</stackTrace>
+    </rerunFailure>
+  </testcase>
+  <testcase name="alwaysErrors" classname="com.example.RerunFailureTest" time="0.3">
+    <error message="npe" type="java.lang.NullPointerException">java.lang.NullPointerException: npe</error>
+    <rerunError message="npe" type="java.lang.NullPointerException" time="0.2">
+      <stackTrace>java.lang.NullPointerException: npe</stackTrace>
+    </rerunError>
+  </testcase>
+</testsuite>

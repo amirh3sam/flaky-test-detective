@@ -70,3 +70,23 @@ export const ParsedReportSchema = z.object({
     })
     .optional(),
 });
+
+export const ProducerSchema = z.enum(["surefire", "gradle", "unknown"]);
+
+/** A parsed case plus what the producer adapter learned about retries. status stays the final outcome. */
+export const NormalizedCaseSchema = ParsedCaseSchema.extend({
+  passedOnRetry: z.boolean(),
+  /** Number of non-final attempts of kind "flaky" or "rerun". */
+  retryCount: z.number().int().nonnegative(),
+});
+
+export const AdaptedSuiteSchema = ParsedSuiteSchema.omit({ cases: true, suites: true }).extend({
+  cases: z.array(NormalizedCaseSchema),
+  get suites() {
+    return z.array(AdaptedSuiteSchema);
+  },
+});
+
+export const AdaptedReportSchema = ParsedReportSchema.extend({
+  suites: z.array(AdaptedSuiteSchema),
+});
