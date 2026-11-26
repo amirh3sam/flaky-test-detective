@@ -118,17 +118,23 @@ test.describe("project overview, Slow & variable tab (FR-7)", () => {
     check();
   });
 
-  test("a test name opens the Flaky tab on that test", async ({ page, baseURL }) => {
+  test("a test name opens its detail view, and Back returns to this tab", async ({
+    page,
+    baseURL,
+  }) => {
     const check = watch(page, baseURL);
     await openSlow(page, dbtZip());
+    const suite = page.getByRole("combobox", { name: "Suite" });
+    await suite.selectOption({ index: 1 });
+    const chosen = await suite.inputValue();
     await slowRows(page).first().locator("th a").click();
-    await expect(page).toHaveURL(/\/project\?tab=flaky&q=test_full_lifecycle/);
-    await expect(page.getByRole("searchbox", { name: "Search tests" })).toHaveValue(
-      "test_full_lifecycle",
-    );
-    await expect(page.getByTestId("flaky-table").locator("tbody th").first()).toContainText(
-      "test_full_lifecycle",
-    );
+    await expect(page).toHaveURL(/\/project\?test=.+&from=slow$/);
+    await expect(page.getByTestId("detail-name")).toBeVisible();
+    await expect(page.getByTestId("timeline")).toHaveAttribute("data-runs", "10");
+    await page.getByTestId("detail-back").click();
+    await expect(page).toHaveURL(/\/project\?tab=slow$/);
+    await expect(page.getByTestId("slow-tab")).toBeVisible();
+    await expect(suite).toHaveValue(chosen);
     check();
   });
 

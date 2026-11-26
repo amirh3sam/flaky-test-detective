@@ -130,7 +130,7 @@ test.describe("project overview, Clusters tab (FR-6)", () => {
     check();
   });
 
-  test("a test name links to the Flaky tab filtered to that test", async ({ page, baseURL }) => {
+  test("a test name opens its detail view", async ({ page, baseURL }) => {
     const check = watch(page, baseURL);
     await openClusters(page, ten.map(noRetries));
     const network = page.locator("[data-testid=cluster]", {
@@ -140,12 +140,9 @@ test.describe("project overview, Clusters tab (FR-6)", () => {
     const link = network.getByTestId("members-table").locator("tbody th a").first();
     const name = (await link.textContent()) ?? "";
     await link.click();
-    await expect(page).toHaveURL(/\/project\?tab=flaky&q=/);
-    await expect(page.getByRole("tab", { name: "Flaky" })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("searchbox", { name: "Search tests" })).toHaveValue(name);
-    // Every verdict is on, so a test that is not flaky still shows up.
-    await expect(page.getByRole("checkbox", { name: /stable/ })).toBeChecked();
-    await expect(page.getByTestId("flaky-table").locator("tbody th").first()).toContainText(name);
+    await expect(page).toHaveURL(/\/project\?test=.+&from=clusters$/);
+    await expect(page.getByTestId("detail-name")).toContainText(name.slice(0, 40));
+    await expect(page.getByTestId("detail-cluster").first()).toBeVisible();
     check();
   });
 

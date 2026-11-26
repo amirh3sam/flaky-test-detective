@@ -15,7 +15,7 @@ Newest on top.
   - Base parser merged (PR #4). Surefire/Gradle adapters: `passedOnRetry` on exactly the 3 Kafka flakes, 382 tests.
   - Surefire/Gradle adapters merged (PR #5). Real jest-junit (Microsoft) and pytest (SQLMesh, Databricks) fixtures added; jest-junit and pytest adapters: pytest-rerunfailures reruns found (7 passed on retry in 10 dbt runs). 429 tests.
   - Flaky tab merged (PR #18). Clusters tab built: cards per failure cluster with members; cluster examples now show the hidden cause (e.g. "Received: 429"). A subagent hit the usage limit mid-task; the main session finished docs and tests.
-- **Next (older note below):** the Slow & variable tab is built on `feat/slow-tab`; then Runs tab and test detail.
+- **Next:** the test detail with SVG timeline (FR-8) is built on `feat/test-detail` (reviewed, review fixes applied); then the Runs tab (FR-4), export buttons (FR-9) and one-click sample data (FR-10). (Slow & variable tab: PR #20.)
 - **Earlier next:** M1 web tasks: the Flaky tab is built on `feat/overview-flaky-tab` (route `/project`, FR-5); next the Clusters, Slow & variable and Runs tabs and test detail (security headers + CSP is built on `feat/security-headers`). The dropzone (files, folders, .zip) is built on `feat/dropzone`; saved data (IndexedDB, FR-13) on `feat/indexeddb`; Markdown + quarantine export (FR-9) is built on `feat/markdown-export`. Vercel setup needs the owner's login; Maven fixtures wait for the owner's OK.
 - **Blockers:** none. Note: TS 7 misses Next's generated global types (see DECISIONS).
 

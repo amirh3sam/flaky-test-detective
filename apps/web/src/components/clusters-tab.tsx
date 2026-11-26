@@ -10,7 +10,6 @@ import {
   countByKind,
   defaultClusterFilters,
   filterClusters,
-  flakyLink,
   isDefaultClusterFilters,
   KIND_LABELS,
   MEMBERS_PER_PAGE,
@@ -20,6 +19,7 @@ import {
 } from "@/lib/clusters-view";
 import type { AnalysisResult, ClusterKind } from "@/lib/core";
 import { clip, paginate } from "@/lib/flaky-table";
+import { detailLink, keyMatches } from "@/lib/test-detail";
 
 const control =
   "min-h-11 rounded-md border border-line-strong bg-surface px-3 text-sm placeholder:text-muted";
@@ -125,7 +125,7 @@ function Pager({
   );
 }
 
-function Members({ rows }: { rows: MemberRow[] }) {
+function Members({ rows, focus }: { rows: MemberRow[]; focus: string | null }) {
   const [page, setPage] = useState(1);
   const view = paginate(rows, page, MEMBERS_PER_PAGE);
   return (
@@ -157,7 +157,8 @@ function Members({ rows }: { rows: MemberRow[] }) {
               <tr key={member.key} className="align-top">
                 <th scope="row" className="w-full max-w-0 px-2 py-2 text-left font-normal">
                   <Link
-                    href={flakyLink(member.name)}
+                    href={detailLink(member.testId, "clusters", focus)}
+                    data-test-link={member.testId}
                     prefetch={false}
                     className="break-words font-mono text-sm font-medium text-accent underline underline-offset-2"
                   >
@@ -223,8 +224,17 @@ function Members({ rows }: { rows: MemberRow[] }) {
   );
 }
 
-function ClusterCard({ row, merge }: { row: ClusterRow; merge: AnalysisResult["merge"] }) {
-  const [open, setOpen] = useState(false);
+function ClusterCard({
+  row,
+  merge,
+  focus,
+}: {
+  row: ClusterRow;
+  merge: AnalysisResult["merge"];
+  /** The focused cluster key (a link from a test), or null: opens the card and goes into back links. */
+  focus: string | null;
+}) {
+  const [open, setOpen] = useState(focus !== null);
   const [expanded, setExpanded] = useState(false);
   const panelId = useId();
   const exampleId = useId();
@@ -274,20 +284,42 @@ function ClusterCard({ row, merge }: { row: ClusterRow; merge: AnalysisResult["m
         </button>
       </div>
       <div id={panelId} hidden={!open}>
-        {open && <Members rows={members} />}
+        {open && <Members rows={members} focus={focus} />}
       </div>
     </li>
   );
 }
 
-export function ClustersTab({ result }: { result: AnalysisResult }) {
+export function ClustersTab({
+  result,
+  focusSignature = null,
+}: {
+  result: AnalysisResult;
+  /** Set by a link from a test (`?cluster=`): shows only that cluster, opened. */
+  focusSignature?: string | null;
+}) {
   const rows = useMemo(() => buildClusterRows(result), [result]);
   const counts = useMemo(() => countByKind(rows), [rows]);
   const [filters, setFilters] = useState<ClusterFilters>(defaultClusterFilters);
   const [page, setPage] = useState(1);
+  const [only, setOnly] = useState(focusSignature);
+  const [seenFocus, setSeenFocus] = useState(focusSignature);
+  if (focusSignature !== seenFocus) {
+    // A new link from another view: adjust state while rendering, not in an effect.
+    setSeenFocus(focusSignature);
+    // Coming back from a test without the parameter keeps the focused cluster.
+    if (focusSignature !== null) setOnly(focusSignature);
+    setPage(1);
+  }
   const searchId = useId();
 
-  const matching = useMemo(() => filterClusters(rows, filters), [rows, filters]);
+  const matching = useMemo(
+    () =>
+      filterClusters(rows, only === null ? filters : defaultClusterFilters()).filter(
+        (row) => only === null || keyMatches(row.signature, only),
+      ),
+    [rows, filters, only],
+  );
   const view = paginate(matching, page, CLUSTERS_PER_PAGE);
   const defaults = isDefaultClusterFilters(filters);
   const failures = matching.reduce((sum, row) => sum + row.failures, 0);
@@ -364,6 +396,14 @@ export function ClustersTab({ result }: { result: AnalysisResult }) {
         </div>
       </fieldset>
 
+      {only !== null && (
+        <p className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3 text-sm">
+          <span data-testid="cluster-focus">Showing one cluster, opened from a test.</span>
+          <button type="button" className={button} onClick={() => setOnly(null)}>
+            Show all clusters
+          </button>
+        </p>
+      )}
       <p role="status" aria-live="polite" className="text-sm" data-testid="clusters-status">
         {view.total === 0
           ? "No clusters shown."
@@ -386,7 +426,12 @@ export function ClustersTab({ result }: { result: AnalysisResult }) {
       ) : (
         <ol className="space-y-3">
           {view.items.map((row) => (
-            <ClusterCard key={row.signature} row={row} merge={result.merge} />
+            <ClusterCard
+              key={`${row.signature}|${only === null ? "" : "focus"}`}
+              row={row}
+              merge={result.merge}
+              focus={only}
+            />
           ))}
         </ol>
       )}

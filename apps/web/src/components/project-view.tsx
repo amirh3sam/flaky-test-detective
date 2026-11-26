@@ -1,18 +1,20 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
 import type { AnalysisResult } from "@/lib/core";
 import { loadSaved } from "@/lib/db";
 import { commitText, dateRangeText, summarizeRuns } from "@/lib/flaky-table";
 import { getSessionResult } from "@/lib/session-result";
 import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
+import { parseFrom } from "@/lib/test-detail";
 import { ClustersTab } from "./clusters-tab";
 import { FlakyTab } from "./flaky-tab";
 import { Progress } from "./progress";
 import { SlowTab } from "./slow-tab";
 import { type TabDef, Tabs } from "./tabs";
+import { TestDetailView } from "./test-detail";
 
 const TABS: readonly TabDef[] = [
   { id: "flaky", label: "Flaky" },
@@ -35,7 +37,7 @@ type State =
 const homeButton =
   "inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90";
 
-/** `/project?tab=flaky|clusters|slow|runs`. Reads the in-memory result of this visit, else saved data. */
+/** `/project?tab=flaky|clusters|slow|runs`, or `/project?test=<id>&from=<tab>` for one test. Reads the in-memory result of this visit, else saved data. */
 export function ProjectView() {
   const [state, setState] = useState<State>({ kind: "loading", label: "Opening saved runs" });
 
@@ -147,6 +149,36 @@ function Report({ result }: { result: AnalysisResult }) {
   const requested = params.get("tab");
   const active = TABS.find((tab) => tab.id === requested)?.id ?? "flaky";
   const summary = summarizeRuns(result.merge.runs);
+  const testId = params.get("test");
+  const from = parseFrom(params.get("from"));
+
+  // Remember which test link was used (and where the page was scrolled) ...
+  const cameFrom = useRef<{ testId: string; scrollY: number } | undefined>(undefined);
+  const remember = (event: MouseEvent<HTMLDivElement>) => {
+    const target =
+      event.target instanceof Element ? event.target.closest("a[data-test-link]") : null;
+    const id = target?.getAttribute("data-test-link");
+    if (id) cameFrom.current = { testId: id, scrollY: window.scrollY };
+  };
+  // ... so Back lands on that same link, at that scroll position (else on the tab button).
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && testId === null) {
+      const from = cameFrom.current;
+      const link = [...document.querySelectorAll("a[data-test-link]")].find(
+        (a) => a.getAttribute("data-test-link") === from?.testId && a.getClientRects().length > 0,
+      );
+      const target = (link as HTMLElement | undefined) ?? document.getElementById(`tab-${active}`);
+      target?.focus({ preventScroll: true });
+      if (from !== undefined) {
+        const y = from.scrollY;
+        window.scrollTo(0, y);
+        // Next may restore its own scroll after this commit; set ours once more.
+        requestAnimationFrame(() => window.scrollTo(0, y));
+      }
+    }
+    wasOpen.current = testId !== null;
+  }, [testId, active]);
 
   // Plain history.replaceState: Next keeps useSearchParams in sync and no request is made.
   const select = (id: string) => {
@@ -161,27 +193,38 @@ function Report({ result }: { result: AnalysisResult }) {
         {summary.withCommit === 0 &&
           " (flips are shown as “flipped across runs”, never “same commit”)"}
       </p>
-      <Tabs tabs={TABS} active={active} onChange={select} label="Report sections">
-        {/* Stays mounted while hidden, so its search, filters and page survive a tab switch. */}
-        <div hidden={active !== "flaky"}>
-          <FlakyTab result={result} focusQuery={params.get("q")} />
-        </div>
-        <div hidden={active !== "clusters"}>
-          <ClustersTab result={result} />
-        </div>
-        <div hidden={active !== "slow"}>
-          <SlowTab result={result} />
-        </div>
-        {active === "runs" && (
-          <div
-            className="rounded-xl border border-dashed border-line-strong p-6"
-            data-testid="soon"
-          >
-            <p className="font-semibold">Coming soon</p>
-            <p className="mt-1 text-sm text-muted">{SOON[active]}</p>
+      {testId !== null && (
+        <TestDetailView
+          result={result}
+          testId={testId}
+          from={from}
+          cluster={params.get("cluster")}
+        />
+      )}
+      {/* Stays mounted (hidden) while a test is open, so the tab's filters are still there on Back. */}
+      <div hidden={testId !== null} onClickCapture={remember}>
+        <Tabs tabs={TABS} active={active} onChange={select} label="Report sections">
+          {/* Stays mounted while hidden, so its search, filters and page survive a tab switch. */}
+          <div hidden={active !== "flaky"}>
+            <FlakyTab result={result} focusQuery={params.get("q")} />
           </div>
-        )}
-      </Tabs>
+          <div hidden={active !== "clusters"}>
+            <ClustersTab result={result} focusSignature={params.get("cluster")} />
+          </div>
+          <div hidden={active !== "slow"}>
+            <SlowTab result={result} />
+          </div>
+          {active === "runs" && (
+            <div
+              className="rounded-xl border border-dashed border-line-strong p-6"
+              data-testid="soon"
+            >
+              <p className="font-semibold">Coming soon</p>
+              <p className="mt-1 text-sm text-muted">{SOON[active]}</p>
+            </div>
+          )}
+        </Tabs>
+      </div>
     </div>
   );
 }

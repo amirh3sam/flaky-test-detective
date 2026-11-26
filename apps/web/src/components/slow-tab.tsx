@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { memo, useId, useMemo, useState } from "react";
-import { flakyLink } from "@/lib/clusters-view";
 import { type AnalysisResult, type DurationRow, formatDuration, suites } from "@/lib/core";
 import { clip } from "@/lib/flaky-table";
 import {
@@ -16,6 +15,7 @@ import {
   slowLists,
   sparklineLabel,
 } from "@/lib/slow-view";
+import { detailLink } from "@/lib/test-detail";
 
 const control =
   "min-h-11 rounded-md border border-line-strong bg-surface px-3 text-sm placeholder:text-muted";
@@ -115,7 +115,8 @@ function DurationTable({
               </td>
               <th scope="row" className="w-full max-w-0 px-2 py-2 text-left font-normal">
                 <Link
-                  href={flakyLink(row.name)}
+                  href={detailLink(row.testId, "slow")}
+                  data-test-link={row.testId}
                   prefetch={false}
                   className="break-words font-mono text-sm font-medium text-accent underline underline-offset-2"
                 >
