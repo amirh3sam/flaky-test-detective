@@ -95,5 +95,9 @@ export function adaptReport(
     cases: (strategy.merge?.(suite.cases) ?? suite.cases).map(strategy.normalize),
     suites: suite.suites.map(adaptSuite),
   });
-  return { ...clone({ ...report, suites: [] }), suites: report.suites.map(adaptSuite) };
+  return {
+    ...clone({ ...report, suites: [] }),
+    suites: report.suites.map(adaptSuite),
+    producer,
+  };
 }

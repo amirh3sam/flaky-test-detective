@@ -101,4 +101,20 @@ export const AdaptedSuiteSchema = ParsedSuiteSchema.omit({ cases: true, suites: 
 
 export const AdaptedReportSchema = ParsedReportSchema.extend({
   suites: z.array(AdaptedSuiteSchema),
+  /** The producer the adapter used (set by adaptReport); identity rules depend on it. */
+  producer: ProducerSchema.optional(),
 });
+
+/** Who a test is: the stable ID, its parameter family and where it lives (the TestCase row). */
+export const TestIdentitySchema = z.object({
+  /** `producer:location::title`; an in-report repeat gets `#2`, `#3`. Never empty. */
+  id: z.string().min(1),
+  /** Same shape as id without the parameter / outline row / project part. Only when there is one. */
+  family: z.string().min(1).optional(),
+  suite: z.string(),
+  name: z.string().min(1),
+  file: z.string().optional(),
+  producer: ProducerSchema,
+});
+
+export const IdentifiedCaseSchema = NormalizedCaseSchema.extend({ identity: TestIdentitySchema });

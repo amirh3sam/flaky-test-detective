@@ -1,0 +1,796 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`identity snapshots > cucumber/cucumber-java-framework run01 (all cases) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "cucumber:Admin user management::Open the System Users page from the menu",
+    "name": "Open the System Users page from the menu",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Admin user management::Search users by username and status",
+    "name": "Search users by username and status",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Admin user management::Reset clears the search filters",
+    "name": "Reset clears the search filters",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Login::Successful login with valid credentials",
+    "name": "Successful login with valid credentials",
+  },
+  {
+    "family": "cucumber:Login::Login is rejected when <reason>",
+    "id": "cucumber:Login::Login is rejected when <reason> - #1.1: Login is rejected when the password is wrong",
+    "name": "Login is rejected when <reason> - #1.1: Login is rejected when the password is wrong",
+  },
+  {
+    "family": "cucumber:Login::Login is rejected when <reason>",
+    "id": "cucumber:Login::Login is rejected when <reason> - #1.2: Login is rejected when the user is unknown",
+    "name": "Login is rejected when <reason> - #1.2: Login is rejected when the user is unknown",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Login::Login is not submitted without a password",
+    "name": "Login is not submitted without a password",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Login::Successful logout",
+    "name": "Successful logout",
+  },
+]
+`;
+
+exports[`identity snapshots > cucumber/cucumber-java-framework run13 (all cases) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "cucumber:Admin user management::Open the System Users page from the menu",
+    "name": "[TC-105] Open the System Users page from the menu",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Admin user management::Search users by username and status",
+    "name": "[TC-106] Search users by username and status",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Admin user management::Reset clears the search filters",
+    "name": "[TC-107] Reset clears the search filters",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Login::Successful login with valid credentials",
+    "name": "[TC-101] Successful login with valid credentials",
+  },
+  {
+    "family": "cucumber:Login::Login is rejected when <reason>",
+    "id": "cucumber:Login::Login is rejected when <reason> - #1.1: Login is rejected when the password is wrong",
+    "name": "[TC-102] Login is rejected when <reason> - #1.1: [TC-102] Login is rejected when the password is wrong",
+  },
+  {
+    "family": "cucumber:Login::Login is rejected when <reason>",
+    "id": "cucumber:Login::Login is rejected when <reason> - #1.2: Login is rejected when the user is unknown",
+    "name": "[TC-102] Login is rejected when <reason> - #1.2: [TC-102] Login is rejected when the user is unknown",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Login::Login is not submitted without a password",
+    "name": "[TC-103] Login is not submitted without a password",
+  },
+  {
+    "family": undefined,
+    "id": "cucumber:Login::Successful logout",
+    "name": "[TC-104] Successful logout",
+  },
+]
+`;
+
+exports[`identity snapshots > gradle/kafka-flaky-jdk17 (first 30 cases and every 40th family) 1`] = `
+[
+  {
+    "family": "gradle:org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest::testLargeAssignmentAndGroupWithNonEqualSubscription",
+    "id": "gradle:org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest::testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = false",
+    "name": "testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = false",
+  },
+  {
+    "family": "gradle:org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest::testLargeAssignmentAndGroupWithNonEqualSubscription",
+    "id": "gradle:org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest::testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = true",
+    "name": "testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = true",
+  },
+  {
+    "family": "gradle:org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest::testLargeAssignmentAndGroupWithNonEqualSubscription",
+    "id": "gradle:org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest::testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = false",
+    "name": "testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = false",
+  },
+]
+`;
+
+exports[`identity snapshots > jest-junit/vsts-retrospectives (first 30 cases and every 40th family) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › renders without crashing with basic props",
+    "name": "Feedback Item › renders without crashing with basic props",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Render a Feedback Item with no child Feedback Items",
+    "name": "Feedback Item › Render a Feedback Item with no child Feedback Items",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Group feedback items › should show the related feedback header",
+    "name": "Feedback Item › Group feedback items › should show the related feedback header",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Group feedback items › should show the related feedback item title",
+    "name": "Feedback Item › Group feedback items › should show the related feedback item title",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Group feedback items › should show the original column information",
+    "name": "Feedback Item › Group feedback items › should show the original column information",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Keyboard shortcuts - obscured feedback › Enter does not open edit mode when feedback is hidden",
+    "name": "Feedback Item › Keyboard shortcuts - obscured feedback › Enter does not open edit mode when feedback is hidden",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Different workflow phases › renders in Collect phase",
+    "name": "Feedback Item › Different workflow phases › renders in Collect phase",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Different workflow phases › renders in Group phase with draggable",
+    "name": "Feedback Item › Different workflow phases › renders in Group phase with draggable",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Different workflow phases › renders in Vote phase with vote buttons",
+    "name": "Feedback Item › Different workflow phases › renders in Vote phase with vote buttons",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Different workflow phases › renders in Act phase with timer",
+    "name": "Feedback Item › Different workflow phases › renders in Act phase with timer",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Creator information › displays creator name when provided",
+    "name": "Feedback Item › Creator information › displays creator name when provided",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Creator information › displays anonymous date when creator is null",
+    "name": "Feedback Item › Creator information › displays anonymous date when creator is null",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Grouped items rendering › renders main item in group",
+    "name": "Feedback Item › Grouped items rendering › renders main item in group",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Grouped items rendering › renders child item in group",
+    "name": "Feedback Item › Grouped items rendering › renders child item in group",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Hidden feedback › hides item when hideFeedbackItems is true and userIdRef doesn't match",
+    "name": "Feedback Item › Hidden feedback › hides item when hideFeedbackItems is true and userIdRef doesn't match",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Hidden feedback › keeps visual title but hides content from screen readers when hideFeedbackItems is true",
+    "name": "Feedback Item › Hidden feedback › keeps visual title but hides content from screen readers when hideFeedbackItems is true",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Hidden feedback › shows actual title when user is the owner",
+    "name": "Feedback Item › Hidden feedback › shows actual title when user is the owner",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Animation and styling › applies newFeedbackItem class when showAddedAnimation is true",
+    "name": "Feedback Item › Animation and styling › applies newFeedbackItem class when showAddedAnimation is true",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Animation and styling › shows card index number",
+    "name": "Feedback Item › Animation and styling › shows card index number",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Timer formatting › formats timer with minutes and seconds",
+    "name": "Feedback Item › Timer formatting › formats timer with minutes and seconds",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Timer formatting › formats timer with leading zero for seconds",
+    "name": "Feedback Item › Timer formatting › formats timer with leading zero for seconds",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Timer interactions › starts timer when board approves the request",
+    "name": "Feedback Item › Timer interactions › starts timer when board approves the request",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Timer interactions › stops timer and notifies board when already running",
+    "name": "Feedback Item › Timer interactions › stops timer and notifies board when already running",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Keyboard shortcuts › pressing g opens the group dialog and escape closes it",
+    "name": "Feedback Item › Keyboard shortcuts › pressing g opens the group dialog and escape closes it",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Keyboard shortcuts › pressing t triggers the timer start flow in Act phase",
+    "name": "Feedback Item › Keyboard shortcuts › pressing t triggers the timer start flow in Act phase",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Keyboard shortcuts › pressing Tab moves focus to the next feedback card",
+    "name": "Feedback Item › Keyboard shortcuts › pressing Tab moves focus to the next feedback card",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Keyboard shortcuts › arrow keys move focus through card controls",
+    "name": "Feedback Item › Keyboard shortcuts › arrow keys move focus through card controls",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › FeedbackItemHelper › handleDropFeedbackItemOnFeedbackItem refreshes updated items",
+    "name": "Feedback Item › FeedbackItemHelper › handleDropFeedbackItemOnFeedbackItem refreshes updated items",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Focus mode features › shows focus group button in Act phase focus mode",
+    "name": "Feedback Item › Focus mode features › shows focus group button in Act phase focus mode",
+  },
+  {
+    "family": undefined,
+    "id": "jest-junit:components/__tests__/feedbackItem.test.tsx::Feedback Item › Original column display › shows original column info when item moved to different column in Group phase",
+    "name": "Feedback Item › Original column display › shows original column info when item moved to different column in Group phase",
+  },
+]
+`;
+
+exports[`identity snapshots > playwright/template-retries run01 (all cases) 1`] = `
+[
+  {
+    "family": "playwright:api/users.api.spec.ts::REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object",
+    "id": "playwright:api/users.api.spec.ts::chromium › REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object",
+    "name": "chromium › REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object",
+  },
+  {
+    "family": "playwright:api/users.api.spec.ts::REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201",
+    "id": "playwright:api/users.api.spec.ts::chromium › REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201",
+    "name": "chromium › REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201",
+  },
+  {
+    "family": "playwright:planted/flaky.spec.ts::Planted flaky @planted › random failure ~30% of attempts",
+    "id": "playwright:planted/flaky.spec.ts::chromium › Planted flaky @planted › random failure ~30% of attempts",
+    "name": "chromium › Planted flaky @planted › random failure ~30% of attempts",
+  },
+  {
+    "family": "playwright:planted/flaky.spec.ts::Planted flaky @planted › race against a tight timeout",
+    "id": "playwright:planted/flaky.spec.ts::chromium › Planted flaky @planted › race against a tight timeout",
+    "name": "chromium › Planted flaky @planted › race against a tight timeout",
+  },
+  {
+    "family": "playwright:planted/flaky.spec.ts::Planted flaky @planted › always fails (not flaky, consistently failing)",
+    "id": "playwright:planted/flaky.spec.ts::chromium › Planted flaky @planted › always fails (not flaky, consistently failing)",
+    "name": "chromium › Planted flaky @planted › always fails (not flaky, consistently failing)",
+  },
+  {
+    "family": "playwright:ui/login.spec.ts::User Authentication Suite @regression › Successful login with valid credentials @smoke",
+    "id": "playwright:ui/login.spec.ts::chromium › User Authentication Suite @regression › Successful login with valid credentials @smoke",
+    "name": "chromium › User Authentication Suite @regression › Successful login with valid credentials @smoke",
+  },
+  {
+    "family": "playwright:ui/login.spec.ts::User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative",
+    "id": "playwright:ui/login.spec.ts::chromium › User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative",
+    "name": "chromium › User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative",
+  },
+  {
+    "family": "playwright:ui/login.spec.ts::User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative",
+    "id": "playwright:ui/login.spec.ts::chromium › User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative",
+    "name": "chromium › User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative",
+  },
+]
+`;
+
+exports[`identity snapshots > pytest/dbt-databricks-sql-endpoint (first 30 cases and every 40th family) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.column_masks.test_column_mask.TestColumnMaskTable::test_column_mask_no_extra_args",
+    "name": "test_column_mask_no_extra_args",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.constraints.test_constraints_v2.TestTableConstraintsColumnsEqual::test__constraints_wrong_column_order",
+    "name": "test__constraints_wrong_column_order",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.constraints.test_constraints_v2.TestTableConstraintsColumnsEqual::test__constraints_wrong_column_names",
+    "name": "test__constraints_wrong_column_names",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderBase::test_column_reorder_preserves_data_integrity",
+    "name": "test_column_reorder_preserves_data_integrity",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.column_masks.test_column_mask.TestColumnMaskTable::test_column_mask_with_extra_args",
+    "name": "test_column_mask_with_extra_args",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.simple_seed.test_seeds.TestBasicSeedTests::test_simple_seed",
+    "name": "test_simple_seed",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.simple_snapshot.test_snapshot.TestSnapshot::test_updates_are_captured_by_snapshot",
+    "name": "test_updates_are_captured_by_snapshot",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.relations.test_changing_relation_type.TestChangeRelationTypesDatabricks::test_changing_materialization_changes_relation_type",
+    "name": "test_changing_materialization_changes_relation_type",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.column_masks.test_column_mask.TestIncrementalColumnMask::test_column_mask_no_extra_args",
+    "name": "test_column_mask_no_extra_args",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderMerge::test_column_reorder_preserves_data_integrity",
+    "name": "test_column_reorder_preserves_data_integrity",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.streaming_tables.test_st_basic.TestStreamingTablesBasic::test_streaming_table_create",
+    "name": "test_streaming_table_create",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.column_masks.test_column_mask.TestIncrementalColumnMask::test_column_mask_with_extra_args",
+    "name": "test_column_mask_with_extra_args",
+  },
+  {
+    "family": "pytest:tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView::test_table_converts_to_view",
+    "id": "pytest:tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView::test_table_converts_to_view[v1]",
+    "name": "test_table_converts_to_view[v1]",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.simple_snapshot.test_snapshot.TestSnapshot::test_inserts_are_captured_by_snapshot",
+    "name": "test_inserts_are_captured_by_snapshot",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.python_model.test_python_model.TestPythonModel::test_singular_tests",
+    "name": "test_singular_tests",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.simple_seed.test_seeds.TestDatabricksSeedWithUniqueDelimiter::test_seed_with_unique_delimiter",
+    "name": "test_seed_with_unique_delimiter",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.dbt_clone.test_dbt_clone.TestClonePossible::test_can_clone_true",
+    "name": "test_can_clone_true",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderMergeV2::test_column_reorder_preserves_data_integrity",
+    "name": "test_column_reorder_preserves_data_integrity",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.constraints.test_constraints_v2.TestTableConstraintsColumnsEqual::test__constraints_wrong_column_data_types",
+    "name": "test__constraints_wrong_column_data_types",
+  },
+  {
+    "family": "pytest:tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView::test_table_converts_to_view",
+    "id": "pytest:tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView::test_table_converts_to_view[v2]",
+    "name": "test_table_converts_to_view[v2]",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.simple_seed.test_seeds.TestDatabricksSeedWithWrongDelimiter::test_seed_with_wrong_delimiter",
+    "name": "test_seed_with_wrong_delimiter",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.materialized_view_tests.test_changes.TestMaterializedViewApplyChanges::test_change_is_applied_via_alter",
+    "name": "test_change_is_applied_via_alter",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.simple_snapshot.test_snapshot.TestSnapshot::test_deletes_are_captured_by_snapshot",
+    "name": "test_deletes_are_captured_by_snapshot",
+  },
+  {
+    "family": "pytest:tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView::test_invalid_view_preserves_table",
+    "id": "pytest:tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView::test_invalid_view_preserves_table[v1]",
+    "name": "test_invalid_view_preserves_table[v1]",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.column_masks.test_column_mask.TestStreamingTableColumnMask::test_column_mask_no_extra_args",
+    "name": "test_column_mask_no_extra_args",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderAppend::test_column_reorder_preserves_data_integrity",
+    "name": "test_column_reorder_preserves_data_integrity",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.python_model.test_python_model.TestPythonFailureModel::test_failure_model",
+    "name": "test_failure_model",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.streaming_tables.test_st_basic.TestStreamingTablesBasic::test_streaming_table_create_idempotent",
+    "name": "test_streaming_table_create_idempotent",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.dbt_clone.test_dbt_clone.TestClonePossible::test_clone_no_state",
+    "name": "test_clone_no_state",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.functional.adapter.dbt_clone.test_dbt_clone.TestCloneSameTargetAndState::test_clone_same_target_and_state",
+    "name": "test_clone_same_target_and_state",
+  },
+]
+`;
+
+exports[`identity snapshots > pytest/sqlmesh-windows (first 30 cases and every 40th family) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "pytest:::tests.core.engine_adapter.integration.test_integration_db2",
+    "name": "tests.core.engine_adapter.integration.test_integration_db2",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:::tests.core.engine_adapter.test_db2",
+    "name": "tests.core.engine_adapter.test_db2",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.cli.test_project_init::test_project_init_dbt",
+    "name": "test_project_init_dbt",
+  },
+  {
+    "family": "pytest:tests.core.analytics.test_collector::test_on_project_loaded",
+    "id": "pytest:tests.core.analytics.test_collector::test_on_project_loaded[native]",
+    "name": "test_on_project_loaded[native]",
+  },
+  {
+    "family": "pytest:tests.core.analytics.test_collector::test_on_project_loaded",
+    "id": "pytest:tests.core.analytics.test_collector::test_on_project_loaded[hybrid]",
+    "name": "test_on_project_loaded[hybrid]",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_collector::test_on_command",
+    "name": "test_on_command",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_collector::test_on_cicd_command",
+    "name": "test_on_cicd_command",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_collector::test_on_run",
+    "name": "test_on_run",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_collector::test_on_migration",
+    "name": "test_on_migration",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_dispatcher::test_emitter",
+    "name": "test_emitter",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_dispatcher::test_dispatcher_flush",
+    "name": "test_dispatcher_flush",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_dispatcher::test_dispatcher_shutdown_with_flush",
+    "name": "test_dispatcher_shutdown_with_flush",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_dispatcher::test_dispatcher_shutdown_no_flush",
+    "name": "test_dispatcher_shutdown_no_flush",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_dispatcher::test_dispatcher_max_queue_size",
+    "name": "test_dispatcher_max_queue_size",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_dispatcher::test_dispatcher_too_many_requests_response",
+    "name": "test_dispatcher_too_many_requests_response",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.analytics.test_dispatcher::test_dispatcher_upgrade_required_response",
+    "name": "test_dispatcher_upgrade_required_response",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[None-None-table0-None]",
+    "name": "test_table_location[None-None-table0-None]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[None-table_properties1-table1-None]",
+    "name": "test_table_location[None-table_properties1-table1-None]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[None-table_properties2-table2-s3://some/location/table/]",
+    "name": "test_table_location[None-table_properties2-table2-s3://some/location/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket-None-table3-s3://bucket/schema/table/]",
+    "name": "test_table_location[s3://bucket-None-table3-s3://bucket/schema/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket-table_properties4-table4-s3://bucket/schema/table/]",
+    "name": "test_table_location[s3://bucket-table_properties4-table4-s3://bucket/schema/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket-None-table5-s3://bucket/schema/table/]",
+    "name": "test_table_location[s3://bucket-None-table5-s3://bucket/schema/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket-table_properties6-table6-s3://some/location/table/]",
+    "name": "test_table_location[s3://bucket-table_properties6-table6-s3://some/location/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket-table_properties7-table7-s3://bucket/test/]",
+    "name": "test_table_location[s3://bucket-table_properties7-table7-s3://bucket/test/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket/subpath/-None-table8-s3://bucket/subpath/schema/table/]",
+    "name": "test_table_location[s3://bucket/subpath/-None-table8-s3://bucket/subpath/schema/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket/subpath/-None-table9-s3://bucket/subpath/table/]",
+    "name": "test_table_location[s3://bucket/subpath/-None-table9-s3://bucket/subpath/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket/subpath/-None-table10-s3://bucket/subpath/catalog/schema/table/]",
+    "name": "test_table_location[s3://bucket/subpath/-None-table10-s3://bucket/subpath/catalog/schema/table/]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_athena::test_table_location",
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_table_location[s3://bucket/subpath/-None-table11-s3://bucket/subpath/test/]",
+    "name": "test_table_location[s3://bucket/subpath/-None-table11-s3://bucket/subpath/test/]",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_create_schema",
+    "name": "test_create_schema",
+  },
+  {
+    "family": undefined,
+    "id": "pytest:tests.core.engine_adapter.test_athena::test_create_table_hive",
+    "name": "test_create_table_hive",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_bigquery::test_create_table_time_partition",
+    "id": "pytest:tests.core.engine_adapter.test_bigquery::test_create_table_time_partition[partition_by_cols12-timestamp-year-TIMESTAMP_TRUNC(\`ds\`, YEAR)]",
+    "name": "test_create_table_time_partition[partition_by_cols12-timestamp-year-TIMESTAMP_TRUNC(\`ds\`, YEAR)]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_clickhouse::test_object_ddl_retries_failed_metadata_lookups",
+    "id": "pytest:tests.core.engine_adapter.test_clickhouse::test_object_ddl_retries_failed_metadata_lookups[replicated-database-probe]",
+    "name": "test_object_ddl_retries_failed_metadata_lookups[replicated-database-probe]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_clickhouse::test_clickhouse_datalake_mapping_rewrites_delete_subquery_sources",
+    "id": "pytest:tests.core.engine_adapter.test_clickhouse::test_clickhouse_datalake_mapping_rewrites_delete_subquery_sources[db.target-None-id IN (SELECT nested.id FROM (SELECT id FROM lake.analytics.events) AS nested)-expected_sql3]",
+    "name": "test_clickhouse_datalake_mapping_rewrites_delete_subquery_sources[db.target-None-id IN (SELECT nested.id FROM (SELECT id FROM lake.analytics.events) AS nested)-expected_sql3]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_redshift::test_create_table_physical_properties_distkey_from_model_definition",
+    "id": "pytest:tests.core.engine_adapter.test_redshift::test_create_table_physical_properties_distkey_from_model_definition[(id_file)]",
+    "name": "test_create_table_physical_properties_distkey_from_model_definition[(id_file)]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_snowflake::test_session",
+    "id": "pytest:tests.core.engine_adapter.test_snowflake::test_session[test warehouse-"test warehouse"-another warehouse-"another warehouse"-True]",
+    "name": "test_session[test warehouse-"test warehouse"-another warehouse-"another warehouse"-True]",
+  },
+  {
+    "family": "pytest:tests.core.engine_adapter.test_spark::test_spark_struct_primitives_to_col_to_types",
+    "id": "pytest:tests.core.engine_adapter.test_spark::test_spark_struct_primitives_to_col_to_types[char(30)]",
+    "name": "test_spark_struct_primitives_to_col_to_types[char(30)]",
+  },
+  {
+    "family": "pytest:tests.core.test_config::test_environment_catalog_mapping",
+    "id": "pytest:tests.core.test_config::test_environment_catalog_mapping['^dev$': dev_catalog\\n '[': other_catalog-expected2-duckdb-\`\\\\[\` is not a valid regular expression.]",
+    "name": "test_environment_catalog_mapping['^dev$': dev_catalog\\n '[': other_catalog-expected2-duckdb-\`\\\\[\` is not a valid regular expression.]",
+  },
+  {
+    "family": "pytest:tests.core.test_connection_config::test_duckdb_shared",
+    "id": "pytest:tests.core.test_connection_config::test_duckdb_shared[kwargs11-kwargs21-False]",
+    "name": "test_duckdb_shared[kwargs11-kwargs21-False]",
+  },
+  {
+    "family": "pytest:tests.core.test_console::test_markdown_console_environment_sql_diffs",
+    "id": "pytest:tests.core.test_console::test_markdown_console_environment_sql_diffs[False]",
+    "name": "test_markdown_console_environment_sql_diffs[False]",
+  },
+  {
+    "family": "pytest:tests.core.test_execution_observation::test_plan_and_scheduler_registration",
+    "id": "pytest:tests.core.test_execution_observation::test_plan_and_scheduler_registration[broken-1]",
+    "name": "test_plan_and_scheduler_registration[broken-1]",
+  },
+  {
+    "family": "pytest:tests.core.test_macros::test_macro_functions",
+    "id": "pytest:tests.core.test_macros::test_macro_functions[@FILTER_COUNTRY(continent = 'NA', 'USA')-continent = 'NA' AND country = 'USA'-args12]",
+    "name": "test_macro_functions[@FILTER_COUNTRY(continent = 'NA', 'USA')-continent = 'NA' AND country = 'USA'-args12]",
+  },
+  {
+    "family": "pytest:tests.core.test_macros::test_macro_functions",
+    "id": "pytest:tests.core.test_macros::test_macro_functions[@BITSHIFT_SQUARE(50, '3')-36-args51]",
+    "name": "test_macro_functions[@BITSHIFT_SQUARE(50, '3')-36-args51]",
+  },
+  {
+    "family": "pytest:tests.core.test_macros::test_date_spine",
+    "id": "pytest:tests.core.test_macros::test_date_spine[duckdb-day]",
+    "name": "test_date_spine[duckdb-day]",
+  },
+  {
+    "family": "pytest:tests.core.test_model::test_clustered_by_keyword_non_databricks_dialect",
+    "id": "pytest:tests.core.test_model::test_clustered_by_keyword_non_databricks_dialect[NONE]",
+    "name": "test_clustered_by_keyword_non_databricks_dialect[NONE]",
+  },
+  {
+    "family": "pytest:tests.core.test_model::test_check_column_variants",
+    "id": "pytest:tests.core.test_model::test_check_column_variants[col1-expected_columns0]",
+    "name": "test_check_column_variants[col1-expected_columns0]",
+  },
+  {
+    "family": "pytest:tests.core.test_model::test_view_render_no_quote_identifiers",
+    "id": "pytest:tests.core.test_model::test_view_render_no_quote_identifiers[trino]",
+    "name": "test_view_render_no_quote_identifiers[trino]",
+  },
+  {
+    "family": "pytest:tests.core.test_model::test_extract_macro_func_variable_references",
+    "id": "pytest:tests.core.test_model::test_extract_macro_func_variable_references[@M1(@v1, @M2(@v2), @BLUEPRINT_VAR('v3'))-variables5]",
+    "name": "test_extract_macro_func_variable_references[@M1(@v1, @M2(@v2), @BLUEPRINT_VAR('v3'))-variables5]",
+  },
+  {
+    "family": "pytest:tests.core.test_plan::test_add_restatements",
+    "id": "pytest:tests.core.test_plan::test_add_restatements[Simple dependency with leaf depends on self]",
+    "name": "test_add_restatements[Simple dependency with leaf depends on self]",
+  },
+  {
+    "family": "pytest:tests.core.test_schema_diff::test_struct_diff",
+    "id": "pytest:tests.core.test_schema_diff::test_struct_diff[STRUCT<id INT, name STRING, age INT>-STRUCT<address STRING, address2 STRING, id INT, name STRING, age INT>-expected_diff5-config5]",
+    "name": "test_struct_diff[STRUCT<id INT, name STRING, age INT>-STRUCT<address STRING, address2 STRING, id INT, name STRING, age INT>-expected_diff5-config5]",
+  },
+  {
+    "family": "pytest:tests.core.test_schema_diff::test_struct_diff",
+    "id": "pytest:tests.core.test_schema_diff::test_struct_diff[STRUCT<id INT, address VARCHAR>-STRUCT<id INT, address VARCHAR(2)>-expected_diff45-config45]",
+    "name": "test_struct_diff[STRUCT<id INT, address VARCHAR>-STRUCT<id INT, address VARCHAR(2)>-expected_diff45-config45]",
+  },
+  {
+    "family": "pytest:tests.core.test_selector_native::test_expand_model_selections",
+    "id": "pytest:tests.core.test_selector_native::test_expand_model_selections[model_defs17-selections17-output17]",
+    "name": "test_expand_model_selections[model_defs17-selections17-output17]",
+  },
+  {
+    "family": "pytest:tests.core.test_snapshot::test_qualified_view_name",
+    "id": "pytest:tests.core.test_snapshot::test_qualified_view_name[qualified_view_name2-environment_naming_info2-"a-b"."c-d"."e-f__dev"]",
+    "name": "test_qualified_view_name[qualified_view_name2-environment_naming_info2-"a-b"."c-d"."e-f__dev"]",
+  },
+  {
+    "family": "pytest:tests.core.test_snapshot::test_display_name",
+    "id": "pytest:tests.core.test_snapshot::test_display_name[original_catalog.test_db.test_model-environment_naming_info5-default_catalog-duckdb-original_catalog.test_db.test_model__dev]",
+    "name": "test_display_name[original_catalog.test_db.test_model-environment_naming_info5-default_catalog-duckdb-original_catalog.test_db.test_model__dev]",
+  },
+  {
+    "family": "pytest:tests.core.test_snapshot_evaluator::test_apply_grants_target_layer",
+    "id": "pytest:tests.core.test_snapshot_evaluator::test_apply_grants_target_layer[virtual-physical-0]",
+    "name": "test_apply_grants_target_layer[virtual-physical-0]",
+  },
+  {
+    "family": "pytest:tests.dbt.cli.test_options::test_yaml_param_type",
+    "id": "pytest:tests.dbt.cli.test_options::test_yaml_param_type[1-expected0]",
+    "name": "test_yaml_param_type[1-expected0]",
+  },
+  {
+    "family": "pytest:tests.dbt.cli.test_selectors::test_select_by_dbt_names",
+    "id": "pytest:tests.dbt.cli.test_selectors::test_select_by_dbt_names[dbt_select11-expected11]",
+    "name": "test_select_by_dbt_names[dbt_select11-expected11]",
+  },
+  {
+    "family": "pytest:tests.integrations.github.cicd.test_github_controller::test_github_controller_approvers",
+    "id": "pytest:tests.integrations.github.cicd.test_github_controller::test_github_controller_approvers[No reviews and 1 required approver]",
+    "name": "test_github_controller_approvers[No reviews and 1 required approver]",
+  },
+  {
+    "family": "pytest:tests.utils.test_conversions.TestTryStrToBool::test_boolean_strings",
+    "id": "pytest:tests.utils.test_conversions.TestTryStrToBool::test_boolean_strings[True-True]",
+    "name": "test_boolean_strings[True-True]",
+  },
+  {
+    "family": "pytest:tests.utils.test_conversions.TestEnsureBool::test_other_types",
+    "id": "pytest:tests.utils.test_conversions.TestEnsureBool::test_other_types[input_val3-True]",
+    "name": "test_other_types[input_val3-True]",
+  },
+  {
+    "family": "pytest:tests.utils.test_date::test_to_datetime_with_expressions",
+    "id": "pytest:tests.utils.test_date::test_to_datetime_with_expressions[1 hour ago-result2]",
+    "name": "test_to_datetime_with_expressions[1 hour ago-result2]",
+  },
+  {
+    "family": "pytest:tests.utils.test_date::test_is_catagorical_relative_expression",
+    "id": "pytest:tests.utils.test_date::test_is_catagorical_relative_expression[today-True]",
+    "name": "test_is_catagorical_relative_expression[today-True]",
+  },
+]
+`;
+
+exports[`identity snapshots > surefire/bdd-cucumber CukesRunner (all cases) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "surefire:User Authentication (Login Functionality)::Successful login with valid credentials from configuration",
+    "name": "Successful login with valid credentials from configuration",
+  },
+  {
+    "family": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example",
+    "id": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example #1.1",
+    "name": "Example #1.1",
+  },
+  {
+    "family": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example",
+    "id": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example #1.2",
+    "name": "Example #1.2",
+  },
+]
+`;

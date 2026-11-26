@@ -6,6 +6,8 @@ export function isFailingStatus(status: TestStatus): boolean {
   return status === "failed" || status === "error";
 }
 
+export type { CaseIdentity, IdentityContext } from "./identity";
+export { identifyReport, testIdentity, UNNAMED } from "./identity";
 export * from "./model/schemas";
 export type * from "./model/types";
 export { adaptReport, detectProducer } from "./parse/adapters";
