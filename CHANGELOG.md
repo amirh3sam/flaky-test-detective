@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Added
 
+- M0 spike result: GitHub Actions artifacts download straight from the browser; the planned relay is dropped (DECISIONS, PRD FR-11, ARCHITECTURE).
 - Real report fixtures in `packages/core/fixtures/` (Kafka Gradle retry flakes, Playwright template with planted flaky tests, Surefire + Cucumber), with source notes and a guard test.
 - `docs/COMPETITORS.md`: M0 competitor check (Allure 3 on 24 real Kafka runs, Flakiness.io local); gate passed narrowly.
 - Monorepo scaffold: `apps/web` (Next.js 16.4, Tailwind 4), `packages/core`, `packages/cli`; Biome, Vitest, Playwright, smoke tests; CI workflow.

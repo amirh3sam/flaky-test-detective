@@ -4,6 +4,26 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-25 — GitHub artifacts download straight from the browser (M0 spike, FR-11)
+
+**Finding (tested, not assumed):** a page on `http://localhost` downloaded a real `apache/kafka` artifact zip (514 KB, valid `PK` header) with plain `fetch` in **Chromium, Firefox and WebKit** (Playwright 1.65).
+
+| Way | Result |
+| --- | --- |
+| (a) direct `fetch(.../actions/artifacts/{id}/zip)` with the token | ✅ works. `api.github.com` answers the preflight with `Access-Control-Allow-Origin: *` and allows `Authorization`; the 302 goes to `productionresultssa*.blob.core.windows.net`, which also sends `Access-Control-Allow-Origin: *`. About 0.8–1 s |
+| (b) `redirect: "manual"` to read the signed URL | ❌ the page gets an `opaqueredirect` (no status, no `Location`). Not needed anyway, because (a) works |
+| (c) relay | not needed |
+| Listing runs (`/actions/runs`) | ✅ works, gives `head_sha` |
+| Bad token | ✅ a readable `401`, not a CORS error, so we can show a clear message |
+
+Browsers drop the `Authorization` header on the cross-origin redirect, so the token goes only to `api.github.com`, never to the storage host. Tested with a `gh` CLI OAuth token; a fine-grained read-only token uses the same endpoints and headers. Re-check with one when building FR-11.
+
+**Decision:** FR-11 downloads directly from the browser. **No relay**, so `/api/gh-relay` is dropped and the "nothing uploaded" claim holds for GitHub fetch too. The CLI `fetch` stays for non-browser use and in case GitHub changes its headers.
+**Why:** it works in all three engines, and a relay would add a server that sees the token.
+**Alternatives:** stateless relay on Vercel; CLI-only fetch.
+
+---
+
 ## 2026-11-25 — Fixtures
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
