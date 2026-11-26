@@ -7,6 +7,7 @@ import {
   type StoreNames,
 } from "idb";
 import type { MergeResult, Project, Run } from "./core";
+import { editedRun, type RunEdit } from "./runs-view";
 import {
   DAMAGED_MESSAGE,
   DEFAULT_PROJECT_ID,
@@ -190,6 +191,41 @@ export async function saveImport(merge: MergeResult): Promise<{ addedRuns: numbe
         }
         await Promise.all([...pending, tx.done]);
         return { addedRuns: plan.addedRuns };
+      } catch (error) {
+        try {
+          tx.abort();
+        } catch {
+          // Already finished or aborted.
+        }
+        await tx.done.catch(() => {});
+        throw error;
+      }
+    });
+  } catch (error) {
+    throw toStorageError(error);
+  }
+}
+
+/**
+ * Saves an edit of one run's label, commit and branch (FR-4). Only the Run record is written, under
+ * the same id: results, tests and the project record point at that id, so nothing is re-keyed.
+ * Returns false when this browser has no such run saved (nothing is written then).
+ */
+export async function updateRun(runId: string, edit: RunEdit): Promise<boolean> {
+  if (!storageSupported()) throw unavailable();
+  try {
+    // Opening would create an empty database for a run that was never saved.
+    if (!(await databaseExists())) return false;
+    return await withDb(async (db) => {
+      const tx = db.transaction("runs", "readwrite");
+      try {
+        const current = await tx.store.get(runId);
+        if (current === undefined || current.projectId !== DEFAULT_PROJECT_ID) {
+          await tx.done;
+          return false;
+        }
+        await Promise.all([tx.store.put(editedRun(current, edit)), tx.done]);
+        return true;
       } catch (error) {
         try {
           tx.abort();

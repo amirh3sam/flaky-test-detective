@@ -251,7 +251,7 @@ test.describe("project overview, Flaky tab (FR-5)", () => {
     const search = page.getByRole("searchbox", { name: "Search tests" });
     await search.fill("zzz-keep-me");
     await page.getByRole("tab", { name: "Runs" }).click();
-    await expect(page.getByTestId("soon")).toBeVisible();
+    await expect(page.getByTestId("runs-tab")).toBeVisible();
     await expect(page.getByTestId("flaky-tab")).toBeHidden();
     await page.getByRole("tab", { name: "Flaky" }).click();
     await expect(search).toHaveValue("zzz-keep-me");
