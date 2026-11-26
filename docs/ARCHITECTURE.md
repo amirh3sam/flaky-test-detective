@@ -153,7 +153,7 @@ Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, fil
 
 ## 6. Key algorithms
 
-- **Test ID:** `producer:file-or-classname::name` with whitespace collapsed. Parameter suffixes like `[1]`/`(a, b)` are kept in the ID and also reduced to a `family`. Cucumber uses feature + scenario + example row. Adapters per producer, each with fixtures.
+- **Test ID:** `producer:location::title` (location = classname, file or suite path), whitespace collapsed, case-sensitive. Parameter suffixes (`[1]`, `(a, b)`, outline rows `#1.2`, Playwright project) stay in the ID; the `family` is the same string without them. Per-producer rules, the Cucumber `[TC-nnn]` tag strip and the `#2` rule for repeats in one report: DECISIONS "Test identity" (code: `packages/core/src/identity/`).
 - **Score (0–100):** `100 × clamp(0.45·flipRate + 0.25·failRate′ + 0.2·retryPassRate + 0.1·recency)`.
   - `flipRate` = flips / (runs − 1).
   - `failRate′` peaks at 50% (a test that always fails is not flaky).

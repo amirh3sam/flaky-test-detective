@@ -3,12 +3,14 @@ import type {
   AdaptedReportSchema,
   AdaptedSuiteSchema,
   AttemptSchema,
+  IdentifiedCaseSchema,
   NormalizedCaseSchema,
   ParsedCaseSchema,
   ParsedReportSchema,
   ParsedSuiteSchema,
   ProducerSchema,
   StatusSchema,
+  TestIdentitySchema,
 } from "./schemas";
 
 export type Status = z.infer<typeof StatusSchema>;
@@ -21,3 +23,5 @@ export type Producer = z.infer<typeof ProducerSchema>;
 export type NormalizedCase = z.infer<typeof NormalizedCaseSchema>;
 export type AdaptedSuite = z.infer<typeof AdaptedSuiteSchema>;
 export type AdaptedReport = z.infer<typeof AdaptedReportSchema>;
+export type TestIdentity = z.infer<typeof TestIdentitySchema>;
+export type IdentifiedCase = z.infer<typeof IdentifiedCaseSchema>;

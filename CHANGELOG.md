@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Added
 
+- Test identity and parameter families (FR-3) in `@ftd/core` (`testIdentity`, `identifyReport`, `TestIdentitySchema`): stable `producer:location::title` IDs per producer, families for JUnit/pytest parameters, Cucumber outline rows and Playwright projects, `[TC-nnn]` tags ignored for identity, repeated jest titles kept apart as `#2`. `adaptReport` now records the producer. Checked on all 285 real fixtures.
 - Playwright and Cucumber adapters in `@ftd/core` (`src/parse/producers/`): Playwright retry-passes are found from `-retryN` attachment paths (9 `passedOnRetry` in the 12 real retry runs, 0 in the 10 no-retry runs; retries without attachments stay invisible, documented). Cucumber's own JUnit formatter is detected and never merged. New real fixture set: Cucumber JUnit formatter (cucumber-java-framework, 23 runs).
 - jest-junit and pytest adapters in `@ftd/core`: detection by the default root names, pytest-rerunfailures reruns merged into one case (`passedOnRetry`, `retryCount`), jest duplicates kept. New real fixtures: jest-junit (Microsoft vsts-extension-retrospectives), pytest (SQLMesh on Windows, dbt-databricks with `--reruns 2`). `ParsedReport` gets an optional `name`.
 - `detectProducer` and `adaptReport` in `@ftd/core`: Surefire/Failsafe flaky retries and Gradle retry duplicates become one case with `passedOnRetry`. Finds exactly the 3 real Kafka flakes; hand-written Surefire retry samples in `test/samples/`.

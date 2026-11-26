@@ -298,8 +298,20 @@ describe("adaptReport: gradle", () => {
     expect(adaptedCases(report).map((c) => c.status)).toEqual(["failed", "passed"]);
   });
 
+  it.each([
+    "surefire",
+    "gradle",
+    "jest-junit",
+    "pytest",
+    "playwright",
+    "cucumber",
+    "unknown",
+  ] as const)("records the %s producer on the adapted report", (producer) => {
+    expect(adaptReport(makeReport([]), producer).producer).toBe(producer);
+  });
+
   it("adapts an empty report", () => {
-    expect(adaptReport(makeReport([]))).toEqual(makeReport([]));
+    expect(adaptReport(makeReport([]))).toEqual({ ...makeReport([]), producer: "unknown" });
   });
 });
 
