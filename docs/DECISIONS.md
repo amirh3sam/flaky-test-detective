@@ -4,6 +4,17 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Export buttons (FR-9)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | **Export panel** above the tabs on `/project` (`components/export-panel.tsx`): two fieldsets side by side from 1024 px, stacked below. Markdown report: optional title (plain text, cut to 100, core escapes it), top 10/20/50, "Copy Markdown report", "Download .md". Quarantine list: a note on what is included, live test count, checkbox "Include consistently failing", "Copy test IDs", "Download .txt", "Download .json" (disabled with the count shown when the list is empty). It hides with the tabs while a test is open | Same place for every tab; no extra route | A page of its own |
+| 2 | **Main thread, no worker.** Measured on sqlmesh (2,934 tests, top 50, plus a quarantine list): 3 to 7 ms. Text is built on click, never on render. Revisit above about 100 ms | Under the 100 ms budget; a worker would add a copy of the analysis | Worker call |
+| 3 | **Clipboard:** `navigator.clipboard.writeText`. If the API is missing or refuses, the text appears in a read-only textarea (focused and selected) with "Select all" and "Close", and the status says copying was blocked. Status line is `role="status"` (polite): "Copied 1,234 characters", "Downloaded flaky-report-2026-11-26.md" | Never lose the export | `execCommand("copy")` (deprecated) |
+| 4 | **Downloads:** `Blob` + `URL.createObjectURL` + a temporary hidden `<a download>`, revoked after 60 s (Firefox and Safari can start the download after `click()` returns). The CSP needs no change: a download of a `blob:` URL is not a `connect-src` fetch; the e2e downloads all three files with zero violations and zero outside requests. The e2e (clipboard and downloads) runs in Chromium only; Firefox and Safari are not tested | No network | `data:` URL (size limits) |
+| 5 | **File names:** `flaky-report-YYYY-MM-DD.md`, `flaky-quarantine-YYYY-MM-DD.txt` and `.json`. The date is the UTC day of the newest run with a valid `startedAt`, so the same runs give the same name; with no dates it falls back to today's local date (the web layer may read the clock, core may not). The report itself gets no `generatedAt`, so the same input gives the same bytes | Reproducible names | Always today's date |
+| 6 | Quarantine in the UI = verdicts `flaky-same-commit`, `flaky-retry`, `flipped`, plus `consistently-failing` when the box is ticked; JSON names come from `merge.tests`. Pure helpers in `lib/export-actions.ts` (filename, title, top N, core calls), browser calls in `lib/browser-export.ts` | Thin UI | |
+| 7 | Chromium on Windows turns clipboard line breaks into CRLF, so the e2e normalizes the clipboard text to LF before comparing; the "characters" in the status count the text as written (LF) | Test fact, not a bug | |
+
 ## 2026-11-26 — Runs tab (FR-4)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |

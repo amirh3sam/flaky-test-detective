@@ -50,14 +50,19 @@ test.describe("project overview, Flaky tab (FR-5)", () => {
     await expect(rows(page).first().locator("td").first()).toHaveText("1");
     await expect(page.getByTestId("table-status")).toContainText("Showing 1 to 2 of 2 tests.");
     await expect(page.getByRole("checkbox", { name: /flaky \(passed on retry\)/ })).toBeChecked();
-    await expect(page.getByRole("checkbox", { name: /consistently failing/ })).not.toBeChecked();
+    await expect(
+      page.getByTestId("flaky-tab").getByRole("checkbox", { name: /consistently failing/ }),
+    ).not.toBeChecked();
     check();
   });
 
   test("ticking consistently failing adds the always-failing test", async ({ page, baseURL }) => {
     const check = watch(page, baseURL);
     await openReport(page, five.map(retries));
-    await page.getByRole("checkbox", { name: /consistently failing/ }).check();
+    await page
+      .getByTestId("flaky-tab")
+      .getByRole("checkbox", { name: /consistently failing/ })
+      .check();
     await expect(rows(page)).toHaveCount(3);
     const failing = rows(page).filter({ hasText: "consistently failing" });
     await expect(failing).toHaveCount(1);
