@@ -191,7 +191,7 @@ export function RunsTab({
         aria-label="Runs table, scrolls sideways on small screens"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard reachable
         tabIndex={0}
-        className="overflow-x-auto rounded-xl border border-line bg-surface"
+        className="relative overflow-x-auto rounded-xl border border-line bg-surface"
       >
         <table className="w-full min-w-[56rem] border-collapse text-sm" data-testid="runs-table">
           <caption className="sr-only">
@@ -243,7 +243,10 @@ export function RunsTab({
                   <td className="px-2 py-2.5 text-right font-mono tabular-nums text-muted">
                     {row.position}
                   </td>
-                  <th scope="row" className="w-full max-w-0 px-2 py-2.5 text-left font-normal">
+                  <th
+                    scope="row"
+                    className="w-full min-w-64 max-w-0 px-2 py-2.5 text-left font-normal"
+                  >
                     <span className="block break-words font-mono text-sm font-medium">
                       {clip(row.label, 160)}
                     </span>

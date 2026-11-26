@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+
+- Narrow screens (WCAG 1.4.10 reflow): at 360 and 320 px the page no longer scrolls sideways on the start page, every `/project` tab and the test detail. The cause was visually hidden (`sr-only`) text inside wide tables sticking out of the scrolling box; the scroll boxes are now positioned so they clip it. Every wide table (Flaky, Clusters members, Slow and variable, Runs, test detail runs) scrolls inside its own labelled, keyboard-focusable region, and the test-name column keeps at least 16 rem so names stay readable instead of breaking per letter. New `narrow.spec.ts`: 8 e2e tests (360x740 and 320x640; start page, sample, all tabs, detail, dbt long names).
+
 ### Added
 
 - Project file export and import (FR-13): "Download project file" in the Export panel on `/project` writes `flaky-project-<date>.ftd-project.json` (format `ftd-project`, version 1: runs, tests and results as parsed data, no raw reports, no tokens; same data gives the same bytes). Dropping or choosing such a file on the home page validates it in the worker (zod, caps of 2,000 runs and 2,000,000 results, unique ids, no dangling ids, newer versions refused with a clear message), adds it to saved data with the usual duplicate rule ("already saved") and shows the summary; a broken or wrong `.json` is listed as skipped with its reason. Samples can be exported and say "sample" in the name. New in `@ftd/core`: `toProjectFile`, `fromProjectFile`, `parseProjectFileText`, `projectFileText`, `ProjectFileSchema`. 11 core and 4 web unit tests, 4 e2e tests (export, delete all, import: same summary and survives a reload; twice = already saved; broken file skipped; sample export; zero CSP violations, no outside requests).
