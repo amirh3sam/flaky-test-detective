@@ -269,9 +269,7 @@ test.describe("saved data (FR-13)", () => {
     check();
   });
 
-  test("only parsed records are stored: 5 runs, 8 tests, 40 results", async ({
-    page,
-  }) => {
+  test("only parsed records are stored: 5 runs, 8 tests, 40 results", async ({ page }) => {
     await open(page);
     await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
     await expect(page.getByTestId("runs")).toHaveText("5");
