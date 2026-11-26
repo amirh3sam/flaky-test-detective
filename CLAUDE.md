@@ -30,7 +30,7 @@ Details: `docs/ARCHITECTURE.md`.
 | ------- | ------- |
 | Install | `npm install` (once: `npx playwright install chromium` in apps/web) |
 | Dev     | `npm run dev` → http://localhost:3000 |
-| Test    | `npm test` (unit) · `npm run test:e2e` (needs `npm run build` first) · `npm run test:coverage` |
+| Test    | `npm test` (unit) · `npm run test:e2e` (needs `npm run build:e2e` first) · `npm run test:coverage` |
 | Lint    | `npm run lint` · fix/format: `npm run format` · types: `npm run typecheck` |
 | Build   | `npm run build` (core → cli → web) |
 | Deploy  | TBD (Vercel) |
