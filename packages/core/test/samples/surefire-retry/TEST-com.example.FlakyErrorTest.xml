@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite version="3.0" name="com.example.FlakyErrorTest" time="0.6" tests="1" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.version" value="17.0.11"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+  </properties>
+  <testcase name="timesOutOnce" classname="com.example.FlakyErrorTest" time="0.2">
+    <flakyError message="connect timed out" type="java.net.SocketTimeoutException" time="0.4">
+      <stackTrace>java.net.SocketTimeoutException: connect timed out
+	at com.example.FlakyErrorTest.timesOutOnce(FlakyErrorTest.java:14)</stackTrace>
+      <system-err>WARN retrying connection</system-err>
+    </flakyError>
+  </testcase>
+</testsuite>

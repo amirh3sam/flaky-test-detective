@@ -1,0 +1,210 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`adapter snapshots > kafka kafka-flaky-jdk17/run02-45626333917 1`] = `
+[
+  {
+    "attempts": [
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "org.apache.kafka.clients.consumer.ConsumerBounceTest",
+    "failure": undefined,
+    "name": "testClassicClose [1] Type=Raft-Isolated, MetadataVersion=4.5-IV1,BrokerSecurityProtocol=PLAINTEXT,BrokerListenerName=ListenerName(EXTERNAL),ControllerSecurityProtocol=PLAINTEXT,ControllerListenerName=ListenerName(CONTROLLER)",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > kafka kafka-flaky-jdk17/run12-45254867448 1`] = `
+[
+  {
+    "attempts": [
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "org.apache.kafka.clients.consumer.ConsumerBounceTest",
+    "failure": undefined,
+    "name": "testClassicClose [1] Type=Raft-Isolated, MetadataVersion=4.5-IV1,BrokerSecurityProtocol=PLAINTEXT,BrokerListenerName=ListenerName(EXTERNAL),ControllerSecurityProtocol=PLAINTEXT,ControllerListenerName=ListenerName(CONTROLLER)",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > kafka kafka-flaky-jdk25/run07-45494264708 1`] = `
+[
+  {
+    "attempts": [
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "org.apache.kafka.clients.consumer.ConsumerBounceTest",
+    "failure": undefined,
+    "name": "testClassicClose [1] Type=Raft-Isolated, MetadataVersion=4.5-IV1,BrokerSecurityProtocol=PLAINTEXT,BrokerListenerName=ListenerName(EXTERNAL),ControllerSecurityProtocol=PLAINTEXT,ControllerListenerName=ListenerName(CONTROLLER)",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > sample TEST-com.example.CheckoutIT.xml 1`] = `
+[
+  {
+    "attempts": [
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "com.example.CheckoutIT",
+    "failure": undefined,
+    "name": "paysWithCard",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > sample TEST-com.example.FlakyErrorTest.xml 1`] = `
+[
+  {
+    "attempts": [
+      "flaky:error",
+      "primary:passed",
+    ],
+    "classname": "com.example.FlakyErrorTest",
+    "failure": undefined,
+    "name": "timesOutOnce",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > sample TEST-com.example.FlakyFailureTest.xml 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "com.example.FlakyFailureTest",
+    "failure": undefined,
+    "name": "stable",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "flaky:failed",
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "com.example.FlakyFailureTest",
+    "failure": undefined,
+    "name": "sometimesFails",
+    "passedOnRetry": true,
+    "retryCount": 2,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "com.example.FlakyFailureTest",
+    "failure": undefined,
+    "name": "logsAfterRetry",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > sample TEST-com.example.RerunFailureTest.xml 1`] = `
+[
+  {
+    "attempts": [
+      "primary:failed",
+      "rerun:failed",
+    ],
+    "classname": "com.example.RerunFailureTest",
+    "failure": "boom",
+    "name": "alwaysFails",
+    "passedOnRetry": false,
+    "retryCount": 1,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:error",
+      "rerun:error",
+    ],
+    "classname": "com.example.RerunFailureTest",
+    "failure": "npe",
+    "name": "alwaysErrors",
+    "passedOnRetry": false,
+    "retryCount": 1,
+    "status": "error",
+  },
+]
+`;
+
+exports[`adapter snapshots > surefire/bdd-cucumber/TEST-com.amir.bdd.runners.CukesRunner.xml 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "User Authentication (Login Functionality)",
+    "failure": undefined,
+    "name": "Successful login with valid credentials from configuration",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Examples",
+    "failure": undefined,
+    "name": "Example #1.1",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Examples",
+    "failure": undefined,
+    "name": "Example #1.2",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > surefire/bdd-cucumber/TEST-com.amir.bdd.runners.FailedTestRunner.xml 1`] = `
+[
+  {
+    "attempts": [
+      "primary:error",
+    ],
+    "classname": "com.amir.bdd.runners.FailedTestRunner",
+    "failure": "Suite [com.amir.bdd.runners.FailedTestRunner] did not discover any tests",
+    "name": "",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "error",
+  },
+]
+`;

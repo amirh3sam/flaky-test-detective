@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite version="3.0" name="com.example.CheckoutIT" time="2.0" tests="1" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.version" value="17.0.11"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+  </properties>
+  <testcase name="paysWithCard" classname="com.example.CheckoutIT" time="1.1">
+    <flakyFailure message="HTTP 503" type="java.lang.AssertionError" time="0.9">
+      <stackTrace>java.lang.AssertionError: HTTP 503
+	at com.example.CheckoutIT.paysWithCard(CheckoutIT.java:33)</stackTrace>
+    </flakyFailure>
+  </testcase>
+</testsuite>

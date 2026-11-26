@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Added
 
+- `detectProducer` and `adaptReport` in `@ftd/core`: Surefire/Failsafe flaky retries and Gradle retry duplicates become one case with `passedOnRetry`. Finds exactly the 3 real Kafka flakes; hand-written Surefire retry samples in `test/samples/`.
 - `@ftd/core` JUnit XML parser (`parseJunit`, `flattenCases`) with zod schemas: nested suites, Surefire flaky/rerun attempts, XML entity decoding with entity processing off, DOCTYPE/ENTITY rejected, size and nesting limits. Tested on all 240 real fixtures.
 - M0 spike result: GitHub Actions artifacts download straight from the browser; the planned relay is dropped (DECISIONS, PRD FR-11, ARCHITECTURE).
 - Real report fixtures in `packages/core/fixtures/` (Kafka Gradle retry flakes, Playwright template with planted flaky tests, Surefire + Cucumber), with source notes and a guard test.

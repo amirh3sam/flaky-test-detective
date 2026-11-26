@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.example.FlakyFailureTest" time="1.5" tests="3" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.version" value="17.0.11"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+  </properties>
+  <testcase name="stable" classname="com.example.FlakyFailureTest" time="0.1"/>
+  <testcase name="sometimesFails" classname="com.example.FlakyFailureTest" time="0.4">
+    <flakyFailure message="expected: &lt;1&gt; but was: &lt;2&gt;" type="org.opentest4j.AssertionFailedError" time="0.3">
+      <stackTrace>org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;2&gt;
+	at com.example.FlakyFailureTest.sometimesFails(FlakyFailureTest.java:21)</stackTrace>
+      <system-out>first try</system-out>
+    </flakyFailure>
+    <flakyFailure message="expected: &lt;1&gt; but was: &lt;3&gt;" type="org.opentest4j.AssertionFailedError" time="0.2">
+      <stackTrace>org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;3&gt;
+	at com.example.FlakyFailureTest.sometimesFails(FlakyFailureTest.java:21)</stackTrace>
+    </flakyFailure>
+  </testcase>
+  <testcase name="logsAfterRetry" classname="com.example.FlakyFailureTest" time="0.5">
+    <flakyFailure message="not ready" type="java.lang.AssertionError" time="0.2">
+      <stackTrace>java.lang.AssertionError: not ready</stackTrace>
+    </flakyFailure>
+    <system-out>final run output</system-out>
+  </testcase>
+</testsuite>

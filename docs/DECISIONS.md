@@ -4,6 +4,18 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-25 — Surefire and Gradle adapters
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | `detectProducer` heuristic: flaky/rerun elements or `java.*` properties → surefire; bare `<testsuite>`, no totals, no properties, hostname + timestamp → gradle; else unknown. Caller can override | The XML has few signals; "unknown" never merges | Keep root `xsi`/`version` attrs in the parser (later if needed) |
+| 2 | Gradle retry = **adjacent** same classname+name in one suite, all failing until a final pass → one case, `passedOnRetry` | Gradle writes retries back to back (all 3 Kafka flakes); non-adjacent same names may be different parameterized tests | Merge anywhere in the suite (reviewer: could hide real failures) |
+| 3 | Merged case duration = the final run; earlier tries keep their time and output on their flaky attempts | Case time = the run that counted; nothing lost for stats | Sum the durations |
+| 4 | Failsafe uses the Surefire adapter | Same writer and schema | Separate adapter |
+| 5 | Surefire retry samples are hand-written, in `test/samples/` (not `fixtures/`), labelled so | No real Surefire report with retries yet; keeps "fixtures = real" | Wait for Maven runs |
+| 6 | A pytest-like bare `<testsuite>` may be detected as gradle | Harmless unless an adjacent fail→pass same-name pair exists; later adapters refine detection | Stricter rules now |
+
+---
+
 ## 2026-11-25 — Base JUnit parser
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
