@@ -1,0 +1,66 @@
+import type { AnalysisResult, AnalyzeProgress, AnalyzeRun } from "@ftd/core";
+import * as Comlink from "comlink";
+import type { ParseWorkerApi } from "../worker/parse.worker";
+
+export interface Analyzer {
+  /** Rejects with a plain Error if the worker fails to load, crashes or is disposed meanwhile. */
+  analyze(
+    input: { runs: AnalyzeRun[] },
+    onProgress?: (progress: AnalyzeProgress) => void,
+  ): Promise<AnalysisResult>;
+  scope(): Promise<"worker" | "main">;
+  /** Stops the worker and rejects calls still running; a later call starts a fresh worker. */
+  dispose(): void;
+}
+
+/** Browser only. The worker starts on first use, so importing this module is free. */
+export function createAnalyzer(): Analyzer {
+  let worker: Worker | undefined;
+  let remote: Comlink.Remote<ParseWorkerApi> | undefined;
+  const inFlight = new Set<(error: Error) => void>();
+
+  const stop = (reason: string) => {
+    const error = new Error(reason);
+    const rejects = [...inFlight];
+    inFlight.clear();
+    remote?.[Comlink.releaseProxy]();
+    worker?.terminate();
+    worker = undefined;
+    remote = undefined;
+    for (const reject of rejects) reject(error);
+  };
+
+  const start = (): Comlink.Remote<ParseWorkerApi> => {
+    if (remote === undefined) {
+      const created = new Worker(new URL("../worker/parse.worker.ts", import.meta.url), {
+        type: "module",
+      });
+      created.addEventListener("error", (event) => {
+        if (worker === created)
+          stop(`The analysis worker failed: ${event.message || "load error"}`);
+      });
+      created.addEventListener("messageerror", () => {
+        if (worker === created) stop("The analysis worker sent data that could not be read");
+      });
+      worker = created;
+      remote = Comlink.wrap<ParseWorkerApi>(created);
+    }
+    return remote;
+  };
+
+  const guarded = <T>(call: () => Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      inFlight.add(reject);
+      call()
+        .then(resolve, reject)
+        .finally(() => inFlight.delete(reject));
+    });
+
+  return {
+    // The callback proxy is released by the worker once the call ends (see parse.worker.ts).
+    analyze: (input, onProgress) =>
+      guarded(() => start().analyze(input, onProgress && Comlink.proxy(onProgress))),
+    scope: () => guarded(() => start().scope()),
+    dispose: () => stop("The analysis was cancelled"),
+  };
+}

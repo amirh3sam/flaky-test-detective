@@ -6,6 +6,20 @@ export function isFailingStatus(status: TestStatus): boolean {
   return status === "failed" || status === "error";
 }
 
+export type {
+  AnalysisResult,
+  AnalyzeFile,
+  AnalyzeOptions,
+  AnalyzeProgress,
+  AnalyzeRun,
+  SkippedFile,
+} from "./analyze";
+export {
+  analyzeRuns,
+  DEFAULT_MAX_FILES,
+  DEFAULT_MAX_TOTAL_CHARS,
+  groupFilesIntoRuns,
+} from "./analyze";
 export type { ClusterReport, FailureFingerprint } from "./cluster";
 export {
   clusterFailures,

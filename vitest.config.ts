@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     projects: [
       { test: { name: "core", root: "packages/core", include: ["test/**/*.test.ts"] } },
+      { test: { name: "web", root: "apps/web", include: ["test/**/*.test.ts"] } },
       { test: { name: "cli", root: "packages/cli", include: ["test/**/*.test.ts"] } },
     ],
     coverage: {

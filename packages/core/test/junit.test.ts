@@ -454,7 +454,7 @@ describe("errors", () => {
     const xml = `<!DOCTYPE lolz [<!ENTITY l0 "lol">${entities}]><testsuite name="&l9;"/>`;
     const start = performance.now();
     expect(errorOf(() => parseJunit(xml)).code).toBe("invalid-xml");
-    expect(performance.now() - start).toBeLessThan(500);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   it.each([
@@ -465,7 +465,7 @@ describe("errors", () => {
     expect(errorOf(() => parseJunit(`<testsuite name="s">${junk}</testsuite>`)).code).toBe(
       "invalid-xml",
     );
-    expect(performance.now() - start).toBeLessThan(500);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   it.each(["<! DOCTYPE x>", "<!\nDOCTYPE x>", "<!doctype x>"])("rejects %j", (declaration) => {

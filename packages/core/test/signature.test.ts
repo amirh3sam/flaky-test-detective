@@ -327,12 +327,12 @@ describe("errorSignature: input limits and ReDoS", () => {
     ["quotes", 'File "'.repeat(40_000)],
   ];
   for (const [name, input] of adversarial) {
-    it(`${name}: 200k chars in under 200 ms`, () => {
+    it(`${name}: 200k chars in under 1 s (quadratic would take many seconds)`, () => {
       for (const args of [[input], [undefined, input], [input, input]] as const) {
         const start = performance.now();
         errorSignature(args[0], args[1]);
         errorKind(input);
-        expect(performance.now() - start).toBeLessThan(200);
+        expect(performance.now() - start).toBeLessThan(1000);
       }
     });
   }

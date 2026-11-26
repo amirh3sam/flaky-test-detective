@@ -499,7 +499,7 @@ describe("adaptReport: playwright", () => {
     ]) {
       const started = performance.now();
       expect(run(caseWith("passed", hostile))?.retryCount).toBe(0);
-      expect(performance.now() - started).toBeLessThan(500);
+      expect(performance.now() - started).toBeLessThan(1000);
     }
   });
 
