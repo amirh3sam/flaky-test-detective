@@ -25,11 +25,21 @@ function allSuites(suites: ParsedSuite[]): ParsedSuite[] {
  *   java.* (Surefire/Failsafe copy the JVM system properties into every report).
  * - gradle: no <testsuites> totals (Gradle writes a bare <testsuite> root), every suite has both
  *   hostname and timestamp, and no properties anywhere.
- * Anything else, including mixed signals, is unknown.
- * A pytest-style bare <testsuite> (hostname, timestamp, no properties) also looks like gradle. That
- * is harmless: gradle only changes anything for an adjacent same-name fail-then-pass pair.
+ * - jest-junit: root <testsuites name="jest tests">.
+ * - pytest: root <testsuites name="pytest tests">, or a single top-level suite named "pytest".
+ * The jest-junit and pytest rules come first and match only the default names. jest-junit's
+ * `suiteName` and pytest's `junit_suite_name` are configurable, so a renamed report falls through to
+ * the rules below (a bare pytest-style <testsuite> may then look like gradle, which only merges an
+ * adjacent same-name fail-then-pass pair). Anything else, including mixed signals, is unknown.
  */
 export function detectProducer(report: ParsedReport): Producer {
+  if (report.name === "jest tests") return "jest-junit";
+  if (
+    report.name === "pytest tests" ||
+    (report.suites.length === 1 && report.suites[0]?.name === "pytest")
+  ) {
+    return "pytest";
+  }
   const suites = allSuites(report.suites);
   const hasRetryAttempt = suites.some((suite) => suite.cases.some((c) => c.attempts.some(isRetry)));
   if (hasRetryAttempt) return "surefire";
@@ -56,10 +66,18 @@ export function adaptReport(
   producer: Producer = detectProducer(report),
 ): AdaptedReport {
   const adaptSuite = (suite: ParsedSuite): AdaptedSuite => {
-    const cases = producer === "gradle" ? mergeGradleRetries(suite.cases) : suite.cases;
+    // Surefire retries are already attempts from the base parser, so surefire, jest-junit and
+    // unknown are only normalized (jest-junit never merges: the same classname + name can be two
+    // real tests in one file). Only gradle and pytest merge several <testcase> copies.
+    const cases =
+      producer === "gradle"
+        ? mergeGradleRetries(suite.cases)
+        : producer === "pytest"
+          ? mergePytestReruns(suite.cases)
+          : suite.cases;
     return {
       ...clone({ ...suite, cases: [], suites: [] }),
-      cases: cases.map(normalize),
+      cases: cases.map(producer === "pytest" ? normalizePytest : normalize),
       suites: suite.suites.map(adaptSuite),
     };
   };
@@ -72,6 +90,15 @@ function normalize(testCase: ParsedCase): NormalizedCase {
     ...copy,
     passedOnRetry: copy.status === "passed" && copy.attempts.some((a) => a.kind === "flaky"),
     retryCount: copy.attempts.filter(isRetry).length,
+  };
+}
+
+/** pytest-rerunfailures marks a retried case by an earlier "rerun" attempt that failed. */
+function normalizePytest(testCase: ParsedCase): NormalizedCase {
+  return {
+    ...normalize(testCase),
+    passedOnRetry:
+      testCase.status === "passed" && testCase.attempts.some((a) => a.kind === "rerun"),
   };
 }
 
@@ -127,4 +154,56 @@ function compactAttempt(attempt: Attempt): Attempt {
   return Object.fromEntries(
     Object.entries(attempt).filter(([, value]) => value !== undefined),
   ) as Attempt;
+}
+
+/**
+ * pytest-rerunfailures writes every try as its own <testcase> with the same classname and name. With
+ * pytest-xdist the copies are not adjacent (seen in the dbt-databricks fixtures), so copies are
+ * grouped by id within the suite, at the position of the first copy. Skipped cases never merge.
+ * rerunfailures only reruns failures, so every copy before the last one failed. The report does not
+ * record why, and an earlier copy has no <failure> element, so those attempts carry no message.
+ * The last copy decides the status and the case duration (same rule as Gradle).
+ */
+function mergePytestReruns(cases: ParsedCase[]): ParsedCase[] {
+  const keyOf = (testCase: ParsedCase) => JSON.stringify([testCase.classname, testCase.name]);
+  const keys = cases.map((testCase) =>
+    testCase.status === "skipped" ? undefined : keyOf(testCase),
+  );
+  const groups = new Map<string, ParsedCase[]>();
+  cases.forEach((testCase, position) => {
+    const key = keys[position];
+    if (key === undefined) return;
+    const group = groups.get(key);
+    if (group) group.push(testCase);
+    else groups.set(key, [testCase]);
+  });
+  const result: ParsedCase[] = [];
+  cases.forEach((testCase, position) => {
+    const key = keys[position];
+    const group = key === undefined ? undefined : groups.get(key);
+    if (!group || group.length === 1) {
+      result.push(testCase);
+    } else if (group[0] === testCase) {
+      result.push(mergeReruns(group));
+    }
+  });
+  return result;
+}
+
+function mergeReruns(copies: ParsedCase[]): ParsedCase {
+  const final = copies[copies.length - 1] as ParsedCase;
+  const earlier = copies.slice(0, -1).map((copy) => {
+    const own = copy.attempts[0];
+    // An earlier copy normally has no failure element; if one does, keep what it reported.
+    const details = own && own.status !== "passed" ? own : undefined;
+    return compactAttempt({
+      ...details,
+      kind: "rerun" as const,
+      status: details?.status ?? "failed",
+      durationMs: copy.durationMs,
+      systemOut: copy.systemOut,
+      systemErr: copy.systemErr,
+    });
+  });
+  return { ...final, attempts: [...earlier, ...final.attempts] };
 }

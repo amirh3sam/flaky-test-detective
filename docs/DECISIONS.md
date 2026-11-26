@@ -4,6 +4,19 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-25 — jest-junit and pytest adapters
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | `ParsedReport.name` (optional) keeps the root `<testsuites name>`; empty means absent | Detection needs it | Guess from suite names |
+| 2 | Detection runs before all other rules: root name `jest tests` → jest-junit; root name `pytest tests` or one top-level suite named `pytest` → pytest. Default names only; a renamed report falls through (a bare pytest suite may then look like gradle) | jest-junit `suiteName` and pytest `junit_suite_name` are configurable; honest about it | Fuzzy match |
+| 3 | jest-junit: normalize only, never merge. Test ID needs the suite name (file path) because classname is the describe path | Real Jest reports hold same classname+name twice in one file (6 pairs per run) that are not retries | Merge adjacent duplicates |
+| 4 | pytest: copies of one classname+name are grouped **anywhere in the suite**, not only adjacent; merged at the first copy's position; skipped cases never merge | Real dbt-databricks reports (xdist): 13 of 14 rerun groups were not adjacent | Adjacent only (would miss most reruns) |
+| 5 | pytest earlier copies become `rerun` attempts with status `failed` and no message, each with its own time/output, placed before the primary attempt. The last copy sets status and case time. Passed last copy → `passedOnRetry`; error/failed → not. `retryCount` = copies − 1 | pytest-rerunfailures only reruns failures, and writes failed tries as empty `<testcase>` elements, so the reason is not in the report | Mark them passed (wrong) |
+| 6 | Accepted risk: two genuinely distinct passing tests with identical classname+name in one suite would be merged as a false retry | pytest normally suffixes duplicate parametrize ids, and none were seen in 36k real cases | Require equal timing patterns |
+| 7 | A group like `[failed, skipped]` is not merged: skipped copies are left out of grouping, so two cases with the same id stay | A skip is not a retry result | Treat the skip as the final attempt |
+
+---
+
 ## 2026-11-25 — Surefire and Gradle adapters
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
@@ -57,7 +70,7 @@ Browsers drop the `Authorization` header on the cross-origin redirect, so the to
 | 2 | Playwright adapter must detect retry-pass from `-retryN` attachment paths in `<system-out>` | Playwright's JUnit reporter shows only the final result: a retry-pass is a plain pass | Ignore Playwright retries; require the JSON reporter |
 | 3 | `packages/core/fixtures/**/*.xml -text` in .gitattributes | Git must never change fixture bytes (line endings) | Normalise to LF |
 | 4 | Core typecheck split: `tsconfig.json` (src, no Node types) + `tsconfig.test.json` (src + test, Node types) | Keeps `src` pure while tests can read fixture files | Node types everywhere |
-| 5 | A fixtures test guards validity, no personal data, total counts (615 cases, 38 failures) and the known Kafka flake locations | Stops silent edits or leaks | No guard |
+| 5 | A fixtures test guards validity, no personal data, total counts (36,943 cases, 50 failures once the Jest and pytest sets were added) and the known Kafka flake locations | Stops silent edits or leaks | No guard |
 | 6 | MyFrameWorkTemp and 10+ BDD runs postponed to a new task | Maven isn't installed; installing tools needs the owner's OK | Install Maven now |
 
 ---
