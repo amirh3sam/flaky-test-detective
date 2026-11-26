@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/build-sample.mjs",
     "dev": "next dev",
-    "build": "next build && node scripts/csp-hashes.mjs",
+    "build": "node scripts/build-sample.mjs && next build && node scripts/csp-hashes.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test"

@@ -6,7 +6,7 @@ import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
 import type { AnalysisResult, MergeResult } from "@/lib/core";
 import { loadSaved } from "@/lib/db";
 import { commitText, dateRangeText, summarizeRuns } from "@/lib/flaky-table";
-import { getSessionResult, setSessionResult } from "@/lib/session-result";
+import { getSessionResult, getSessionSample, setSessionResult } from "@/lib/session-result";
 import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
 import { parseFrom } from "@/lib/test-detail";
 import { ClustersTab } from "./clusters-tab";
@@ -37,6 +37,7 @@ const homeButton =
 
 /** `/project?tab=flaky|clusters|slow|runs`, or `/project?test=<id>&from=<tab>` for one test. Reads the in-memory result of this visit, else saved data. */
 export function ProjectView() {
+  const [sample, setSample] = useState<string | undefined>(undefined);
   const [state, setState] = useState<State>({ kind: "loading", label: "Opening saved runs" });
 
   useEffect(() => {
@@ -45,6 +46,7 @@ export function ProjectView() {
     (async () => {
       const kept = getSessionResult();
       if (kept !== undefined) {
+        setSample(getSessionSample());
         setState(kept.merge.runs.length > 0 ? { kind: "ready", result: kept } : { kind: "empty" });
         return;
       }
@@ -112,6 +114,7 @@ export function ProjectView() {
       {state.kind === "ready" && (
         <Report
           result={state.result}
+          sample={sample}
           onResult={(result) => {
             // Keep the edited analysis for the start page and a return visit in this tab.
             setSessionResult(result);
@@ -154,8 +157,11 @@ function Notice({
 function Report({
   result,
   onResult,
+  sample,
 }: {
   result: AnalysisResult;
+  /** Label of the bundled sample on screen, if it is one. */
+  sample?: string | undefined;
   onResult: (result: AnalysisResult) => void;
 }) {
   const params = useSearchParams();
@@ -213,6 +219,14 @@ function Report({
 
   return (
     <div className="space-y-5">
+      {sample !== undefined && (
+        <p
+          className="rounded-lg border border-line-strong bg-sunken px-4 py-3 text-sm font-medium"
+          data-testid="sample-notice"
+        >
+          {sample}. Sample data is not saved; reloading this page clears it.
+        </p>
+      )}
       <p className="text-sm text-muted" data-testid="run-line">
         {summary.runs.toLocaleString("en-US")} {summary.runs === 1 ? "run" : "runs"} ·{" "}
         {dateRangeText(summary)} · {commitText(summary)}
@@ -241,7 +255,14 @@ function Report({
           <div hidden={active !== "slow"}>
             <SlowTab result={result} />
           </div>
-          {active === "runs" && <RunsTab result={result} analyze={reanalyze} onResult={onResult} />}
+          {active === "runs" && (
+            <RunsTab
+              result={result}
+              analyze={reanalyze}
+              onResult={onResult}
+              sample={sample !== undefined}
+            />
+          )}
         </Tabs>
       </div>
     </div>

@@ -12,3 +12,15 @@ export const setSessionResult = (result: AnalysisResult | undefined): void => {
 };
 
 export const getSessionResult = (): AnalysisResult | undefined => latest;
+
+/**
+ * Set while the in-memory result is a bundled sample (FR-10): it was never saved, and edits to it
+ * must not touch saved data. Holds the sample's label, or undefined for the user's own reports.
+ */
+let sampleLabel: string | undefined;
+
+export const setSessionSample = (label: string | undefined): void => {
+  sampleLabel = label;
+};
+
+export const getSessionSample = (): string | undefined => sampleLabel;

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
 import type { Collected } from "@/lib/collect";
 import { deleteAll, loadSaved, saveImport, storageSupported } from "@/lib/db";
+import { loadSample } from "@/lib/load-sample";
 import { readFiles } from "@/lib/read-files";
-import { setSessionResult } from "@/lib/session-result";
+import { setSessionResult, setSessionSample } from "@/lib/session-result";
 import {
   DAMAGED_MESSAGE,
   StorageError,
@@ -14,9 +15,11 @@ import {
 } from "@/lib/storage-plan";
 import { topFlaky } from "@/lib/top-flaky";
 import type { SourcesResult } from "@/worker/parse.worker";
+import type { Sample } from "../../scripts/samples.mjs";
 import { Dropzone } from "./dropzone";
 import { ErrorList, type SkipRow } from "./error-list";
 import { Progress, type ProgressState } from "./progress";
+import { SampleData } from "./sample-data";
 import { SavedData } from "./saved-data";
 import { Summary } from "./summary";
 
@@ -32,6 +35,8 @@ type View =
       notes: string[];
       /** True when the result is stored in this browser. */
       persisted: boolean;
+      /** Set when the result is a bundled sample: it is shown, never saved. */
+      sample?: Sample;
     };
 
 const PROGRESS_INTERVAL_MS = 60;
@@ -77,7 +82,8 @@ function OpenReport({ runs }: { runs: number }) {
 export function Importer() {
   const analyzer = useRef<Analyzer | undefined>(undefined);
   const latest = useRef(0);
-  const lastInput = useRef<Collected | undefined>(undefined);
+  /** What "Try again" does after an error. */
+  const retry = useRef<{ collected?: Collected; sample?: Sample } | undefined>(undefined);
   const [view, setView] = useState<View>({ kind: "idle" });
   /** The analysis of what is saved in this browser; shown whenever no newer result is. */
   const [saved, setSaved] = useState<SourcesResult | undefined>(undefined);
@@ -107,6 +113,7 @@ export function Importer() {
         if (!stale && latest.current === 0) {
           setSaved(result);
           setSessionResult(result);
+          setSessionSample(undefined);
         }
       } catch (error) {
         if (stale || latest.current !== 0) return;
@@ -129,12 +136,14 @@ export function Importer() {
    * so a Cancel or a newer import makes the older one go quiet: no results, no error panel. A
    * new import while one is running replaces it (its worker call is stopped).
    */
-  const start = useCallback(async (collecting: Promise<Collected>) => {
+  const start = useCallback(async (collecting: Promise<Collected>, sample?: Sample) => {
     const instance = analyzer.current;
     if (!instance) return;
     const job = ++latest.current;
     const current = () => job === latest.current;
     instance.dispose();
+    // A failed drop must never replay an earlier sample.
+    if (!sample) retry.current = undefined;
 
     let last = 0;
     // Progress messages can arrive after the result; they must not bring the bar back.
@@ -146,11 +155,14 @@ export function Importer() {
       if (current() && !finished) setView({ kind: "working", progress });
     };
 
-    setView({ kind: "working", progress: { label: "Scanning files and folders" } });
+    setView({
+      kind: "working",
+      progress: { label: sample ? "Loading sample data" : "Scanning files and folders" },
+    });
     try {
       const collected = await collecting;
       if (!current()) return;
-      lastInput.current = collected;
+      if (!sample) retry.current = { collected };
       if (collected.files.length === 0) {
         setView({
           kind: "idle",
@@ -181,7 +193,9 @@ export function Importer() {
       const notes = [...collected.notes];
       let shown: SourcesResult = result;
       let persisted = false;
-      if (savingWorks.current) {
+      if (sample) {
+        // Samples are shown, never saved, so they cannot mix into the user's project.
+      } else if (savingWorks.current) {
         let writing = false;
         try {
           const stored = await loadSaved();
@@ -233,10 +247,12 @@ export function Importer() {
       finished = true;
       if (persisted) setSaved(shown);
       setSessionResult(shown.merge.runs.length > 0 ? shown : undefined);
+      setSessionSample(sample?.label);
       setView({
         kind: "done",
         result: shown,
         persisted,
+        ...(sample ? { sample } : {}),
         ignored: collected.ignored + result.ignored,
         notes,
         skipped: [
@@ -254,6 +270,27 @@ export function Importer() {
     }
   }, []);
 
+  const runSample = useCallback(
+    (sample: Sample) => {
+      retry.current = { sample };
+      void start(loadSample(sample.zipName), sample);
+    },
+    [start],
+  );
+
+  const tryAgain = () => {
+    const last = retry.current;
+    if (last?.sample) runSample(last.sample);
+    else if (last?.collected) void start(Promise.resolve(last.collected));
+  };
+
+  /** Leaves the sample: back to the saved project (if any) or the empty start page. */
+  const closeSample = () => {
+    setSessionResult(saved);
+    setSessionSample(undefined);
+    setView({ kind: "idle", notice: "Sample closed. It was never saved.", focusNotice: true });
+  };
+
   const cancel = () => {
     latest.current += 1;
     analyzer.current?.dispose();
@@ -268,6 +305,7 @@ export function Importer() {
     analyzer.current?.dispose();
     await deleteAll();
     setSessionResult(undefined);
+    setSessionSample(undefined);
     setSaved(undefined);
     setDamaged(undefined);
     setView({
@@ -281,7 +319,14 @@ export function Importer() {
 
   return (
     <div className="space-y-6">
-      <Dropzone busy={busy} onCollect={start} />
+      <Dropzone
+        busy={busy}
+        onCollect={(collecting) => {
+          // A new import replaces a sample that is still on screen.
+          void start(collecting);
+        }}
+      />
+      <SampleData busy={busy} onLoad={runSample} />
 
       {/* Always in the page so assistive tech reliably announces changes. */}
       <p role="status" aria-live="polite" className="sr-only" data-testid="status">
@@ -348,7 +393,7 @@ export function Importer() {
           <button
             type="button"
             className="mt-3 min-h-11 rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90"
-            onClick={() => lastInput.current && start(Promise.resolve(lastInput.current))}
+            onClick={tryAgain}
           >
             Try again
           </button>
@@ -357,6 +402,40 @@ export function Importer() {
 
       {view.kind === "done" && (
         <>
+          {view.sample && (
+            <div
+              className="rounded-lg border border-line-strong bg-sunken px-4 py-3 text-sm"
+              data-testid="sample-banner"
+            >
+              <p className="flex items-start gap-2 font-medium">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M7 3h6M8 3v5l-4 8a1 1 0 0 0 1 1.5h10a1 1 0 0 0 1-1.5l-4-8V3" />
+                </svg>
+                {view.sample.label}
+              </p>
+              <p className="mt-1 text-muted">
+                Sample data is not saved, and your own saved runs are not part of it.
+                {saved ? " They are still here when you close the sample." : ""}
+              </p>
+              <button
+                type="button"
+                className="mt-2 min-h-11 rounded-md border border-line-strong bg-surface px-4 text-sm font-medium hover:bg-sunken"
+                data-testid="close-sample"
+                onClick={closeSample}
+              >
+                Close sample
+              </button>
+            </div>
+          )}
           <Summary result={view.result} />
           <OpenReport runs={view.result.merge.runs.length} />
           {view.persisted && (
