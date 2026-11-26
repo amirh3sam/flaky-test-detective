@@ -407,7 +407,21 @@ describe("errorKind", () => {
 
 describe("failureExample", () => {
   it("is the original message, trimmed and without ANSI", () => {
-    expect(failureExample("  \u001b[31mboom 123\u001b[0m \n", "stack")).toBe("boom 123");
+    expect(failureExample("  \u001b[31mboom 123\u001b[0m \n")).toBe("boom 123");
+  });
+  it("adds the stack's next meaningful lines that the message lacks, without frames", () => {
+    const stack = [
+      "Error: expect(received).toBe(expected) // Object.is equality",
+      "",
+      "Expected: 200",
+      "Received: 429",
+      "    at /work/tests/api.spec.ts:12:5",
+    ].join("\n");
+    expect(
+      failureExample("Error: expect(received).toBe(expected) // Object.is equality", stack),
+    ).toBe(
+      "Error: expect(received).toBe(expected) // Object.is equality\nExpected: 200\nReceived: 429",
+    );
   });
   it("falls back to the first readable stack lines, and caps its length", () => {
     expect(failureExample(undefined, "Error: bad\n\tat a.b(C.java:1)\nmore")).toBe(

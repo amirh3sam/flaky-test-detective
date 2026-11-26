@@ -4,6 +4,16 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Clusters tab (FR-6)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | One card per cluster in core order (most failures first) with kind badge, counts (failures, tests, runs, passed on retry) and the example; members in a disclosure, paginated past 50 | FR-6: counts, affected tests, example, and every test and run on open | A flat table of failures |
+| 2 | A cluster example is the failure message plus up to 4 stack lines the message lacks (no frames, no code frames, no Playwright attachment/usage lines, no duplicates), capped at 1,000 chars | Playwright's message is often only "expect(received).toBe(expected)"; the cause ("Received: 429") is in the body | Message only (hid the cause); full stack (noisy) |
+| 3 | Test names link to the Flaky tab with `?tab=flaky&q=<name>` | Simple, static, CSP-safe | A separate test page (comes with FR-8) |
+| 4 | Clusters tab state is kept across tab switches, same as the Flaky tab | Users compare tabs | Reset on switch |
+
+---
+
 ## 2026-11-26 — Project overview routing and Flaky table
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |

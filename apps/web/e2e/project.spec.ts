@@ -198,7 +198,7 @@ test.describe("project overview, Flaky tab (FR-5)", () => {
     await page.keyboard.press("ArrowRight");
     await expect(tab("Clusters")).toBeFocused();
     await expect(tab("Clusters")).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByTestId("soon")).toContainText("Coming soon");
+    await expect(page.getByTestId("clusters-tab")).toBeVisible();
     await expect(page).toHaveURL(/\/project\?tab=clusters$/);
     await expect(page.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "tab-clusters");
 

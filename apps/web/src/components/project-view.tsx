@@ -8,6 +8,7 @@ import { loadSaved } from "@/lib/db";
 import { commitText, dateRangeText, summarizeRuns } from "@/lib/flaky-table";
 import { getSessionResult } from "@/lib/session-result";
 import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
+import { ClustersTab } from "./clusters-tab";
 import { FlakyTab } from "./flaky-tab";
 import { Progress } from "./progress";
 import { type TabDef, Tabs } from "./tabs";
@@ -20,7 +21,6 @@ const TABS: readonly TabDef[] = [
 ];
 
 const SOON: Record<string, string> = {
-  clusters: "Failures grouped by their error message and stack trace.",
   slow: "The slowest tests and the ones whose duration varies most.",
   runs: "Every run with its date and commit, and a way to correct them.",
 };
@@ -164,9 +164,12 @@ function Report({ result }: { result: AnalysisResult }) {
       <Tabs tabs={TABS} active={active} onChange={select} label="Report sections">
         {/* Stays mounted while hidden, so its search, filters and page survive a tab switch. */}
         <div hidden={active !== "flaky"}>
-          <FlakyTab result={result} />
+          <FlakyTab result={result} focusQuery={params.get("q")} />
         </div>
-        {active !== "flaky" && (
+        <div hidden={active !== "clusters"}>
+          <ClustersTab result={result} />
+        </div>
+        {(active === "slow" || active === "runs") && (
           <div
             className="rounded-xl border border-dashed border-line-strong p-6"
             data-testid="soon"

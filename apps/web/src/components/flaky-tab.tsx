@@ -151,15 +151,35 @@ function ScoreBar({ score }: { score: number }) {
   );
 }
 
-export function FlakyTab({ result }: { result: AnalysisResult }) {
+export function FlakyTab({
+  result,
+  focusQuery = null,
+}: {
+  result: AnalysisResult;
+  /** Set by a link from another tab (`?q=`): searches for it across every verdict. */
+  focusQuery?: string | null;
+}) {
   const rows = useMemo(() => buildRows(result), [result]);
   const suites = useMemo(() => suitesOf(rows), [rows]);
   const counts = useMemo(() => countByVerdict(rows), [rows]);
 
-  const [filters, setFilters] = useState<Filters>(defaultFilters);
+  const [filters, setFilters] = useState<Filters>(() =>
+    focusQuery === null
+      ? defaultFilters()
+      : { ...defaultFilters(), verdicts: new Set(ALL_VERDICTS), query: focusQuery },
+  );
   const [sort, setSort] = useState<Sort | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
+  const [seenFocus, setSeenFocus] = useState(focusQuery);
+  if (focusQuery !== seenFocus) {
+    // A new link from another tab: adjust state while rendering, not in an effect.
+    setSeenFocus(focusQuery);
+    if (focusQuery !== null) {
+      setFilters({ verdicts: new Set(ALL_VERDICTS), query: focusQuery, suite: "" });
+      setPage(1);
+    }
+  }
   const region = useRef<HTMLElement>(null);
   const searchId = useId();
   const suiteId = useId();
