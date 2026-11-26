@@ -1,1 +1,97 @@
 @import "tailwindcss";
+
+/* Light: warm paper. Dark: ink-blue slate. Text pairs checked for WCAG AA (4.5:1). */
+:root {
+  --bg: #f4f2ec;
+  --surface: #fffefa;
+  --sunken: #eceae2;
+  --ink: #1c2127;
+  --muted: #566170;
+  --line: #d6d2c5;
+  --line-strong: #8a8f98;
+  --accent: #0a6b5d;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcefe9;
+  --danger: #a1262b;
+  --danger-soft: #f8e4e3;
+  --warn: #8a5100;
+  --warn-soft: #f8ecd2;
+  --ok: #17663a;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101519;
+    --surface: #182027;
+    --sunken: #0c1014;
+    --ink: #e7ebef;
+    --muted: #9fabb8;
+    --line: #2b3641;
+    --line-strong: #6f7d8b;
+    --accent: #5fd6bb;
+    --accent-ink: #07211b;
+    --accent-soft: #14352f;
+    --danger: #ff9a9e;
+    --danger-soft: #3a1c1f;
+    --warn: #f0be6b;
+    --warn-soft: #382b12;
+    --ok: #6fdc9b;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --font-sans: ui-sans-serif, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One visible focus style for everything that can take focus. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Indeterminate bar: it only moves when the user has not asked for less motion. */
+.ftd-indeterminate {
+  left: 30%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ftd-indeterminate {
+    left: 0;
+    animation: ftd-slide 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes ftd-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}

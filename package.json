@@ -14,7 +14,6 @@
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w packages/core && npm run build -w packages/cli && npm run build -w apps/web",
     "lint": "biome check .",
-    "build:e2e": "npm run build -w packages/core && npm run build -w packages/cli && npm run build:e2e -w apps/web",
     "format": "biome check --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",

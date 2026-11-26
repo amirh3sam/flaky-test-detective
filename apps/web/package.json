@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:e2e": "node scripts/build-e2e.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test"
@@ -13,6 +12,7 @@
   "dependencies": {
     "@ftd/core": "0.0.0",
     "comlink": "4.4.2",
+    "fflate": "0.8.3",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
