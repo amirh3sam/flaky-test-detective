@@ -1,33 +1,7 @@
-import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { open, retries, watch } from "./helpers";
 
-const fixtures = join(__dirname, "..", "..", "..", "packages", "core", "fixtures");
-const retries = (n: number) =>
-  join(fixtures, "playwright", "template-retries", `run${String(n).padStart(2, "0")}.xml`);
 const runs = (numbers: number[]) => numbers.map(retries);
-
-/** Fails the test on page errors and on any request that leaves the app's own origin. */
-function watch(page: Page, baseURL: string | undefined) {
-  const origin = new URL(baseURL ?? "http://localhost").origin;
-  const errors: string[] = [];
-  const outside: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("request", (r) => {
-    if (!r.url().startsWith(origin) && !r.url().startsWith("data:") && !r.url().startsWith("blob:"))
-      outside.push(r.url());
-  });
-  return () => {
-    expect(errors).toEqual([]);
-    // Report data never leaves the page: every request stayed on the app's own origin.
-    expect(outside).toEqual([]);
-  };
-}
-
-// Wait for hydration: a drop or file pick before React attaches its handlers is lost.
-async function open(page: Page) {
-  await page.goto("/");
-  await page.locator('[data-testid="dropzone"][data-ready="true"]').waitFor();
-}
 
 const databases = (page: Page) =>
   page.evaluate(async () => (await indexedDB.databases()).map((db) => db.name));

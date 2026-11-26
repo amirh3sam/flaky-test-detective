@@ -8,7 +8,7 @@ import {
   RunSchema,
   type TestCase,
   TestCaseSchema,
-} from "@ftd/core";
+} from "./core";
 
 /** v1 has one project. The store layout already holds several (everything is keyed by project). */
 export const DEFAULT_PROJECT_ID = "default";

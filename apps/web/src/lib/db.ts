@@ -1,4 +1,3 @@
-import type { MergeResult, Project, Run } from "@ftd/core";
 import {
   type DBSchema,
   deleteDB,
@@ -7,6 +6,7 @@ import {
   openDB,
   type StoreNames,
 } from "idb";
+import type { MergeResult, Project, Run } from "./core";
 import {
   DAMAGED_MESSAGE,
   DEFAULT_PROJECT_ID,

@@ -1,4 +1,4 @@
-import { type AnalysisResult, VERDICT_LABELS, type Verdict } from "@ftd/core";
+import { type AnalysisResult, VERDICT_LABELS, type Verdict } from "@/lib/core";
 import { TOP, topFlaky } from "@/lib/top-flaky";
 
 /** Shape plus text, never colour alone. */

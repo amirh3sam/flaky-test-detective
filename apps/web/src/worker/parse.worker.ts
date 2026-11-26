@@ -1,3 +1,4 @@
+import * as Comlink from "comlink";
 import {
   type AnalysisResult,
   type AnalyzeProgress,
@@ -7,8 +8,7 @@ import {
   combineMerges,
   type MergeResult,
   MergeResultSchema,
-} from "@ftd/core";
-import * as Comlink from "comlink";
+} from "../lib/core";
 import { prepareSources, type SourceInput } from "../lib/prepare-sources";
 import { DEFAULT_PROJECT_ID } from "../lib/storage-plan";
 

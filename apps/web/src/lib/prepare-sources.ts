@@ -5,7 +5,7 @@ import {
   MAX_SKIP_TEXT,
   type SkippedFile,
   singleLine,
-} from "@ftd/core";
+} from "./core";
 import { extractZip } from "./zip-safety";
 
 export interface SourceInput {

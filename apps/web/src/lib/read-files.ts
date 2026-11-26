@@ -1,5 +1,5 @@
-import { DEFAULT_MAX_FILES, DEFAULT_MAX_TOTAL_CHARS } from "@ftd/core";
 import type { SourceFile } from "./collect";
+import { DEFAULT_MAX_FILES, DEFAULT_MAX_TOTAL_CHARS } from "./core";
 
 export interface ReadResult {
   files: { path: string; text: string }[];
