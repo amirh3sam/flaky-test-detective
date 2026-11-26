@@ -4,6 +4,13 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — E2E: timing check as a separate step
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | `test:e2e` runs the parallel suite (`--project=chromium`), then the FR-10 timing check (`--project=timing`) as a second step | Playwright never repeats dependency projects, so with `dependencies: ["chromium"]` the `--repeat-each` stress runs had silently repeated only the timing test since the sample-data PR. Found while checking a test count. After the fix, `--repeat-each=3` ran 309/309 | Keep the dependency (breaks flakiness checks) |
+
+---
+
 ## 2026-11-26 — Sample data (FR-10)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
