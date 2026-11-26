@@ -1,6 +1,7 @@
 import type { AnalysisResult, AnalyzeProgress, AnalyzeRun } from "@ftd/core";
 import * as Comlink from "comlink";
-import type { ParseWorkerApi } from "../worker/parse.worker";
+import type { ParseWorkerApi, SourcesResult } from "../worker/parse.worker";
+import type { SourceInput } from "./prepare-sources";
 
 export interface Analyzer {
   /** Rejects with a plain Error if the worker fails to load, crashes or is disposed meanwhile. */
@@ -8,6 +9,11 @@ export interface Analyzer {
     input: { runs: AnalyzeRun[] },
     onProgress?: (progress: AnalyzeProgress) => void,
   ): Promise<AnalysisResult>;
+  /** Unzips, groups into runs and analyzes in the worker. Zip buffers are transferred, not copied (so they are empty afterwards). */
+  analyzeSources(
+    input: SourceInput,
+    onProgress?: (progress: AnalyzeProgress) => void,
+  ): Promise<SourcesResult>;
   scope(): Promise<"worker" | "main">;
   /** Stops the worker and rejects calls still running; a later call starts a fresh worker. */
   dispose(): void;
@@ -60,6 +66,16 @@ export function createAnalyzer(): Analyzer {
     // The callback proxy is released by the worker once the call ends (see parse.worker.ts).
     analyze: (input, onProgress) =>
       guarded(() => start().analyze(input, onProgress && Comlink.proxy(onProgress))),
+    analyzeSources: (input, onProgress) =>
+      guarded(() =>
+        start().analyzeSources(
+          Comlink.transfer(
+            input,
+            input.zips.map((zip) => zip.data),
+          ),
+          onProgress && Comlink.proxy(onProgress),
+        ),
+      ),
     scope: () => guarded(() => start().scope()),
     dispose: () => stop("The analysis was cancelled"),
   };

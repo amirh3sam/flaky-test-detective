@@ -40,9 +40,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          # Switches on the e2e-only /dev/worker probe page; a normal build returns 404 for it.
-          NEXT_PUBLIC_E2E: "1"
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

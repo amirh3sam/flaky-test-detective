@@ -19,6 +19,7 @@ export {
   DEFAULT_MAX_FILES,
   DEFAULT_MAX_TOTAL_CHARS,
   groupFilesIntoRuns,
+  MAX_SKIP_TEXT,
 } from "./analyze";
 export type { ClusterReport, FailureFingerprint } from "./cluster";
 export {
@@ -51,6 +52,7 @@ export {
   quarantineList,
   VERDICT_LABELS,
 } from "./export";
+export { singleLine } from "./export/escape";
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
 export type { MergeOptions, MetaReport, RunFile, RunInput, RunMetaGuess } from "./merge";
