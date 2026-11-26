@@ -148,8 +148,8 @@ Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, fil
 ## 5. Routes / API
 
 - `/`: landing, "Try sample data", import (files / bundle / GitHub).
-- `/project/[id]`: overview with Flaky, Clusters, Slow & variable and Runs tabs.
-- `/project/[id]/test/[testId]`: test detail + timeline.
+- `/project`: overview of the one local project with Flaky, Clusters, Slow & variable and Runs tabs, chosen by `?tab=flaky|clusters|slow|runs` (a client component reading IndexedDB; `useSearchParams` inside a `Suspense` boundary). There is no `[id]` in v1: a dynamic route would not be prerendered and its inline scripts would have no CSP hash (DECISIONS 2026-11-26 "Project overview routing").
+- `/project?test=<id>` (planned, FR-8): test detail + timeline as a query parameter, for the same reason. A `/project/[id]/...` layout comes only with several projects and a nonce-based CSP.
 - No API routes. The M0 spike showed GitHub artifacts download straight from the browser (CORS allowed on `api.github.com` and the storage host), so the planned `/api/gh-relay` is dropped. See DECISIONS 2026-11-25.
 
 ## 6. Key algorithms

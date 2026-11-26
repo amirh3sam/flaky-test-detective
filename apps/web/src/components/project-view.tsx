@@ -1,0 +1,181 @@
+"use client";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
+import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
+import type { AnalysisResult } from "@/lib/core";
+import { loadSaved } from "@/lib/db";
+import { commitText, dateRangeText, summarizeRuns } from "@/lib/flaky-table";
+import { getSessionResult } from "@/lib/session-result";
+import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
+import { FlakyTab } from "./flaky-tab";
+import { Progress } from "./progress";
+import { type TabDef, Tabs } from "./tabs";
+
+const TABS: readonly TabDef[] = [
+  { id: "flaky", label: "Flaky" },
+  { id: "clusters", label: "Clusters" },
+  { id: "slow", label: "Slow & variable" },
+  { id: "runs", label: "Runs" },
+];
+
+const SOON: Record<string, string> = {
+  clusters: "Failures grouped by their error message and stack trace.",
+  slow: "The slowest tests and the ones whose duration varies most.",
+  runs: "Every run with its date and commit, and a way to correct them.",
+};
+
+type State =
+  | { kind: "loading"; label: string }
+  | { kind: "ready"; result: AnalysisResult }
+  | { kind: "empty" }
+  | { kind: "unavailable" }
+  | { kind: "error"; message: string };
+
+const homeButton =
+  "inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90";
+
+/** `/project?tab=flaky|clusters|slow|runs`. Reads the in-memory result of this visit, else saved data. */
+export function ProjectView() {
+  const [state, setState] = useState<State>({ kind: "loading", label: "Opening saved runs" });
+
+  useEffect(() => {
+    let analyzer: Analyzer | undefined;
+    let stale = false;
+    (async () => {
+      const kept = getSessionResult();
+      if (kept !== undefined) {
+        setState(kept.merge.runs.length > 0 ? { kind: "ready", result: kept } : { kind: "empty" });
+        return;
+      }
+      try {
+        const stored = await loadSaved();
+        if (stale) return;
+        if (stored === undefined) {
+          setState({ kind: "empty" });
+          return;
+        }
+        setState({ kind: "loading", label: "Analyzing saved runs" });
+        analyzer = createAnalyzer();
+        const result = await analyzer.analyzeSaved(stored);
+        if (!stale) setState({ kind: "ready", result });
+      } catch (error) {
+        if (stale) return;
+        if (error instanceof StorageError && error.problem === "unavailable") {
+          setState({ kind: "unavailable" });
+        } else {
+          setState({
+            kind: "error",
+            message: error instanceof Error ? error.message : "The saved data could not be read.",
+          });
+        }
+      }
+    })();
+    return () => {
+      stale = true;
+      analyzer?.dispose();
+    };
+  }, []);
+
+  return (
+    <div className="mt-2 space-y-5">
+      <p>
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center font-medium text-accent underline underline-offset-2"
+        >
+          Back to import
+        </Link>
+      </p>
+      {state.kind === "loading" && (
+        <div role="status" aria-label="Loading the report" data-testid="project-loading">
+          <Progress label={state.label} />
+        </div>
+      )}
+      {state.kind === "empty" && (
+        <Notice title="Import reports first" testId="project-empty">
+          There are no saved runs in this browser yet. Add JUnit XML reports from a few CI runs on
+          the start page, then come back to the full report.
+        </Notice>
+      )}
+      {state.kind === "unavailable" && (
+        <Notice title="Saving is off in this browser" testId="project-unavailable">
+          {UNAVAILABLE_MESSAGE} The full report can only show what was imported in this tab, so
+          import the reports again on the start page and open the full report from there.
+        </Notice>
+      )}
+      {state.kind === "error" && (
+        <Notice title="The saved runs could not be opened" testId="project-error" danger>
+          {state.message} You can delete the saved data on the start page and import again.
+        </Notice>
+      )}
+      {state.kind === "ready" && <Report result={state.result} />}
+    </div>
+  );
+}
+
+function Notice({
+  title,
+  children,
+  testId,
+  danger,
+}: {
+  title: string;
+  children: ReactNode;
+  testId: string;
+  danger?: boolean;
+}) {
+  return (
+    <section
+      role={danger ? "alert" : undefined}
+      className={`rounded-xl border p-5 ${danger ? "border-danger bg-danger-soft" : "border-line bg-surface"}`}
+      data-testid={testId}
+    >
+      <h2 className={`text-lg font-semibold ${danger ? "text-danger" : ""}`}>{title}</h2>
+      <p className="mt-1 max-w-prose break-words text-sm">{children}</p>
+      <p className="mt-4">
+        <Link href="/" className={homeButton}>
+          Go to the start page
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function Report({ result }: { result: AnalysisResult }) {
+  const params = useSearchParams();
+  const requested = params.get("tab");
+  const active = TABS.find((tab) => tab.id === requested)?.id ?? "flaky";
+  const summary = summarizeRuns(result.merge.runs);
+
+  // Plain history.replaceState: Next keeps useSearchParams in sync and no request is made.
+  const select = (id: string) => {
+    window.history.replaceState(null, "", id === "flaky" ? "/project" : `/project?tab=${id}`);
+  };
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-muted" data-testid="run-line">
+        {summary.runs.toLocaleString("en-US")} {summary.runs === 1 ? "run" : "runs"} ·{" "}
+        {dateRangeText(summary)} · {commitText(summary)}
+        {summary.withCommit === 0 &&
+          " (flips are shown as “flipped across runs”, never “same commit”)"}
+      </p>
+      <Tabs tabs={TABS} active={active} onChange={select} label="Report sections">
+        {/* Stays mounted while hidden, so its search, filters and page survive a tab switch. */}
+        <div hidden={active !== "flaky"}>
+          <FlakyTab result={result} />
+        </div>
+        {active !== "flaky" && (
+          <div
+            className="rounded-xl border border-dashed border-line-strong p-6"
+            data-testid="soon"
+          >
+            <p className="font-semibold">Coming soon</p>
+            <p className="mt-1 text-sm text-muted">{SOON[active]}</p>
+          </div>
+        )}
+      </Tabs>
+    </div>
+  );
+}
