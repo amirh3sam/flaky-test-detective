@@ -29,21 +29,21 @@ exports[`export on real fixtures > playwright/template-retries > Markdown report
 
 | # | Test | Median | Runs |
 | --- | --- | --- | --- |
-| 1 | \` chromium › User Authentication Suite @regression › Successful login with valid credentials @smoke \` | 1.85 s | 12 |
-| 2 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative \` | 1.84 s | 12 |
-| 3 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative \` | 1.55 s | 12 |
-| 4 | \` chromium › Planted flaky @planted › race against a tight timeout \` | 1.32 s | 12 |
+| 1 | \` chromium › User Authentication Suite @regression › Successful login with valid credentials @smoke \` | 1.9 s | 12 |
+| 2 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative \` | 1.8 s | 12 |
+| 3 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative \` | 1.5 s | 12 |
+| 4 | \` chromium › Planted flaky @planted › race against a tight timeout \` | 1.3 s | 12 |
 | 5 | \` chromium › REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201 \` | 360 ms | 12 |
 
 ## Most variable tests
 
 | # | Test | Median | CV | Runs |
 | --- | --- | --- | --- | --- |
-| 1 | \` chromium › Planted flaky @planted › race against a tight timeout \` | 1.32 s | 0.64 | 12 |
-| 2 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative \` | 1.84 s | 0.38 | 12 |
-| 3 | \` chromium › User Authentication Suite @regression › Successful login with valid credentials @smoke \` | 1.85 s | 0.38 | 12 |
+| 1 | \` chromium › Planted flaky @planted › race against a tight timeout \` | 1.3 s | 0.64 | 12 |
+| 2 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative \` | 1.8 s | 0.38 | 12 |
+| 3 | \` chromium › User Authentication Suite @regression › Successful login with valid credentials @smoke \` | 1.9 s | 0.38 | 12 |
 | 4 | \` chromium › REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object \` | 290 ms | 0.24 | 12 |
-| 5 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative \` | 1.55 s | 0.24 | 12 |
+| 5 | \` chromium › User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative \` | 1.5 s | 0.24 | 12 |
 
 ---
 
@@ -88,7 +88,7 @@ Showing 5 of 12 flaky tests.
 | 1 | \` test_full_lifecycle \` | 9.3 min | 10 |
 | 2 | \` test_sql_udf_lifecycle \` | 7.2 min | 10 |
 | 3 | \` test__constraints_correct_column_data_types \` | 7.1 min | 10 |
-| 4 | \` test_drop_then_readd \` | 7.0 min | 10 |
+| 4 | \` test_drop_then_readd \` | 7 min | 10 |
 | 5 | \` test_unit_test_data_type \` | 6.7 min | 10 |
 
 ## Most variable tests

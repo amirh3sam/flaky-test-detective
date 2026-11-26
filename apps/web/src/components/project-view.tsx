@@ -11,6 +11,7 @@ import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
 import { ClustersTab } from "./clusters-tab";
 import { FlakyTab } from "./flaky-tab";
 import { Progress } from "./progress";
+import { SlowTab } from "./slow-tab";
 import { type TabDef, Tabs } from "./tabs";
 
 const TABS: readonly TabDef[] = [
@@ -21,7 +22,6 @@ const TABS: readonly TabDef[] = [
 ];
 
 const SOON: Record<string, string> = {
-  slow: "The slowest tests and the ones whose duration varies most.",
   runs: "Every run with its date and commit, and a way to correct them.",
 };
 
@@ -169,7 +169,10 @@ function Report({ result }: { result: AnalysisResult }) {
         <div hidden={active !== "clusters"}>
           <ClustersTab result={result} />
         </div>
-        {(active === "slow" || active === "runs") && (
+        <div hidden={active !== "slow"}>
+          <SlowTab result={result} />
+        </div>
+        {active === "runs" && (
           <div
             className="rounded-xl border border-dashed border-line-strong p-6"
             data-testid="soon"

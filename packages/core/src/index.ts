@@ -48,6 +48,7 @@ export type { MarkdownInput, MarkdownOptions, Quarantine, QuarantineOptions } fr
 export {
   DEFAULT_QUARANTINE_VERDICTS,
   FOOTER,
+  formatDuration,
   markdownReport,
   QuarantineSchema,
   quarantineList,
