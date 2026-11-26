@@ -83,6 +83,23 @@ describe("detectProducer", () => {
     expect(adaptedCases(pytest).map((c) => c.status)).toEqual(["passed", "failed"]);
   });
 
+  it("says jest-junit only for the default root name, before any other rule", () => {
+    expect(detectProducer(makeReport([makeSuite([])], { name: "jest tests" }))).toBe("jest-junit");
+    const withJava = makeSuite([], { properties: { "java.version": "17" } });
+    expect(detectProducer(makeReport([withJava], { name: "jest tests" }))).toBe("jest-junit");
+    expect(
+      detectProducer(makeReport([makeSuite([], { hostname: undefined })], { name: "my suite" })),
+    ).toBe("unknown");
+  });
+
+  it("says pytest for the root name or a single suite named pytest, not for a renamed report", () => {
+    const named = makeReport([makeSuite([], { name: "x" })], { name: "pytest tests" });
+    expect(detectProducer(named)).toBe("pytest");
+    expect(detectProducer(makeReport([makeSuite([], { name: "pytest" })]))).toBe("pytest");
+    const two = makeReport([makeSuite([], { name: "pytest" }), makeSuite([], { name: "pytest" })]);
+    expect(detectProducer(two)).toBe("gradle");
+  });
+
   it("says unknown when signals are missing or contradict", () => {
     expect(detectProducer(makeReport([]))).toBe("unknown");
     expect(detectProducer(makeReport([makeSuite([], { hostname: undefined })]))).toBe("unknown");
@@ -220,6 +237,84 @@ describe("adaptReport: gradle", () => {
 
   it("adapts an empty report", () => {
     expect(adaptReport(makeReport([]))).toEqual(makeReport([]));
+  });
+});
+
+describe("adaptReport: jest-junit", () => {
+  it("only normalizes and never merges same-name cases", () => {
+    const cases = [makeCase("t", "failed"), makeCase("t", "passed"), makeCase("t", "passed")];
+    const adapted = adaptedCases(gradleReport(cases), "jest-junit");
+    expect(adapted.map((c) => c.status)).toEqual(["failed", "passed", "passed"]);
+    expect(adapted.every((c) => !c.passedOnRetry && c.retryCount === 0)).toBe(true);
+  });
+});
+
+describe("adaptReport: pytest", () => {
+  const empty = (name: string, durationMs: number, extra: Partial<ParsedCase> = {}) =>
+    makeCase(name, "passed", { durationMs, ...extra });
+
+  it("merges non-adjacent copies of one id at the first position; a passing last copy is a retry pass", () => {
+    const cases = [
+      empty("t", 5, { systemOut: "a" }),
+      makeCase("other"),
+      empty("t", 6, { systemErr: "b" }),
+      empty("t", 7),
+    ];
+    const merged = adaptedCases(gradleReport(cases), "pytest");
+    expect(merged.map((c) => c.name)).toEqual(["t", "other"]);
+    expect(merged[0]).toMatchObject({
+      status: "passed",
+      passedOnRetry: true,
+      retryCount: 2,
+      durationMs: 7,
+      attempts: [
+        { kind: "rerun", status: "failed", durationMs: 5, systemOut: "a" },
+        { kind: "rerun", status: "failed", durationMs: 6, systemErr: "b" },
+        { kind: "primary", status: "passed" },
+      ],
+    });
+    expect(merged[0]?.attempts[0]).not.toHaveProperty("message");
+  });
+
+  it("keeps a final error as an error with retryCount and no passedOnRetry", () => {
+    const final = makeCase("t", "error");
+    const [c] = adaptedCases(gradleReport([empty("t", 1), empty("t", 2), final]), "pytest");
+    expect(c).toMatchObject({ status: "error", passedOnRetry: false, retryCount: 2 });
+    expect(c?.attempts.map((a) => `${a.kind}:${a.status}`)).toEqual([
+      "rerun:failed",
+      "rerun:failed",
+      "primary:error",
+    ]);
+  });
+
+  it("keeps the details of an earlier copy that has its own failure", () => {
+    const [c] = adaptedCases(gradleReport([makeCase("t", "failed"), empty("t", 2)]), "pytest");
+    expect(c?.attempts[0]).toMatchObject({ kind: "rerun", status: "failed", message: "t failed" });
+    expect(c?.passedOnRetry).toBe(true);
+  });
+
+  it("never merges skipped copies, and ids differ by classname", () => {
+    const skipped = [makeCase("t", "skipped"), makeCase("t", "skipped")];
+    expect(adaptedCases(gradleReport(skipped), "pytest")).toHaveLength(2);
+    const other = makeCase("t", "passed", { classname: "B" });
+    expect(adaptedCases(gradleReport([makeCase("t"), other]), "pytest")).toHaveLength(2);
+    const mixed = [makeCase("t", "skipped"), makeCase("t")];
+    expect(adaptedCases(gradleReport(mixed), "pytest")).toHaveLength(2);
+    const failedThenSkipped = adaptedCases(
+      gradleReport([makeCase("t", "failed"), makeCase("t", "skipped")]),
+      "pytest",
+    );
+    expect(failedThenSkipped.map((c) => [c.status, c.retryCount])).toEqual([
+      ["failed", 0],
+      ["skipped", 0],
+    ]);
+  });
+
+  it("does not merge across suites and leaves single cases alone", () => {
+    const report = makeReport([makeSuite([empty("t", 1)]), makeSuite([empty("t", 1)])]);
+    const cases = adaptReport(report, "pytest").suites.flatMap((s) => s.cases);
+    expect(cases).toHaveLength(2);
+    expect(cases.every((c) => c.retryCount === 0 && !c.passedOnRetry)).toBe(true);
   });
 });
 

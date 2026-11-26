@@ -20,6 +20,8 @@ export const AttemptSchema = z.object({
 /**
  * attempts are in run order: flaky attempts (failed tries before an eventual pass), then the
  * primary attempt (the testcase's own result, which sets status), then extra, then rerun attempts.
+ * Exception: the pytest adapter puts the earlier failed tries (kind "rerun") before the primary
+ * attempt, because they happened first.
  * failure is a convenience copy of the primary attempt's details when it failed or errored.
  */
 export const ParsedCaseSchema = z.object({
@@ -58,6 +60,8 @@ export const ParsedSuiteSchema = z.object({
 
 export const ParsedReportSchema = z.object({
   format: z.literal("junit"),
+  /** The root <testsuites name> when present and not empty (jest-junit and pytest set it). */
+  name: z.string().optional(),
   suites: z.array(ParsedSuiteSchema),
   properties: PropertiesSchema,
   totals: z
@@ -71,7 +75,7 @@ export const ParsedReportSchema = z.object({
     .optional(),
 });
 
-export const ProducerSchema = z.enum(["surefire", "gradle", "unknown"]);
+export const ProducerSchema = z.enum(["surefire", "gradle", "jest-junit", "pytest", "unknown"]);
 
 /** A parsed case plus what the producer adapter learned about retries. status stays the final outcome. */
 export const NormalizedCaseSchema = ParsedCaseSchema.extend({

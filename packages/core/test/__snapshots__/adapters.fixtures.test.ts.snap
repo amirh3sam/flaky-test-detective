@@ -1,5 +1,1010 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`adapter snapshots > first 30 cases of jest-junit/vsts-retrospectives 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item",
+    "failure": undefined,
+    "name": "renders without crashing with basic props",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item",
+    "failure": undefined,
+    "name": "Render a Feedback Item with no child Feedback Items",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Group feedback items",
+    "failure": undefined,
+    "name": "should show the related feedback header",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Group feedback items",
+    "failure": undefined,
+    "name": "should show the related feedback item title",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Group feedback items",
+    "failure": undefined,
+    "name": "should show the original column information",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Keyboard shortcuts - obscured feedback",
+    "failure": undefined,
+    "name": "Enter does not open edit mode when feedback is hidden",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Different workflow phases",
+    "failure": undefined,
+    "name": "renders in Collect phase",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Different workflow phases",
+    "failure": undefined,
+    "name": "renders in Group phase with draggable",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Different workflow phases",
+    "failure": undefined,
+    "name": "renders in Vote phase with vote buttons",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Different workflow phases",
+    "failure": undefined,
+    "name": "renders in Act phase with timer",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Creator information",
+    "failure": undefined,
+    "name": "displays creator name when provided",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Creator information",
+    "failure": undefined,
+    "name": "displays anonymous date when creator is null",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Grouped items rendering",
+    "failure": undefined,
+    "name": "renders main item in group",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Grouped items rendering",
+    "failure": undefined,
+    "name": "renders child item in group",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Hidden feedback",
+    "failure": undefined,
+    "name": "hides item when hideFeedbackItems is true and userIdRef doesn't match",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Hidden feedback",
+    "failure": undefined,
+    "name": "keeps visual title but hides content from screen readers when hideFeedbackItems is true",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Hidden feedback",
+    "failure": undefined,
+    "name": "shows actual title when user is the owner",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Animation and styling",
+    "failure": undefined,
+    "name": "applies newFeedbackItem class when showAddedAnimation is true",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Animation and styling",
+    "failure": undefined,
+    "name": "shows card index number",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Timer formatting",
+    "failure": undefined,
+    "name": "formats timer with minutes and seconds",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Timer formatting",
+    "failure": undefined,
+    "name": "formats timer with leading zero for seconds",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Timer interactions",
+    "failure": undefined,
+    "name": "starts timer when board approves the request",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Timer interactions",
+    "failure": undefined,
+    "name": "stops timer and notifies board when already running",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Keyboard shortcuts",
+    "failure": undefined,
+    "name": "pressing g opens the group dialog and escape closes it",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Keyboard shortcuts",
+    "failure": undefined,
+    "name": "pressing t triggers the timer start flow in Act phase",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Keyboard shortcuts",
+    "failure": undefined,
+    "name": "pressing Tab moves focus to the next feedback card",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Keyboard shortcuts",
+    "failure": undefined,
+    "name": "arrow keys move focus through card controls",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › FeedbackItemHelper",
+    "failure": undefined,
+    "name": "handleDropFeedbackItemOnFeedbackItem refreshes updated items",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Focus mode features",
+    "failure": undefined,
+    "name": "shows focus group button in Act phase focus mode",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Feedback Item › Original column display",
+    "failure": undefined,
+    "name": "shows original column info when item moved to different column in Group phase",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+]
+`;
+
+exports[`adapter snapshots > first 30 cases of pytest/dbt-databricks-sql-endpoint 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.column_masks.test_column_mask.TestColumnMaskTable",
+    "failure": undefined,
+    "name": "test_column_mask_no_extra_args",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.constraints.test_constraints_v2.TestTableConstraintsColumnsEqual",
+    "failure": undefined,
+    "name": "test__constraints_wrong_column_order",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.constraints.test_constraints_v2.TestTableConstraintsColumnsEqual",
+    "failure": undefined,
+    "name": "test__constraints_wrong_column_names",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderBase",
+    "failure": undefined,
+    "name": "test_column_reorder_preserves_data_integrity",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.column_masks.test_column_mask.TestColumnMaskTable",
+    "failure": undefined,
+    "name": "test_column_mask_with_extra_args",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.simple_seed.test_seeds.TestBasicSeedTests",
+    "failure": undefined,
+    "name": "test_simple_seed",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.simple_snapshot.test_snapshot.TestSnapshot",
+    "failure": undefined,
+    "name": "test_updates_are_captured_by_snapshot",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.relations.test_changing_relation_type.TestChangeRelationTypesDatabricks",
+    "failure": undefined,
+    "name": "test_changing_materialization_changes_relation_type",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.column_masks.test_column_mask.TestIncrementalColumnMask",
+    "failure": undefined,
+    "name": "test_column_mask_no_extra_args",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderMerge",
+    "failure": undefined,
+    "name": "test_column_reorder_preserves_data_integrity",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.streaming_tables.test_st_basic.TestStreamingTablesBasic",
+    "failure": undefined,
+    "name": "test_streaming_table_create",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.column_masks.test_column_mask.TestIncrementalColumnMask",
+    "failure": undefined,
+    "name": "test_column_mask_with_extra_args",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView",
+    "failure": undefined,
+    "name": "test_table_converts_to_view[v1]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.simple_snapshot.test_snapshot.TestSnapshot",
+    "failure": undefined,
+    "name": "test_inserts_are_captured_by_snapshot",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.python_model.test_python_model.TestPythonModel",
+    "failure": undefined,
+    "name": "test_singular_tests",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.simple_seed.test_seeds.TestDatabricksSeedWithUniqueDelimiter",
+    "failure": undefined,
+    "name": "test_seed_with_unique_delimiter",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.dbt_clone.test_dbt_clone.TestClonePossible",
+    "failure": undefined,
+    "name": "test_can_clone_true",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderMergeV2",
+    "failure": undefined,
+    "name": "test_column_reorder_preserves_data_integrity",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.constraints.test_constraints_v2.TestTableConstraintsColumnsEqual",
+    "failure": undefined,
+    "name": "test__constraints_wrong_column_data_types",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView",
+    "failure": undefined,
+    "name": "test_table_converts_to_view[v2]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.simple_seed.test_seeds.TestDatabricksSeedWithWrongDelimiter",
+    "failure": undefined,
+    "name": "test_seed_with_wrong_delimiter",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.materialized_view_tests.test_changes.TestMaterializedViewApplyChanges",
+    "failure": undefined,
+    "name": "test_change_is_applied_via_alter",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.simple_snapshot.test_snapshot.TestSnapshot",
+    "failure": undefined,
+    "name": "test_deletes_are_captured_by_snapshot",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.relations.test_changing_relation_type.TestTableConvertsToView",
+    "failure": undefined,
+    "name": "test_invalid_view_preserves_table[v1]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.column_masks.test_column_mask.TestStreamingTableColumnMask",
+    "failure": undefined,
+    "name": "test_column_mask_no_extra_args",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.incremental.test_incremental_column_order.TestIncrementalColumnOrderAppend",
+    "failure": undefined,
+    "name": "test_column_reorder_preserves_data_integrity",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.python_model.test_python_model.TestPythonFailureModel",
+    "failure": undefined,
+    "name": "test_failure_model",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.streaming_tables.test_st_basic.TestStreamingTablesBasic",
+    "failure": undefined,
+    "name": "test_streaming_table_create_idempotent",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.dbt_clone.test_dbt_clone.TestClonePossible",
+    "failure": undefined,
+    "name": "test_clone_no_state",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:skipped",
+    ],
+    "classname": "tests.functional.adapter.dbt_clone.test_dbt_clone.TestCloneSameTargetAndState",
+    "failure": undefined,
+    "name": "test_clone_same_target_and_state",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "skipped",
+  },
+]
+`;
+
+exports[`adapter snapshots > first 30 cases of pytest/sqlmesh-windows 1`] = `
+[
+  {
+    "attempts": [
+      "primary:skipped",
+    ],
+    "classname": "",
+    "failure": undefined,
+    "name": "tests.core.engine_adapter.integration.test_integration_db2",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "skipped",
+  },
+  {
+    "attempts": [
+      "primary:skipped",
+    ],
+    "classname": "",
+    "failure": undefined,
+    "name": "tests.core.engine_adapter.test_db2",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "skipped",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.cli.test_project_init",
+    "failure": undefined,
+    "name": "test_project_init_dbt",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_collector",
+    "failure": undefined,
+    "name": "test_on_project_loaded[native]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_collector",
+    "failure": undefined,
+    "name": "test_on_project_loaded[hybrid]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_collector",
+    "failure": undefined,
+    "name": "test_on_command",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_collector",
+    "failure": undefined,
+    "name": "test_on_cicd_command",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_collector",
+    "failure": undefined,
+    "name": "test_on_run",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_collector",
+    "failure": undefined,
+    "name": "test_on_migration",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_dispatcher",
+    "failure": undefined,
+    "name": "test_emitter",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_dispatcher",
+    "failure": undefined,
+    "name": "test_dispatcher_flush",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_dispatcher",
+    "failure": undefined,
+    "name": "test_dispatcher_shutdown_with_flush",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_dispatcher",
+    "failure": undefined,
+    "name": "test_dispatcher_shutdown_no_flush",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_dispatcher",
+    "failure": undefined,
+    "name": "test_dispatcher_max_queue_size",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_dispatcher",
+    "failure": undefined,
+    "name": "test_dispatcher_too_many_requests_response",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.analytics.test_dispatcher",
+    "failure": undefined,
+    "name": "test_dispatcher_upgrade_required_response",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[None-None-table0-None]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[None-table_properties1-table1-None]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[None-table_properties2-table2-s3://some/location/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket-None-table3-s3://bucket/schema/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket-table_properties4-table4-s3://bucket/schema/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket-None-table5-s3://bucket/schema/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket-table_properties6-table6-s3://some/location/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket-table_properties7-table7-s3://bucket/test/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket/subpath/-None-table8-s3://bucket/subpath/schema/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket/subpath/-None-table9-s3://bucket/subpath/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket/subpath/-None-table10-s3://bucket/subpath/catalog/schema/table/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_table_location[s3://bucket/subpath/-None-table11-s3://bucket/subpath/test/]",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_create_schema",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "tests.core.engine_adapter.test_athena",
+    "failure": undefined,
+    "name": "test_create_table_hive",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+]
+`;
+
 exports[`adapter snapshots > kafka kafka-flaky-jdk17/run02-45626333917 1`] = `
 [
   {
@@ -151,6 +1156,36 @@ exports[`adapter snapshots > sample TEST-com.example.RerunFailureTest.xml 1`] = 
     "passedOnRetry": false,
     "retryCount": 1,
     "status": "error",
+  },
+]
+`;
+
+exports[`adapter snapshots > snapshots the dbt run with reruns that passed (run05) 1`] = `
+[
+  {
+    "attempts": [
+      "rerun:failed",
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.materialized_view_tests.test_changes.TestMaterializedViewFailOnChanges",
+    "failure": undefined,
+    "name": "test_full_refresh_occurs_with_changes",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "rerun:failed",
+      "rerun:failed",
+      "primary:passed",
+    ],
+    "classname": "tests.functional.adapter.python_model.test_python_model.TestSpecifyingHttpPath",
+    "failure": undefined,
+    "name": "test_singular_tests",
+    "passedOnRetry": true,
+    "retryCount": 2,
+    "status": "passed",
   },
 ]
 `;

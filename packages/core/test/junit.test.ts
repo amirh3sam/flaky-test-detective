@@ -55,6 +55,13 @@ describe("roots", () => {
     expect(flattenCases(report)).toHaveLength(1);
   });
 
+  it("keeps the root <testsuites name> and omits an empty or missing one", () => {
+    expect(parse(`<testsuites name="jest tests"/>`).name).toBe("jest tests");
+    expect(parse(`<testsuites name="">` + `</testsuites>`).name).toBeUndefined();
+    expect(parse("<testsuites/>").name).toBeUndefined();
+    expect(parse(`<testsuite name="x"/>`).name).toBeUndefined();
+  });
+
   it("omits totals when the root has no counts", () => {
     expect(parse("<testsuites/>").totals).toBeUndefined();
   });

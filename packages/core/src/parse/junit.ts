@@ -98,6 +98,7 @@ function reportFromSuitesRoot(root: XmlNode): ParsedReport {
   }
   return compact({
     format: "junit" as const,
+    name: attribute(root, "name") || undefined,
     suites,
     properties: propertiesOf(children),
     totals: Object.keys(totals).length > 0 ? totals : undefined,

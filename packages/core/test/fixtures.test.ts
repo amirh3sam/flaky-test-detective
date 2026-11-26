@@ -10,8 +10,16 @@ const PERSONAL_NAMES_AND_TOKENS = /amirh|hesam|@gmail\.com|ghp_|github_pat_/i;
 // Home folders other than the neutral ones the cleaner writes (C:\Users\user, CI's /home/runner).
 // Case-sensitive, so API routes such as /users/2 don't match.
 const PERSONAL_HOME_PATHS = /[\\/]Users[\\/](?!user[\\/])|\/home\/(?!runner\/)/;
+// Databricks and AWS key shapes, and any email address outside the reserved example domains.
+const SECRET_KEYS = /dapi[0-9a-f]{20,}|AKIA[0-9A-Z]{16}/;
+const EMAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/g;
+const hasRealEmail = (text: string) =>
+  [...text.matchAll(EMAIL)].some(([, domain]) => !/^(contoso|example)\.com$/i.test(domain ?? ""));
 const hasPersonalData = (text: string) =>
-  PERSONAL_NAMES_AND_TOKENS.test(text) || PERSONAL_HOME_PATHS.test(text);
+  PERSONAL_NAMES_AND_TOKENS.test(text) ||
+  PERSONAL_HOME_PATHS.test(text) ||
+  SECRET_KEYS.test(text) ||
+  hasRealEmail(text);
 
 describe("fixtures", () => {
   it("has the expected sets", () => {
@@ -19,8 +27,11 @@ describe("fixtures", () => {
     expect([...sets].sort()).toEqual([
       "gradle/kafka-flaky-jdk17",
       "gradle/kafka-flaky-jdk25",
+      "jest-junit/vsts-retrospectives",
       "playwright/template-no-retries",
       "playwright/template-retries",
+      "pytest/dbt-databricks-sql-endpoint",
+      "pytest/sqlmesh-windows",
       "surefire/bdd-cucumber",
     ]);
   });
@@ -39,6 +50,11 @@ describe("fixtures", () => {
     ["/Users/someone/project", true],
     ["/home/someone/project", true],
     ["token ghp_abc123", true],
+    ["key dapi0123456789abcdef0123", true],
+    ["key AKIAABCDEFGHIJKLMNOP", true],
+    ["mail someone@company.org", true],
+    ["mail jane@contoso.com", false],
+    ["mail a@example.com", false],
     ["C:\\Users\\user\\project", false],
     ["/home/runner/work/kafka", false],
     ["GET /users/2 returns status 200", false],
@@ -48,8 +64,8 @@ describe("fixtures", () => {
 
   it("keeps every test case and failure from the original reports", () => {
     const all = files.map(read).join("\n");
-    expect(count(all, /<testcase\b/g)).toBe(615);
-    expect(count(all, /<(failure|error)\b/g)).toBe(38);
+    expect(count(all, /<testcase\b/g)).toBe(36943);
+    expect(count(all, /<(failure|error)\b/g)).toBe(50);
   });
 
   it("keeps the Kafka Gradle retry flakes where the README says", () => {

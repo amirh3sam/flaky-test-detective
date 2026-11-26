@@ -24,24 +24,27 @@ const failureElements = (cases: ParsedCase[]) =>
 const EXPECTED_CASES_PER_SET: Record<string, number> = {
   "gradle/kafka-flaky-jdk17": 218,
   "gradle/kafka-flaky-jdk25": 217,
+  "jest-junit/vsts-retrospectives": 16356,
+  "pytest/dbt-databricks-sql-endpoint": 2413,
+  "pytest/sqlmesh-windows": 17559,
   "playwright/template-no-retries": 80,
   "playwright/template-retries": 96,
   "surefire/bdd-cucumber": 4,
 };
 
 describe("real fixtures", () => {
-  it("parses all 240 files and every result passes the schema", () => {
-    expect(parsed).toHaveLength(240);
+  it("parses all 262 files and every result passes the schema", () => {
+    expect(parsed).toHaveLength(262);
     for (const { path, report } of parsed) {
       expect(ParsedReportSchema.safeParse(report).success, path).toBe(true);
     }
   });
 
   it("keeps every case and failure/error element", () => {
-    expect(allCases).toHaveLength(615);
+    expect(allCases).toHaveLength(36943);
     const attempts = allCases.flatMap((c) => c.attempts);
-    expect(attempts.filter((a) => a.status === "failed" || a.status === "error")).toHaveLength(38);
-    expect(failureElements(allCases).filter((a) => a.status !== "skipped")).toHaveLength(38);
+    expect(attempts.filter((a) => a.status === "failed" || a.status === "error")).toHaveLength(50);
+    expect(failureElements(allCases).filter((a) => a.status !== "skipped")).toHaveLength(50);
   });
 
   it("has the expected case count per set", () => {
@@ -126,8 +129,18 @@ function outline(report: ParsedReport) {
   return { totals: report.totals, suites: report.suites.map(suite) };
 }
 
+// The Jest and pytest reports hold thousands of cases each; they are checked by count and by
+// targeted tests, not by whole-report snapshots.
+const SNAPSHOT_SETS = [
+  "gradle/kafka-flaky-jdk17",
+  "gradle/kafka-flaky-jdk25",
+  "playwright/template-no-retries",
+  "playwright/template-retries",
+  "surefire/bdd-cucumber",
+];
+
 describe("fixture snapshots", () => {
-  const firstOfEachSet = Object.keys(EXPECTED_CASES_PER_SET).map((set) => {
+  const firstOfEachSet = SNAPSHOT_SETS.map((set) => {
     const first = parsed.find((p) => p.set === set);
     if (!first) throw new Error(`no fixture in ${set}`);
     return [set, first] as const;
