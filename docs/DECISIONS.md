@@ -4,6 +4,21 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Flaky score and verdicts (FR-5)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | Code in `packages/core/src/score/` (`scoreTests(merge, {weights?, minRuns = 3})`, `scoreSeries`, `DEFAULT_WEIGHTS`). `Verdict` and `TestStats` schemas added as in ARCHITECTURE §4. One `TestStats` per TestCase, sorted by score (high first), then id | Planned shape | |
+| 2 | **What counts:** only non-skipped results (a skip is no signal). `fails` = failed or error. A pass with `passedOnRetry` is a pass for flips, adds to `retriesPassed`, and is a flaky signal itself. Flips = changes between pass and fail over results in run order. Uses Result status + `passedOnRetry` only, never attempts (DECISIONS "Merge runs" #8). `passedOnRetry` on a failed result is ignored | Deterministic, matches the merge rule | Count attempts |
+| 3 | **Verdicts, first match wins:** (1) `flaky-same-commit`: a known commit with at least one pass and one fail (only this sets `sameCommitFlake`); (2) `flaky-retry`: any retry-pass (wins over `insufficient`); (3) `insufficient`: no runs or fewer than `minRuns` (3) non-skipped runs; (4) `consistently-failing`: every non-skipped run failed; (5) `flipped`: at least one flip; (6) `stable` | FR-5 acceptance cases | |
+| 4 | **Owner decision 2026-11-26: a retry-pass gets its own verdict `flaky-retry`** (UI wording later: "flaky (passed on retry)"). `flaky-same-commit` is only for a known commit with a pass and a fail; `sameCommitFlake` is never set by a retry-pass alone. Unknown commits never match each other | FR-4: never claim a commit we do not know; a retry-pass is still strong evidence, so it ranks second | Call retry-pass "same commit" (first draft) |
+| 5 | A retry-pass beats `insufficient`: one retry-pass in a single run is real evidence (score 30). Otherwise fewer than 3 runs is `insufficient` and its score is **0** (not ranked); zero runs is always insufficient. Results of runs not in `runs` are ignored; a test is scored only on the runs it appears in | A 2-run P,F would otherwise score 75 and top the list | Score it anyway |
+| 6 | **Formula:** `score = round(100 x clamp01(.45 flipRate + .25 failRate' + .2 retryPassRate + .1 recency))`. `flipRate = flips/(runs-1)` (0 if one run); `failRate' = 2 x min(r, 1-r)` with `r = fails/runs`; `retryPassRate = retriesPassed/runs`; `recency` = share of the last 5 non-skipped runs (all, if fewer) that were unstable: a retry-pass, or a result that differs from the run before it. Weights are exported constants, overridable per key (`{weights: {flip: 0}}` keeps the rest) | Recency counts instability, not failures, so a test that always fails gets 0 and consistently-failing and stable tests score 0 | Recency = share of fails (gives always-failing 10) |
+| 7 | Hand cases (asserted): always pass 0; always fail 0; PF x5 in 10 runs 80; one fail at run 10: 12; at run 1: 10; one retry-pass at run 10: 4; P,F,P on one known commit: 68 | `test/score.test.ts` | |
+| 8 | `medianMs` and `cv` are done here (trivial): median of the non-skipped results' durations; `cv` = population standard deviation / mean, only with 2+ durations and mean above 0. Omitted otherwise. The "Duration stats" task only needs the slow/variable lists on top | Cheap | Sample standard deviation |
+| 9 | **Sorting (owner decision):** by verdict strength first (`flaky-same-commit`, `flaky-retry`, `flipped`, `consistently-failing`, `stable`, `insufficient`), then score high first, then id. Weights unchanged. Reason: the formula weighs retry-passes low (`.2 x retries/runs`), so on dbt 7 single-failure flips (19) would outscore the 5 retry-passed tests (8, 6, 4, 2, 2); now the retry-passed tests rank first. Real data: Cucumber has 7 of 8 tests failed once or twice, all `flipped`, top 17. No fixture has a commit, so none is `flaky-same-commit` | `test/score.fixtures.test.ts` | Raise `retryPass` weight |
+
+---
+
 ## 2026-11-26 — Merge runs and run metadata (FR-3, FR-4)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |

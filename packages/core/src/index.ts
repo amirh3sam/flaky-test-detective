@@ -16,3 +16,11 @@ export { adaptReport, detectProducer } from "./parse/adapters";
 export type { JunitParseErrorCode, ParseJunitOptions } from "./parse/junit";
 export { flattenCases, JunitParseError, parseJunit } from "./parse/junit";
 export { decodeXmlEntities } from "./parse/xml";
+export type { Observation, ScoreOptions, ScoreWeights } from "./score";
+export {
+  DEFAULT_MIN_RUNS,
+  DEFAULT_WEIGHTS,
+  RECENCY_WINDOW,
+  scoreSeries,
+  scoreTests,
+} from "./score";

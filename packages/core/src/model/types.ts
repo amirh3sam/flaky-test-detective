@@ -19,6 +19,8 @@ import type {
   StatusSchema,
   TestCaseSchema,
   TestIdentitySchema,
+  TestStatsSchema,
+  VerdictSchema,
 } from "./schemas";
 
 export type Status = z.infer<typeof StatusSchema>;
@@ -41,3 +43,5 @@ export type ResultAttempt = z.infer<typeof ResultAttemptSchema>;
 export type Result = z.infer<typeof ResultSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type MergeResult = z.infer<typeof MergeResultSchema>;
+export type Verdict = z.infer<typeof VerdictSchema>;
+export type TestStats = z.infer<typeof TestStatsSchema>;

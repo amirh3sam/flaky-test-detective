@@ -120,7 +120,7 @@ interface TestStats {
   retriesPassed;
   sameCommitFlake: boolean;
   score: number;
-  verdict: "flaky-same-commit" | "flipped" | "consistently-failing" | "stable" | "insufficient";
+  verdict: "flaky-same-commit" | "flaky-retry" | "flipped" | "consistently-failing" | "stable" | "insufficient";
   medianMs?: number;
   cv?: number;
 }
@@ -155,11 +155,13 @@ Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, fil
 
 - **Test ID:** `producer:location::title` (location = classname, file or suite path), whitespace collapsed, case-sensitive. Parameter suffixes (`[1]`, `(a, b)`, outline rows `#1.2`, Playwright project) stay in the ID; the `family` is the same string without them. Per-producer rules, the Cucumber `[TC-nnn]` tag strip and the `#2` rule for repeats in one report: DECISIONS "Test identity" (code: `packages/core/src/identity/`).
 - **Score (0–100):** `100 × clamp(0.45·flipRate + 0.25·failRate′ + 0.2·retryPassRate + 0.1·recency)`.
+  - Only non-skipped results count. Retry-passes count as passes for flips and as a flaky signal (`retriesPassed`).
   - `flipRate` = flips / (runs − 1).
-  - `failRate′` peaks at 50% (a test that always fails is not flaky).
-  - `recency` weights the last 5 runs.
-  - The weights are tunable constants, unit-tested on hand-made cases.
-  - Verdict rules come before the score, per FR-5.
+  - `failRate′` = 2 × min(r, 1 − r), r = fails / runs: peaks at 50% (a test that always fails is not flaky).
+  - `retryPassRate` = retriesPassed / runs.
+  - `recency` = share of the last 5 runs that were unstable (a retry-pass, or a result that differs from the run before).
+  - Weights 0.45 / 0.25 / 0.2 / 0.1 are exported constants (`DEFAULT_WEIGHTS`), overridable and unit-tested on hand-made cases. The score is rounded to an integer; `insufficient` tests score 0.
+  - Verdict rules come before the score, per FR-5: a known commit with pass and fail → `flaky-same-commit`; any retry-pass → `flaky-retry` (it names no commit); under 3 runs → `insufficient`; all fail → `consistently-failing`; any flip → `flipped`; else `stable`. Lists sort by verdict strength (same-commit, retry, flipped, consistently-failing, stable, insufficient), then score, then id. Details: DECISIONS "Flaky score" (code: `packages/core/src/score/`).
 - **Error signature:** take the first meaningful line plus the top 3 non-framework stack frames. Replace numbers, hex, UUIDs, ISO dates, ports, URLs' query strings and temp paths with placeholders. Then assign a kind by regex (timeout / locator / network / assertion).
 
 ## 7. Integrations, auth, env vars

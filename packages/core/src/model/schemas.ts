@@ -181,3 +181,26 @@ export const MergeResultSchema = z.object({
   tests: z.array(TestCaseSchema),
   results: z.array(ResultSchema),
 });
+
+export const VerdictSchema = z.enum([
+  "flaky-same-commit",
+  "flaky-retry",
+  "flipped",
+  "consistently-failing",
+  "stable",
+  "insufficient",
+]);
+
+/** Per-test statistics over all runs (FR-5). Skipped results are not counted anywhere. */
+export const TestStatsSchema = z.object({
+  testId: z.string().min(1),
+  runs: z.number().int().nonnegative(),
+  fails: z.number().int().nonnegative(),
+  flips: z.number().int().nonnegative(),
+  retriesPassed: z.number().int().nonnegative(),
+  sameCommitFlake: z.boolean(),
+  score: z.number().int().min(0).max(100),
+  verdict: VerdictSchema,
+  medianMs: z.number().nonnegative().optional(),
+  cv: z.number().nonnegative().optional(),
+});
