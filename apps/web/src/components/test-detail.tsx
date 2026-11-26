@@ -187,7 +187,7 @@ function Timeline({ detail, skipTo }: { detail: TestDetail; skipTo: string }) {
         </svg>
         <section
           aria-label="Timeline markers"
-          className="min-w-0 flex-1 overflow-x-auto"
+          className="relative min-w-0 flex-1 overflow-x-auto"
           data-testid="timeline-scroll"
         >
           {/* biome-ignore lint/a11y/useSemanticElements: a group of links inside one SVG picture, no fieldset equivalent */}
@@ -400,7 +400,7 @@ const RunRow = memo(function RunRow({ run }: { run: DetailRun }) {
           </span>
         )}
       </td>
-      <td className="w-full max-w-0 px-2 py-2">
+      <td className="w-full min-w-64 max-w-0 px-2 py-2">
         {hasText ? (
           <>
             <div id={bodyId} className="break-words font-mono text-xs" data-testid="message">
@@ -688,7 +688,7 @@ export function TestDetailView({
           aria-label="Runs table, scrolls sideways on small screens"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard reachable
           tabIndex={0}
-          className="overflow-x-auto rounded-xl border border-line bg-surface"
+          className="relative overflow-x-auto rounded-xl border border-line bg-surface"
         >
           <table className="w-full min-w-[60rem] border-collapse text-sm" data-testid="runs-table">
             <caption className="sr-only">

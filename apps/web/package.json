@@ -8,7 +8,7 @@
     "build": "node scripts/build-sample.mjs && next build && node scripts/csp-hashes.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --project=chromium && playwright test --project=timing"
   },
   "dependencies": {
     "@ftd/core": "0.0.0",

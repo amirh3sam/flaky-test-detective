@@ -81,7 +81,12 @@ function DurationTable({
   testId: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+    <section
+      aria-label={`${name}, table scrolls sideways on small screens`}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard reachable
+      tabIndex={0}
+      className="relative overflow-x-auto rounded-xl border border-line bg-surface"
+    >
       <table className="w-full min-w-[44rem] border-collapse text-sm" data-testid={testId}>
         <caption className="sr-only">{name}</caption>
         <thead className="border-b border-line-strong bg-sunken text-xs uppercase tracking-wide text-muted">
@@ -113,7 +118,7 @@ function DurationTable({
               <td className="px-2 py-2 text-right font-mono tabular-nums text-muted">
                 {index + 1}
               </td>
-              <th scope="row" className="w-full max-w-0 px-2 py-2 text-left font-normal">
+              <th scope="row" className="w-full min-w-64 max-w-0 px-2 py-2 text-left font-normal">
                 <Link
                   href={detailLink(row.testId, "slow")}
                   data-test-link={row.testId}
@@ -143,7 +148,7 @@ function DurationTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 }
 

@@ -133,7 +133,12 @@ function Members({ rows, focus }: { rows: MemberRow[]; focus: string | null }) {
       <p className="text-sm text-muted" data-testid="members-status">
         Showing {format(view.from)} to {format(view.to)} of {format(view.total)} failures.
       </p>
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <section
+        aria-label="Failing tests and runs, table scrolls sideways on small screens"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard reachable
+        tabIndex={0}
+        className="relative overflow-x-auto rounded-lg border border-line"
+      >
         <table className="w-full border-collapse text-sm" data-testid="members-table">
           <caption className="sr-only">Every failing test and run in this cluster</caption>
           <thead className="border-b border-line-strong bg-sunken text-xs uppercase tracking-wide text-muted">
@@ -155,7 +160,7 @@ function Members({ rows, focus }: { rows: MemberRow[]; focus: string | null }) {
           <tbody className="divide-y divide-line">
             {view.items.map((member) => (
               <tr key={member.key} className="align-top">
-                <th scope="row" className="w-full max-w-0 px-2 py-2 text-left font-normal">
+                <th scope="row" className="w-full min-w-64 max-w-0 px-2 py-2 text-left font-normal">
                   <Link
                     href={detailLink(member.testId, "clusters", focus)}
                     data-test-link={member.testId}
@@ -218,7 +223,7 @@ function Members({ rows, focus }: { rows: MemberRow[]; focus: string | null }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
       <Pager page={view.page} pages={view.pages} onPage={setPage} name="Failures pages" />
     </div>
   );

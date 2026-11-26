@@ -13,11 +13,11 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", testIgnore: /sample-timing/, use: { ...devices["Desktop Chrome"] } },
-    // The 3 s budget (FR-10) is measured alone, after the parallel tests, so a busy machine does not skew it.
+    // The 3 s budget (FR-10) is measured alone: `test:e2e` runs this project in a second, separate step after
+    // the parallel tests. Not a project dependency, because --repeat-each never repeats dependencies.
     {
       name: "timing",
       testMatch: /sample-timing/,
-      dependencies: ["chromium"],
       use: { ...devices["Desktop Chrome"] },
     },
   ],
