@@ -1,9 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
 import type { Collected } from "@/lib/collect";
 import { deleteAll, loadSaved, saveImport, storageSupported } from "@/lib/db";
 import { readFiles } from "@/lib/read-files";
+import { setSessionResult } from "@/lib/session-result";
 import {
   DAMAGED_MESSAGE,
   StorageError,
@@ -57,6 +59,21 @@ function statusText(view: View, saved: SourcesResult | undefined): string {
   }
 }
 
+function OpenReport({ runs }: { runs: number }) {
+  if (runs === 0) return null;
+  return (
+    <p>
+      <Link
+        href="/project"
+        className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 text-sm font-semibold text-accent-ink hover:opacity-90"
+        data-testid="open-report"
+      >
+        Open full report
+      </Link>
+    </p>
+  );
+}
+
 export function Importer() {
   const analyzer = useRef<Analyzer | undefined>(undefined);
   const latest = useRef(0);
@@ -87,7 +104,10 @@ export function Importer() {
         // An import that started meanwhile shows its own result (it combines with saved data itself).
         if (stale || stored === undefined || latest.current !== 0) return;
         const result = await instance.analyzeSaved(stored);
-        if (!stale && latest.current === 0) setSaved(result);
+        if (!stale && latest.current === 0) {
+          setSaved(result);
+          setSessionResult(result);
+        }
       } catch (error) {
         if (stale || latest.current !== 0) return;
         if (error instanceof StorageError && error.problem === "unavailable") {
@@ -212,6 +232,7 @@ export function Importer() {
       if (!current()) return;
       finished = true;
       if (persisted) setSaved(shown);
+      setSessionResult(shown.merge.runs.length > 0 ? shown : undefined);
       setView({
         kind: "done",
         result: shown,
@@ -246,6 +267,7 @@ export function Importer() {
     latest.current += 1;
     analyzer.current?.dispose();
     await deleteAll();
+    setSessionResult(undefined);
     setSaved(undefined);
     setDamaged(undefined);
     setView({
@@ -282,6 +304,7 @@ export function Importer() {
       {view.kind === "idle" && saved && (
         <>
           <Summary result={saved} />
+          <OpenReport runs={saved.merge.runs.length} />
           <SavedData runs={saved.merge.runs.length} onDelete={deleteSaved} />
         </>
       )}
@@ -335,6 +358,7 @@ export function Importer() {
       {view.kind === "done" && (
         <>
           <Summary result={view.result} />
+          <OpenReport runs={view.result.merge.runs.length} />
           {view.persisted && (
             <SavedData runs={view.result.merge.runs.length} onDelete={deleteSaved} />
           )}

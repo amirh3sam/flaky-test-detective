@@ -4,6 +4,21 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Project overview routing and Flaky table
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | **Static `/project` instead of `/project/[id]`.** v1 has one local project (id `default`). The tab is `?tab=flaky|clusters|slow|runs`, read with `useSearchParams` inside a `Suspense` boundary; an unknown tab falls back to Flaky. Tab changes use `history.replaceState` (Next keeps `useSearchParams` in sync, no request is made). The build lists `/project` as static (○) and the CSP hash step now covers 4 pages | The CSP hashes only inline scripts of prerendered pages (see "Security headers (CSP)", #7): a dynamic route would not hydrate | Dynamic `[id]` plus nonce CSP (loses static output) |
+| 2 | **Test detail (FR-8) will be `/project?test=<id>`**, same reason. A real `/project/[id]/...` comes only with several projects, together with a nonce-based CSP | Keeps every route static | none |
+| 3 | **Data source of `/project`:** first the result held in memory by this tab (`lib/session-result.ts`, set by the start page after an import or load, cleared by "Delete all data"), else IndexedDB analyzed in the worker. So "Open full report" also works when saving is off (private mode). After a reload without saving there is nothing: the page says "Saving is off in this browser" and links back. Nothing saved: "Import reports first" with a link to `/` | Honest in every state, no new storage | URL-encoded data; sessionStorage (size limits, extra copy of report data) |
+| 4 | **Rank** is the position in the core order (verdict strength, score, id) over all tests and stays put when sorting or filtering. Default view = core order; sort cycle per column: first direction (numbers high first, names A to Z), the other direction, back to core order. Ties keep core order | Same order as the summary and the Markdown report | Re-rank after each sort |
+| 5 | **Default verdict filter = the three flaky verdicts**; all six verdicts are checkboxes with counts, each with its own icon shape plus text. "Consistently failing" is off by default (not flaky) | FR-5 and the quarantine default | Show everything |
+| 6 | **Pagination, not virtualization:** 50 rows per page, selectable 25/50/100/250, page resets to 1 when a filter or sort changes, "Next/Previous" use `aria-disabled` so focus is not lost on the last page. Simple, keyboard friendly, and a page of 250 rows renders fast; revisit if a 10k-test set appears | SQLMesh has about 2,900 tests | Windowing (focus and find-in-page problems) |
+| 7 | **Untrusted text:** names, suites and files render as React text and are cut at 300 characters in the table; the search is a plain substring match (no pattern, no HTML). Last result comes from the newest run (by run order) that has the test, with "(on retry)" when it passed after a retry | Safe, and a 100 KB name cannot break the layout | Full text with wrapping |
+| 8 | **Header line:** "N runs · first to last date (UTC) · commit unknown" (or "known for X of N runs"). When no run has a commit it adds that flips are shown as "flipped across runs", never "same commit" (FR-4) | Honest wording | none |
+| 9 | **The in-memory session store is per tab.** A second tab may show stale data after "Delete all data" or an import elsewhere until it reloads (IndexedDB stays the truth). Table layout: `/project` is `max-w-7xl` and all columns fit at 1280 px (name column absorbs the width and wraps; e2e checks the last header is inside the viewport); the sideways scroll region remains for narrow screens. The Flaky tab stays mounted (hidden) when another tab is open, so its filters survive. The live status is debounced (400 ms) in a separate screen-reader line | Honest limits, calmer announcements | BroadcastChannel sync |
+
+---
+
 ## 2026-11-26 — Security headers (CSP)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
