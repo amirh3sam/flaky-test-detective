@@ -4,6 +4,20 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Export: Markdown report and quarantine list (FR-9)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | Code in `packages/core/src/export/`: `markdownReport({merge, stats, clusters, durations}, {title?, topN = 10, generatedAt?})` -> string; `quarantineList(stats, {verdicts?, minScore?, tests?})` -> `{text, json}`; `QuarantineSchema`, `VERDICT_LABELS`. Pure; core has no clock, so a date appears only if the caller passes `generatedAt` | FR-9; same input gives the same bytes | Date.now in core |
+| 2 | **Report text is never plain Markdown.** Every string from a report (test names, error examples) goes into an inline code span: GitHub does not render HTML, links, images, `@mentions`, `#123` refs or autolinks there. The fence is longer than any backtick run inside. ANSI, control and invisible/bidi characters are removed, line breaks become spaces, names are cut to 200 and messages to 300 characters with `…` | Reports are untrusted (privacy review); one rule beats a list of escapes | Backslash-escape each special character |
+| 3 | In a table cell an escaped pipe is unreliable next to a backslash, so a pipe inside report text becomes U+2223 (looks the same, is not a delimiter). Tests count the columns of every row against its header | A pipe in a test name must not add a cell | Backslash-escape the pipe |
+| 4 | Text that is not a report string but may be caller-made (custom title, `generatedAt`) is backslash-escaped, `<` `>` `&` become entities, and `@` is followed by a zero-width space | Same safety without a code span in a heading | Code span in the heading |
+| 5 | **Sections:** Summary (runs, date range from `startedAt`, tests, commits, flaky count by verdict, consistently failing), Top flaky tests, Failure clusters, Slowest tests, Most variable tests, footer "Generated locally by Flaky Test Detective — no data was uploaded." An empty section says "None." Commits line: "commit unknown" when no run has a SHA, "known for X of N runs" otherwise (FR-4) | Honest, short | |
+| 6 | Verdict labels: "flaky (same commit)", "flaky (passed on retry)", "flipped across runs", "consistently failing", "stable", "insufficient data". Top flaky = the three flaky verdicts, strongest first, then score, then id | FR-5 wording | |
+| 7 | **Quarantine defaults:** verdicts `flaky-same-commit`, `flaky-retry`, `flipped`. `consistently-failing` is broken, not flaky, so it is not quarantined by default; `stable` and `insufficient` are never flaky. Both can be added with `verdicts`. `text` = one id per line, sorted, trailing newline; `json` = `{format: "ftd-quarantine", version: 1, tests: [{id, name, verdict, score}]}`, pretty-printed. `TestStats` has no name, so pass `tests: merge.tests` for readable names (else name = id) | Plain list for test runners, JSON for tools | Names inside `TestStats` (schema change) |
+| 8 | `QuarantineSchema` lives in the export module, not in the data model: it describes a file we write, not stored data | No data-schema change | |
+| 9 | Hardening: invisible characters stripped include soft hyphen, bidi marks, Hangul fillers, variation selectors and tag characters. In quarantine `text` CR, LF, U+0085, U+2028 and U+2029 become a space and whitespace-only ids are skipped. In `json` the `id` stays exact (it is the key) but `name` is cleaned like report text (no ANSI, controls or invisible characters, max 200) | Names may be shown in tools; ids must match | |
+| 9 | Hardening: invisible characters stripped include soft hyphen, bidi marks, Hangul fillers, variation selectors and tag characters. In quarantine `text` CR, LF, U+0085, U+2028 and U+2029 become a space and whitespace-only ids are skipped. In `json` the `id` stays exact (it is the key) but `name` is cleaned like report text (no ANSI, controls or invisible characters, max 200) | Names may be shown in tools; ids must match | |
+
 ## 2026-11-26 — Failure clusters (FR-6)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |

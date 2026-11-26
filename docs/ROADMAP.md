@@ -28,7 +28,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Verdicts + flaky score, unit-tested hand cases (FR-5)
 - [x] Error normalization + clusters (FR-6)
 - [x] Duration stats: median, CV (FR-7)
-- [ ] Markdown + quarantine export (FR-9)
+- [x] Markdown + quarantine export (FR-9)
 
 **Web (apps/web)**
 

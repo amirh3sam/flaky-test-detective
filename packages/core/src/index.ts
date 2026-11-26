@@ -28,6 +28,15 @@ export {
   slowestTests,
   suites,
 } from "./durations";
+export type { MarkdownInput, MarkdownOptions, Quarantine, QuarantineOptions } from "./export";
+export {
+  DEFAULT_QUARANTINE_VERDICTS,
+  FOOTER,
+  markdownReport,
+  QuarantineSchema,
+  quarantineList,
+  VERDICT_LABELS,
+} from "./export";
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
 export type { MergeOptions, MetaReport, RunFile, RunInput, RunMetaGuess } from "./merge";
