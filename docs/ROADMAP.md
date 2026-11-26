@@ -9,7 +9,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
   - Still open: the Flakiness.io account test (skipped). Covered by the M2 re-check task.
 - [x] Collect real fixtures: Kafka Gradle retry flakes (24 runs), sdet-playwright-ts-template with planted flaky tests (22 runs), one Surefire + Cucumber report from sdet-bdd-framework-template. 5 sets in `packages/core/fixtures/` (FR-2, FR-10)
 - [ ] More fixtures: sdet-bdd-framework-template and MyFrameWorkTemp 10+ runs with planted flaky tests (needs Maven installed; owner OK) (FR-2, FR-10)
-- [ ] Spike, max 1 h: can the browser download a GitHub Actions artifact (direct / via the redirect URL / via a relay)? Log the result in DECISIONS (FR-11)
+- [x] Spike, max 1 h: can the browser download a GitHub Actions artifact? **Yes, directly** (Chromium, Firefox, WebKit); no relay needed. See DECISIONS (FR-11)
 - [x] Phase 3: agents, community skills, workflow commands
 - [x] Scaffold the npm-workspaces monorepo (apps/web, packages/core, packages/cli) + Biome + Vitest + Playwright + one smoke test
 - [ ] CI workflow (lint → typecheck → test → build → e2e) + Vercel project + private GitHub repo
@@ -47,7 +47,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 **Getting many runs**
 
 - [ ] GitHub fetch: token form, list runs, pick N (FR-11)
-- [ ] GitHub fetch: download + unzip + import with SHA/branch (direct or relay, per the M0 spike) (FR-11)
+- [ ] GitHub fetch: download + unzip + import with SHA/branch (direct from the browser, per the M0 spike) (FR-11)
 - [ ] CLI `collect` → `.ftd.json` bundle with CI env metadata (FR-12)
 - [ ] CLI `fetch owner/repo` (FR-12)
 - [ ] App imports bundles (FR-12)

@@ -97,9 +97,7 @@ Flaky tests (they pass and fail without any code change) waste CI time and teach
 **FR-11 GitHub Actions fetch.** Enter `owner/repo`, an optional workflow/branch filter, N runs and a fine-grained read-only token. The app lists the runs, downloads their test-report artifacts, unzips them in the browser and imports them with commit SHA and branch filled in.
 
 - The token is kept in memory only (optionally in sessionStorage) and never logged.
-- Download path depends on the M0 CORS spike:
-  - (a) straight from the browser if GitHub allows it, or
-  - (b) through a tiny stateless relay function that stores nothing and is shown in the UI. In that case the "nothing uploaded" claim says "nothing stored", and the CLI is offered as the fully local option.
+- Downloads go straight from the browser to GitHub (M0 spike, 2026-11-25: works in Chromium, Firefox and WebKit). No relay.
 - Given a repo with 15 runs that upload JUnit artifacts, when I fetch the last 15, then 15 runs import with correct commit SHAs.
 - Given a bad token or an expired artifact, when fetching, then a clear error names the run and continues with the others.
 
@@ -157,7 +155,7 @@ Flaky tests (they pass and fail without any code change) waste CI time and teach
 | -------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
 | Free near-equivalents (Allure, Flakiness.io, Trunk free tier, CLIs) make it look like "another detector" | Skeptic, Judge      | M0 comparison: find 3 things they miss or stop. Fair comparison on the landing page (FR-15). |
 | Uploading by hand makes it a one-time demo                                                               | Skeptic, Judge      | FR-11 GitHub fetch + FR-12 CLI in v1. Sample data (FR-10).                                   |
-| Browser can't download GitHub artifacts (CORS)                                                           | Research 2026-11-20 | M0 spike. Fallback relay or CLI-only fetch. Be honest in the UI.                             |
+| Browser can't download GitHub artifacts (CORS)                                                           | Research 2026-11-20 | Spike passed 2026-11-25: direct download works. CLI fetch kept as backup.                   |
 | Test-ID merging is wrong across producers, so scores are silently wrong                                  | Skeptic             | Real fixture suite first (M0/M1). Snapshot tests. Every bug becomes a fixture.               |
 | JUnit has no commit SHA, so "same commit" claims are false                                               | Skeptic             | FR-4/FR-5: "same commit" only with known SHAs.                                               |
 | Error grouping too strict or too loose                                                                   | Skeptic             | Signature rules tested per stack type. Users can see an example message per cluster.         |
@@ -167,7 +165,7 @@ Flaky tests (they pass and fail without any code change) waste CI time and teach
 
 ## 10. Open questions
 
-- Does the browser path for GitHub artifacts work (M0 spike)? If not, relay or CLI-only?
+- ~~Does the browser path for GitHub artifacts work?~~ Yes (M0 spike, 2026-11-25).
 - Which public repo with known flaky CI should supply the second real fixture set?
 - npm package name: `flaky-test-detective`, if it's free.
 - Brand/domain at launch (for example `flaky.amirhesambadiei.com`).

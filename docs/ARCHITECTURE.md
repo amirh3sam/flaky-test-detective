@@ -44,8 +44,6 @@ flowchart LR
   F --> UI
   B --> UI
   G -->|token stays in browser| UI
-  G -.->|only if CORS blocks| R[Stateless relay fn on Vercel, stores nothing]
-  R -.-> UI
   subgraph CLI [npx flaky-test-detective]
     C1[collect] --> CORE2[@ftd/core]
     C2[fetch owner/repo] --> CORE2
@@ -142,7 +140,7 @@ Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, fil
 - `/`: landing, "Try sample data", import (files / bundle / GitHub).
 - `/project/[id]`: overview with Flaky, Clusters, Slow & variable and Runs tabs.
 - `/project/[id]/test/[testId]`: test detail + timeline.
-- `/api/gh-relay` _(only if the M0 spike needs it)_: takes the token in a header plus an artifact ID, streams the zip back, and stores and logs nothing. It must deal with Vercel's 4.5 MB response limit: either redirect-resolve only, or stream. The spike decides.
+- No API routes. The M0 spike showed GitHub artifacts download straight from the browser (CORS allowed on `api.github.com` and the storage host), so the planned `/api/gh-relay` is dropped. See DECISIONS 2026-11-25.
 
 ## 6. Key algorithms
 
