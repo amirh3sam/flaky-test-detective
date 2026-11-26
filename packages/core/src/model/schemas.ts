@@ -118,3 +118,66 @@ export const TestIdentitySchema = z.object({
 });
 
 export const IdentifiedCaseSchema = NormalizedCaseSchema.extend({ identity: TestIdentitySchema });
+
+export const RunSourceSchema = z.enum(["file", "bundle", "github"]);
+
+/** What is known about one run before merging; every field is optional and may come from a hint. */
+export const RunMetaSchema = z.object({
+  /** Fixed id (a bundle or the web app's saved run); otherwise mergeRuns derives one. */
+  id: z.string().min(1).optional(),
+  label: z.string().min(1).optional(),
+  startedAt: z.string().optional(),
+  commit: z.string().min(1).optional(),
+  branch: z.string().min(1).optional(),
+  producer: ProducerSchema.optional(),
+  source: RunSourceSchema.optional(),
+  ciRunUrl: z.string().optional(),
+});
+
+/** A run row. `commit` stays absent when the data does not say (FR-4: never guess). */
+export const RunSchema = z.object({
+  id: z.string().min(1),
+  projectId: z.string().min(1),
+  label: z.string().min(1),
+  startedAt: z.string().optional(),
+  commit: z.string().min(1).optional(),
+  branch: z.string().min(1).optional(),
+  source: RunSourceSchema,
+  producer: ProducerSchema.optional(),
+  ciRunUrl: z.string().optional(),
+});
+
+export const TestCaseSchema = TestIdentitySchema;
+
+export const ResultAttemptSchema = z.object({
+  status: StatusSchema,
+  message: z.string().optional(),
+  stack: z.string().optional(),
+});
+
+/** One test in one run. `status` is the final outcome; `attempts` are the tries in run order. */
+export const ResultSchema = z.object({
+  runId: z.string().min(1),
+  testId: z.string().min(1),
+  status: StatusSchema,
+  durationMs: DurationMsSchema.optional(),
+  attempts: z.array(ResultAttemptSchema).min(1),
+  passedOnRetry: z.boolean(),
+  /** Message of the primary failure; absent for passed and skipped results. */
+  message: z.string().optional(),
+  signature: z.string().optional(),
+});
+
+export const ProjectSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  createdAt: z.string(),
+  runIds: z.array(z.string()),
+});
+
+/** Output of mergeRuns: runs in order, one TestCase per id, one Result per (run, test). */
+export const MergeResultSchema = z.object({
+  runs: z.array(RunSchema),
+  tests: z.array(TestCaseSchema),
+  results: z.array(ResultSchema),
+});
