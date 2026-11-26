@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="kafka.api.UserQuotaTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-24T05:26:59.282Z" hostname="runnervm0hi8g" time="81.479">
+  <properties/>
+  <testcase name="testThrottledProducerConsumer(String).groupProtocol=classic" classname="kafka.api.UserQuotaTest" time="43.859"/>
+  <testcase name="testThrottledProducerConsumer(String).groupProtocol=consumer" classname="kafka.api.UserQuotaTest" time="37.579"/>
+  <system-out><![CDATA[MiniKdc listening at port: 43447
+MiniKdc setting JVM krb5.conf to: /tmp/kafka-12789169483777236767/krb5.conf
+Bootstrap metadata: BootstrapMetadata(records=[ApiMessageAndVersion(FeatureLevelRecord(name='metadata.version', featureLevel=35) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='eligible.leader.replicas.version', featureLevel=1) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='group.version', featureLevel=1) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='share.version', featureLevel=2) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='streams.version', featureLevel=1) at version 0), ApiMessageAndVersion(FeatureLevelRecord(name='transaction.version', featureLevel=2) at version 0)], metadataVersionLevel=35, source=format command)
+Formatting metadata directory /tmp/kafka-18026225131798113595 with metadata.version 4.5-IV1.
+[2026-11-24 05:27:05,883] WARN [QuorumController id=1000] Performing controller activation. The metadata log appears to be empty. Appending 6 bootstrap record(s) in metadata transaction at metadata.version 4.5-IV1 from bootstrap source 'bootstrap'. (org.apache.kafka.controller.QuorumController:106)
+[2026-11-24 05:27:07,053] WARN num.partitions is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,056] WARN default.replication.factor is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,058] WARN num.partitions is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,061] WARN default.replication.factor is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,075] WARN num.partitions is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,082] WARN default.replication.factor is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,083] WARN num.partitions is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,084] WARN default.replication.factor is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,087] WARN num.partitions is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[2026-11-24 05:27:07,091] WARN default.replication.factor is defined in broker. It should be defined in the controller role. This configuration will be ignored in the broker role in 5.0. (kafka.server.KafkaConfig:57)
+[... 376 lines trimmed for the fixture ...]
+]]></system-out>
+  <system-err><![CDATA[krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:501|2026-11-24 05:27:07.240]: Debug is true storeKey true useTicketCache false useKeyTab true doNotPrompt false ticketCache is null isInitiator true KeyTab is /tmp/kafka7168857837384061808.tmp refreshKrb5Config is false principal is kafka/localhost@EXAMPLE.COM tryFirstPass is false useFirstPass is false storePass is false clearPass is false
+
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:771|2026-11-24 05:27:07.562]: principal is kafka/localhost@EXAMPLE.COM
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:773|2026-11-24 05:27:07.562]: Will use keytab
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:1140|2026-11-24 05:27:07.594]: Commit Succeeded 
+
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:501|2026-11-24 05:27:09.338]: Debug is true storeKey true useTicketCache false useKeyTab true doNotPrompt false ticketCache is null isInitiator true KeyTab is /tmp/kafka2309439030485932362.tmp refreshKrb5Config is false principal is client2@EXAMPLE.COM tryFirstPass is false useFirstPass is false storePass is false clearPass is false
+
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:771|2026-11-24 05:27:09.445]: principal is client2@EXAMPLE.COM
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:773|2026-11-24 05:27:09.445]: Will use keytab
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:1140|2026-11-24 05:27:09.445]: Commit Succeeded 
+
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:501|2026-11-24 05:27:10.062]: Debug is true storeKey true useTicketCache false useKeyTab true doNotPrompt false ticketCache is null isInitiator true KeyTab is /tmp/kafka2309439030485932362.tmp refreshKrb5Config is false principal is client2@EXAMPLE.COM tryFirstPass is false useFirstPass is false storePass is false clearPass is false
+
+krb5loginmodule[0x3|Test worker|Krb5LoginModule.java:771|2026-11-24 05:27:10.071]: principal is client2@EXAMPLE.COM
+[... 34 lines trimmed for the fixture ...]
+]]></system-err>
+</testsuite>

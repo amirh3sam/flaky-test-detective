@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.amir.bdd.runners.FailedTestRunner" time="0.029" tests="1" errors="1" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="java.runtime.version" value="17.0.11+7-LTS-207"/>
+    <property name="file.encoding" value="Cp1252"/>
+    <property name="browser" value="chrome-headless"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="java.version" value="17.0.11"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+  </properties>
+  <testcase name="" classname="com.amir.bdd.runners.FailedTestRunner" time="0.029">
+    <error message="Suite [com.amir.bdd.runners.FailedTestRunner] did not discover any tests" type="org.junit.platform.suite.engine.NoTestsDiscoveredException"><![CDATA[org.junit.platform.suite.engine.NoTestsDiscoveredException: Suite [com.amir.bdd.runners.FailedTestRunner] did not discover any tests
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at java.base/java.util.Spliterators$IteratorSpliterator.forEachRemaining(Spliterators.java:1845)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+]]></error>
+  </testcase>
+</testsuite>

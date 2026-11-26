@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.kafka.clients.consumer.StickyAssignorTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-24T14:01:42.247Z" hostname="runnervm0hi8g" time="38.008">
+  <properties/>
+  <testcase name="testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = false" classname="org.apache.kafka.clients.consumer.StickyAssignorTest" time="27.222"/>
+  <testcase name="testLargeAssignmentAndGroupWithNonEqualSubscription(boolean).hasConsumerRack = true" classname="org.apache.kafka.clients.consumer.StickyAssignorTest" time="2.871"/>
+  <testcase name="testLargeAssignmentAndGroupWithUniformSubscription(boolean).hasConsumerRack = false" classname="org.apache.kafka.clients.consumer.StickyAssignorTest" time="5.996"/>
+  <testcase name="testLargeAssignmentAndGroupWithUniformSubscription(boolean).hasConsumerRack = true" classname="org.apache.kafka.clients.consumer.StickyAssignorTest" time="1.75"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -66,7 +66,8 @@ const UPDATED = "2026-11-25";
 const M = [
   { id:"M0", title:"Setup & validation", when:"week 1", groups:[{ name:"", tasks:[
     ["Competitor check: Allure on 24 Kafka runs, Flakiness.io local only → gate passed narrowly (owner decision)","FR-15",1,1],
-    ["Collect real fixtures from SDET template repos + 1 public repo (incl. Kafka retry flakes)","FR-2 FR-10",0],
+    ["Collect real fixtures: Kafka retry flakes, Playwright template (planted flaky), BDD Surefire sample","FR-2 FR-10",1],
+    ["More fixtures: BDD template + MyFrameWorkTemp 10+ runs (needs Maven)","FR-2 FR-10",0],
     ["Spike (≤1 h): GitHub artifact download from browser — direct / redirect / relay","FR-11",0],
     ["Phase 3: agents, community skills, workflow commands","",1],
     ["Scaffold monorepo (web, core, cli) + Biome + Vitest + Playwright + smoke test","",1],

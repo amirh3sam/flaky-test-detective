@@ -1,0 +1,174 @@
+<testsuites id="" name="" tests="8" failures="5" skipped="0" errors="0" time="5.470769000000001">
+<testsuite name="api\users.api.spec.ts" timestamp="2026-11-25T23:24:08.724Z" hostname="chromium" tests="2" failures="2" skipped="0" time="0.536" errors="0">
+<testcase name="REST API Contract &amp; Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object" classname="api\users.api.spec.ts" time="0.262">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\api-users.api-REST-API-Con-394bb-s-200-and-valid-user-object-chromium\error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [chromium] › api\users.api.spec.ts:5:3 › REST API Contract & Payload Verification @api @smoke › GET /users/2 returns status 200 and valid user object 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 429
+
+       6 |     const response = await request.get(`${EnvConfig.API_BASE_URL}/users/2`);
+       7 |
+    >  8 |     expect(response.status()).toBe(200);
+         |                               ^
+       9 |     expect(response.headers()['content-type']).toContain('application/json');
+      10 |
+      11 |     const body = await response.json();
+        at C:\work\pw-template\tests\api\users.api.spec.ts:8:31
+
+    Error Context: ..\test-results\api-users.api-REST-API-Con-394bb-s-200-and-valid-user-object-chromium\error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="REST API Contract &amp; Payload Verification @api @smoke › POST /users creates a new user record and returns status 201" classname="api\users.api.spec.ts" time="0.274">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\api-users.api-REST-API-Con-ca619-cord-and-returns-status-201-chromium\error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [chromium] › api\users.api.spec.ts:20:3 › REST API Contract & Payload Verification @api @smoke › POST /users creates a new user record and returns status 201 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 429
+
+      28 |     });
+      29 |
+    > 30 |     expect(response.status()).toBe(201);
+         |                               ^
+      31 |     const body = await response.json();
+      32 |     expect(body.name).toBe(payload.name);
+      33 |     expect(body.job).toBe(payload.job);
+        at C:\work\pw-template\tests\api\users.api.spec.ts:30:31
+
+    Error Context: ..\test-results\api-users.api-REST-API-Con-ca619-cord-and-returns-status-201-chromium\error-context.md
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="planted\flaky.spec.ts" timestamp="2026-11-25T23:24:08.724Z" hostname="chromium" tests="3" failures="3" skipped="0" time="1.635" errors="0">
+<testcase name="Planted flaky @planted › random failure ~30% of attempts" classname="planted\flaky.spec.ts" time="0.018">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-a0a28-ndom-failure-30-of-attempts-chromium\error-context.md]]
+]]>
+</system-out>
+<failure message="planted random flake" type="expect.toBeGreaterThan">
+<![CDATA[  [chromium] › planted\flaky.spec.ts:5:3 › Planted flaky @planted › random failure ~30% of attempts 
+
+    Error: planted random flake
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0.3
+    Received:   0.155464831426123
+
+      4 | test.describe('Planted flaky @planted', () => {
+      5 |   test('random failure ~30% of attempts', () => {
+    > 6 |     expect(Math.random(), 'planted random flake').toBeGreaterThan(0.3);
+        |                                                   ^
+      7 |   });
+      8 |
+      9 |   test('race against a tight timeout', async ({ page }) => {
+        at C:\work\pw-template\tests\planted\flaky.spec.ts:6:51
+
+    Error Context: ..\test-results\planted-flaky-Planted-flak-a0a28-ndom-failure-30-of-attempts-chromium\error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Planted flaky @planted › race against a tight timeout" classname="planted\flaky.spec.ts" time="1.601">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\video.webm]]
+
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\error-context.md]]
+]]>
+</system-out>
+<failure message="expect(locator).toBeVisible() failed" type="expect.toBeVisible">
+<![CDATA[  [chromium] › planted\flaky.spec.ts:9:3 › Planted flaky @planted › race against a tight timeout ───
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#go')
+    Expected: visible
+    Received: hidden
+    Timeout:  1000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#go') with timeout 1000ms
+      - waiting for locator('#go')
+        10 × locator resolved to <button id="go" hidden="">Go</button>
+           - unexpected value "hidden"
+
+
+      11 |     const delay = Math.floor(Math.random() * 1600);
+      12 |     await page.evaluate((ms) => setTimeout(() => document.getElementById('go')?.removeAttribute('hidden'), ms), delay);
+    > 13 |     await expect(page.locator('#go')).toBeVisible({ timeout: 1000 });
+         |                                       ^
+      14 |   });
+      15 |
+      16 |   test('always fails (not flaky, consistently failing)', () => {
+        at C:\work\pw-template\tests\planted\flaky.spec.ts:13:39
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\test-results\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Planted flaky @planted › always fails (not flaky, consistently failing)" classname="planted\flaky.spec.ts" time="0.016">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium\error-context.md]]
+]]>
+</system-out>
+<failure message="planted permanent failure" type="expect.toBe">
+<![CDATA[  [chromium] › planted\flaky.spec.ts:16:3 › Planted flaky @planted › always fails (not flaky, consistently failing) 
+
+    Error: planted permanent failure
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      15 |
+      16 |   test('always fails (not flaky, consistently failing)', () => {
+    > 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);
+         |                                                ^
+      18 |   });
+      19 | });
+      20 |
+        at C:\work\pw-template\tests\planted\flaky.spec.ts:17:48
+
+    Error Context: ..\test-results\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium\error-context.md
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="ui\login.spec.ts" timestamp="2026-11-25T23:24:08.724Z" hostname="chromium" tests="3" failures="0" skipped="0" time="5.122" errors="0">
+<testcase name="User Authentication Suite @regression › Successful login with valid credentials @smoke" classname="ui\login.spec.ts" time="1.883">
+</testcase>
+<testcase name="User Authentication Suite @regression › Unsuccessful login: Invalid username with valid password @negative" classname="ui\login.spec.ts" time="1.943">
+</testcase>
+<testcase name="User Authentication Suite @regression › Unsuccessful login: Valid username with wrong password @negative" classname="ui\login.spec.ts" time="1.296">
+</testcase>
+</testsuite>
+</testsuites>
