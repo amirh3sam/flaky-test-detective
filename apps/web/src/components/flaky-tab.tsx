@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { AnalysisResult, Status, Verdict } from "@/lib/core";
 import {
@@ -20,6 +21,7 @@ import {
   sortRows,
   suitesOf,
 } from "@/lib/flaky-table";
+import { detailLink } from "@/lib/test-detail";
 import { VerdictBadge } from "./verdict-badge";
 
 const ANNOUNCE_DELAY_MS = 400;
@@ -374,7 +376,14 @@ export function FlakyTab({
                   </td>
                   <th scope="row" className="w-full max-w-0 px-2 py-2.5 text-left font-normal">
                     <span className="block break-words font-mono text-sm font-medium">
-                      {clip(row.name)}
+                      <Link
+                        href={detailLink(row.testId, "flaky")}
+                        data-test-link={row.testId}
+                        prefetch={false}
+                        className="text-accent underline underline-offset-2"
+                      >
+                        {clip(row.name)}
+                      </Link>
                     </span>
                     {(row.suite !== "" || row.file !== "") && (
                       <span className="block break-all font-mono text-xs text-muted">
