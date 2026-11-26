@@ -205,6 +205,17 @@ export const TestStatsSchema = z.object({
   cv: z.number().nonnegative().optional(),
 });
 
+/** One test in the slow / variable lists (FR-7). `series` is per run, null = no usable duration. */
+export const DurationRowSchema = z.object({
+  testId: z.string().min(1),
+  suite: z.string(),
+  name: z.string().min(1),
+  medianMs: z.number().nonnegative(),
+  cv: z.number().nonnegative().optional(),
+  samples: z.number().int().positive(),
+  series: z.array(z.number().nonnegative().nullable()),
+});
+
 export const ClusterKindSchema = z.enum(["timeout", "locator", "network", "assertion", "other"]);
 
 /** One failing (run, test) inside a cluster. `recovered`: the result passed on a retry. */

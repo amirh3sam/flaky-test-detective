@@ -1,4 +1,5 @@
 import type { MergeResult, Result, TestStats, Verdict } from "../model/types";
+import { median, variation } from "./stats";
 
 export interface ScoreWeights {
   flip: number;
@@ -49,23 +50,6 @@ function hasSameCommitPassAndFail(series: Observation[]): boolean {
     seen.set(o.commit, entry);
   }
   return [...seen.values()].some((e) => e.pass && e.fail);
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1
-    ? (sorted[mid] as number)
-    : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
-}
-
-/** Population standard deviation / mean. Needs two durations and a mean above zero. */
-function variation(values: number[]): number | undefined {
-  if (values.length < 2) return undefined;
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  if (mean <= 0) return undefined;
-  const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
-  return Math.sqrt(variance) / mean;
 }
 
 /** Stats for one test from its non-skipped results in run order. Pure. */

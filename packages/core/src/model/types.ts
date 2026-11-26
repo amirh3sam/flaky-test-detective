@@ -6,6 +6,7 @@ import type {
   ClusterKindSchema,
   ClusterMemberSchema,
   ClusterSchema,
+  DurationRowSchema,
   IdentifiedCaseSchema,
   MergeResultSchema,
   NormalizedCaseSchema,
@@ -51,3 +52,4 @@ export type TestStats = z.infer<typeof TestStatsSchema>;
 export type ClusterKind = z.infer<typeof ClusterKindSchema>;
 export type ClusterMember = z.infer<typeof ClusterMemberSchema>;
 export type Cluster = z.infer<typeof ClusterSchema>;
+export type DurationRow = z.infer<typeof DurationRowSchema>;

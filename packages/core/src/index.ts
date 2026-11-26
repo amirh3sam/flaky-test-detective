@@ -18,6 +18,16 @@ export {
   stripAnsi,
   withSignatures,
 } from "./cluster";
+export type { ListOptions, VariableOptions } from "./durations";
+export {
+  DEFAULT_LIMIT,
+  DEFAULT_MIN_MEDIAN_MS,
+  DEFAULT_MIN_SAMPLES,
+  durationStats,
+  mostVariableTests,
+  slowestTests,
+  suites,
+} from "./durations";
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
 export type { MergeOptions, MetaReport, RunFile, RunInput, RunMetaGuess } from "./merge";
