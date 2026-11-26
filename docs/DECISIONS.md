@@ -20,6 +20,18 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Duration stats (FR-7)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | Code in `packages/core/src/durations/`: `durationStats(merge, stats?)` -> `DurationRow[]` (`testId, suite, name, medianMs, cv?, samples, series`), `slowestTests(rows, {limit = 20, suite?})`, `mostVariableTests(rows, {limit = 20, suite?, minSamples = 3, minMedianMs = 100})`, `suites(rows)`. `DurationRowSchema` added (additive). `median` and `variation` moved to `src/score/stats.ts` and shared with the flaky score; passing `stats` from `scoreTests` reuses its `medianMs`/`cv` | One definition of median and CV | Copy the helpers |
+| 2 | **Which duration:** `Result.durationMs` of non-skipped results. For a merged retry that is the final attempt's time as the adapter reports it; for a same-run duplicate it is the worst copy's (DECISIONS "Merge runs" #8). Skipped results and results without a duration are `null` in `series`; a test with no duration at all has no row | Matches `TestStats.medianMs`; a skip has no real time | Sum all attempts |
+| 3 | **`series`:** one slot per run in `merge.runs` order (so its length always equals the run count); `null` = no result, skipped or no duration. `samples` = non-null count. `cv` is absent with one sample or a zero mean (population CV, as in the score) | Sparkline needs gaps, not a squeezed list | Drop the gaps |
+| 4 | **Suite for the filter = `TestCase.suite`**, an exact match: JUnit/Gradle/Surefire: class name; pytest: module path (`tests.core.test_context`); Playwright and jest: spec file path; Cucumber: feature location. `suites()` lists the distinct non-empty ones, sorted | It is already the identity's "where it lives"; no new concept | Path prefix match |
+| 5 | **Slowest:** by `medianMs` desc, then id; no guards (a slow test is slow even with 1 sample). **Most variable:** by `cv` desc, then id, only tests with `samples >= 3` and `medianMs >= 100` | Real data: on sqlmesh the unguarded top CV is 2.11 for a 4 ms test (jitter); guarded, the top is 1.12 at 105 ms. Kafka, dbt and Playwright tops are unchanged by the guards. 100 ms is above the rounding noise of reports and below anything a user would call slow | `minMedianMs` 10 or 50; rank by stddev |
+| 6 | Real tops: Kafka jdk17 slowest `UserQuotaTest::testThrottledProducerConsumer` 42,515.5 ms (most variable: `StickyAssignorTest` CV 0.21); dbt `test_full_lifecycle` 559,968.5 ms (CV 0.48 `TestDropSchemaNamed`); sqlmesh `test_plan_enable_preview_default` 10,258.5 ms; Playwright retries `Successful login with valid credentials` 1,855 ms (most variable: planted `race against a tight timeout` CV 0.64) | `test/durations.fixtures.test.ts` | |
+
+---
+
 ## 2026-11-26 — Flaky score and verdicts (FR-5)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
