@@ -37,6 +37,7 @@ const field =
 const labelClass = "text-xs font-medium uppercase tracking-wide text-muted";
 const head = "whitespace-nowrap px-2 py-1 font-medium";
 
+const SAMPLE_NOTICE = "Changed in this view only — sample data is never saved.";
 const NOT_SAVED = "Your edit is applied on this page only and is lost when you close it.";
 
 /** Why an edit could not be written, in words a person can act on. Never includes report data. */
@@ -54,8 +55,11 @@ export function RunsTab({
   result,
   analyze,
   onResult,
+  sample = false,
 }: {
   result: AnalysisResult;
+  /** Bundled sample data: edits stay in memory and never touch saved data. */
+  sample?: boolean;
   /** Recomputes scores, clusters and durations in the worker. */
   analyze: (merge: MergeResult) => Promise<Omit<AnalysisResult, "skipped">>;
   onResult: (next: AnalysisResult) => void;
@@ -100,8 +104,12 @@ export function RunsTab({
       let persisted = false;
       let problem: string | undefined;
       try {
-        persisted = await updateRun(runId, edit);
-        if (!persisted) {
+        if (sample) {
+          problem = SAMPLE_NOTICE;
+        } else {
+          persisted = await updateRun(runId, edit);
+        }
+        if (!persisted && !sample) {
           problem = `These runs are not saved in this browser. ${NOT_SAVED}`;
         }
       } catch (error) {
@@ -172,7 +180,7 @@ export function RunsTab({
       </p>
       {notice !== undefined && (
         <p
-          className="rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn"
+          className={`rounded-lg px-4 py-3 text-sm ${notice === SAMPLE_NOTICE ? "border border-line-strong bg-sunken" : "bg-warn-soft text-warn"}`}
           data-testid="runs-notice"
         >
           {notice}

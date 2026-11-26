@@ -4,6 +4,17 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Sample data (FR-10)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | **Three sets**, one button each under the dropzone (secondary style): "Try sample data" = `playwright/template-retries` (12 runs, retries=2; lead with retry-aware detection, per COMPETITORS.md); "Try sample without retries" = `playwright/template-no-retries` (10 runs: flips and the reqres.in 429 outage); "Try real Kafka CI data" = `gradle/kafka-flaky-jdk17` (12 runs, a real Gradle retry flake). Expected numbers (core, asserted in unit and e2e tests): 12 runs / 8 tests / 2 flaky; 10 / 8 / 4 (4 clusters); 12 / 18 / 1 | Each set alone gives a clear story; mixing them would merge the same test ids into 22 runs and blur it | One merged set |
+| 2 | **Build step:** `scripts/build-sample.mjs` zips each set with fflate (level 9, fixed date, sorted, so the bytes are stable) into `public/sample/` with `manifest.json` (runs, files, sizes). Run by `npm run build` (before `next build`, so before the CSP hash step), `predev`, and `vercel.json` buildCommand. Total about 150 KB zipped (budget check fails the build above 1 MB). `public/sample/` is **git-ignored**: the fixtures stay the only source and nothing can drift | Small, no duplicate files in git. Vercel's build must be allowed to read `packages/core/fixtures` outside the app root: keep the project setting "Include files outside the root directory" on (the default; the build already needs `@ftd/core`) | Commit the zips |
+| 3 | **Definitions in one place:** `scripts/samples.mjs` (ids, button and label text, what is planted, source, licence, zip layout) is imported by the build script, the UI and the tests | The About text cannot disagree with the bundle | Copy in the UI |
+| 4 | **Load path:** `fetch("/sample/<name>.zip")` (same origin, allowed by `connect-src 'self'`), wrapped in a `File`, then the same read, worker, unzip and analyze pipeline and the same summary as a drop. Errors (offline, 404) show the normal error panel with "Try again" | One code path to trust | A separate parser for samples |
+| 5 | **Samples are not saved.** The result is shown in memory with a banner "Sample: ... Sample data is not saved, and your own saved runs are not part of it" and a "Close sample" button that restores the saved project. If saved data exists it is untouched and not merged. "Open full report" works (in-memory result, with a sample notice); a reload leaves the sample. Editing a run label on a sample stays in memory and never writes to IndexedDB | Users must not pollute or lose their project by trying the demo | Save as a second project (needs multi-project, M2) |
+| 6 | **"About these samples"** is a `<details>` disclosure (keyboard: Enter or Space) with per set: what it is, what to look for (random ~30% failure, tight timeout race, always failing, the 429 outage, Thread leak retry), source and licence. Kafka is Apache-2.0 and attributed here and in `fixtures/README.md` | Licence note kept with the data | |
+| 7 | **3 s check (FR-10):** a separate e2e spec in its own Playwright project "timing" that runs after the parallel tests, so a loaded machine does not skew it. Measured: about 0.6 to 1.0 s alone (2.4 to 2.8 s when run next to 5 other workers, so no slack is used in the assertion). The other e2e tests do not assert time | Honest measurement | Assert under load, or add slack |
+
 ## 2026-11-26 — Export buttons (FR-9)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |

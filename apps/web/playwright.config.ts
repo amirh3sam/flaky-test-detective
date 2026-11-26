@@ -11,7 +11,16 @@ export default defineConfig({
     ? [["list"], ["junit", { outputFile: "test-results/e2e-junit.xml" }]]
     : "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", testIgnore: /sample-timing/, use: { ...devices["Desktop Chrome"] } },
+    // The 3 s budget (FR-10) is measured alone, after the parallel tests, so a busy machine does not skew it.
+    {
+      name: "timing",
+      testMatch: /sample-timing/,
+      dependencies: ["chromium"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
   webServer: {
     command: `npx next start -p ${port}`,
     url: `http://localhost:${port}`,
