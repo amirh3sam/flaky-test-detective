@@ -4,6 +4,43 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-26 — Accessibility pass (WCAG 2.2 AA)
+Audit of every view (start page: empty, sample, progress, error, skipped list, saved data, delete confirm, GitHub form; `/project`: Flaky, Clusters, Slow, Runs with edit form, Export, test detail with timeline; 404) in light and dark, at 1280 and 360 px, by keyboard and through the accessibility tree (`ariaSnapshot`). The app was already in good shape from earlier tasks (labelled controls, roving-tabindex tabs, `aria-sort`, live regions, icons next to every status colour, labelled scroll regions); the pass found these real issues.
+
+| # | Issue | Criterion | Fix |
+| --- | --- | --- | --- |
+| 1 | Light `--line-strong` (#8a8f98) was 2.9:1 on the page and 2.7:1 on sunken backgrounds. It draws input borders, the dropzone border, the table header rule, and the timeline "not run" tick and segments | 1.4.11 Non-text contrast | Darkened to #7a808a (3.3:1 on sunken, 3.55:1 on the page, 3.9:1 on cards). Dark theme was already 3.9:1 or better |
+| 2 | The 404 page had no `<main>` and no banner | 1.3.1, 2.4.1 | Uses the shared `BrandBar` and a `<main>`; the "Back to the start" link is 44 px tall |
+| 3 | The slow tab put `h3` subsections under the Export `h2`, and the Flaky, Clusters and Runs tab content had no heading at all | 1.3.1, 2.4.6 | Each tab panel starts with a visually hidden `h2` (Flaky tests, Failure clusters, Slow and variable tests, Runs), so the outline is h1, Export h2, tab h2, h3 sections |
+| 4 | Checkboxes were 13 px ("Remember for this tab") and 20 px (verdict filter, "Include consistently failing") | 2.5.8 Target size | One rule in `globals.css`: checkboxes are 24 px and use the theme accent colour; the labels around them stay 44 px |
+| 5 | Timeline markers were `pitch - 4` wide, 20 px once a test has more than 40 runs | 2.5.8 | A transparent full-column hit rectangle inside each marker link (24 px at the narrowest pitch) |
+| 6 | GitHub form errors were only a banner below the form: the field was not marked invalid, not tied to the message, and focus stayed on the button | 3.3.1 Error identification, 3.3.3 | The bad field gets `aria-invalid` and `aria-describedby` (message plus its own help) and takes focus; the message keeps `role="alert"` |
+| 7 | The global focus rule forced `border-radius: 4px` on every focused element, squaring buttons and cards while focused | 2.4.7 (visual quality only) | Removed; the 3 px accent outline follows each element's own radius |
+| 8 | The "Show the list" summary on the skipped files list was about 40 px tall | 2.5.8 (met), our 44 px aim | `min-h-11 py-3` (not `flex`, which would hide the disclosure marker) |
+
+**Checked, no change needed**
+- Landmarks: one `banner` and one `main` per page, one `h1` per page, no skipped heading levels. (Next keeps the page you left in the DOM, hidden, so the tests count visible elements only.)
+- Names, roles, states: every button, link and form control has an accessible name in the accessibility tree; tabs use `aria-selected` and one tab stop; sort headers use `aria-sort`; `<details>` summaries expose expanded state natively; progress bars have a name and value text; status and alert regions are always in the page (4.1.3).
+- Focus: 3 px accent outline with 2 px offset on everything; no positive `tabindex`; no `fixed` or `sticky` element, so focus is never covered (2.4.11); timeline markers draw the ring on their rectangle (accent, 3:1 or better).
+- Reduced motion: the only animation is the indeterminate progress bar, gated by `prefers-reduced-motion: no-preference`; transitions use `motion-safe:`.
+- Dragging (2.5.7): "Choose files" and "Choose folder" buttons do everything the drop does. Redundant entry (3.3.7): nothing is asked twice; the token is kept in memory and can be remembered per tab. Accessible authentication (3.3.8): the token field is a labelled password field, paste is not blocked, no puzzle or recall test. Consistent help (3.2.6): the privacy line and token guide sit in the same place; there is no chat or help widget.
+- Colour is never the only signal: verdict badges, last-result, timeline markers and run outcomes each have a distinct shape plus text.
+
+**Contrast (measured)**
+`apps/web/test/contrast.test.ts` reads the tokens from `globals.css` (light, and dark through the `prefers-color-scheme` block) and checks 96 pairs: every text colour on every background it is used on (4.5:1) and every graphic colour (borders, focus ring, badge, score bar, sparkline and timeline strokes) on page, card and sunken backgrounds (3:1). Lowest ratios, light then dark: ink 13.3 / 11.1, muted 5.2 / 5.7, accent 5.3 / 7.5, danger 6.1 / 7.6, warn 5.4 / 8.1, ok 5.8 / 9.7, accent-ink on accent 6.4 / 9.5, line-strong 3.3 / 3.9. The Playwright spec also measures the rendered text colour against the real backdrop (blending translucent layers) for every visible text node on every audited view.
+
+**Tests added**
+- `apps/web/test/contrast.test.ts` (96 tests) and `apps/web/test/a11y-targets.test.ts` (timeline columns never under 24 px).
+- `apps/web/e2e/a11y.spec.ts`: 17 tests. For light and dark at 1280 and 360 px (12 tests): exactly one `h1`, `main` and banner, no skipped heading level, no positive `tabindex`, no fixed or sticky element, every form control labelled, no unnamed button, link or control in the accessibility tree, no visible control under 24 px, rendered text contrast, and a focus indicator on each of the first 12 to 30 Tab stops. Plus keyboard file picker (2.5.7), form error wiring, token paste and password field, reduced motion, tabs state and arrow keys.
+
+**What remains (not done, on purpose)**
+- Axe run: `axe-core` or `@axe-core/playwright` would be a new dependency, so it was not added. Recommended follow-up once the owner says yes: one extra spec that runs axe on each view in both themes.
+- Real screen-reader passes (NVDA with Firefox, VoiceOver with Safari) and Windows High Contrast / forced-colors were not run; the checks above use Chromium and its accessibility tree. The SVG timeline and the sparkline have text equivalents (summary line, runs table), but only a real screen reader proves the reading order.
+- No skip-to-content link: there is one link before `main` on each page, so skipping it costs one Tab. Add one if the header grows.
+- Text spacing (1.4.12) and 200 percent zoom were not scripted beyond the existing reflow tests at 360 and 320 px.
+
+---
+
 ## 2026-11-26 — E2E coverage (M1 "E2E main flows")
 Audit of the ARCHITECTURE §8 E2E list against `apps/web/e2e/`. No item was missing; one integrated smoke was added.
 
