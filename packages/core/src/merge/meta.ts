@@ -78,7 +78,7 @@ export function looksLikeSha(token: string): boolean {
  * An explicit property value gets the same rule as a name token (hex, 40/64 long always, else a
  * digit and a letter), so `revision=1234567` (an SVN revision) is not a commit. Lowercased.
  */
-function commitFromProperty(value: string): string | undefined {
+export function normalizeCommit(value: string): string | undefined {
   const trimmed = value.trim();
   const ok = looksLikeSha(trimmed) || /^[0-9a-f]{64}$/i.test(trimmed);
   return ok ? trimmed.toLowerCase() : undefined;
@@ -230,7 +230,7 @@ export function runMetaFromFiles(files: RunFile[], hints: Partial<RunMeta> = {})
     for (const [rawKey, value] of allProperties(report)) {
       const key = normalizeKey(rawKey);
       if (COMMIT_KEYS.has(key)) {
-        const commit = commitFromProperty(value);
+        const commit = normalizeCommit(value);
         if (commit) commits.push(commit);
       } else if (BRANCH_KEYS.has(key) || key === GITHUB_REF) {
         const branch = branchFromProperty(key, value);

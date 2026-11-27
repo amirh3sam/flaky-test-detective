@@ -98,7 +98,8 @@ export function Dropzone({ busy, onCollect }: DropzoneProps) {
           XML files, folders or <span className="font-mono">.zip</span> archives from several CI
           runs. Put each run in its own folder (<span className="font-mono">run01</span>,{" "}
           <span className="font-mono">run02</span>…), or use one file per run. A project file (
-          <span className="font-mono">.ftd-project.json</span>) from an earlier export works too.
+          <span className="font-mono">.ftd-project.json</span>) from an earlier export, or a bundle
+          (<span className="font-mono">.ftd.json</span>) made by the CLI, works too.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <button

@@ -29,7 +29,12 @@ const MAX_DEPTH = 32;
 export function wanted(path: string): boolean {
   if (!path.includes("/")) return true;
   const lower = path.toLowerCase();
-  return lower.endsWith(".xml") || lower.endsWith(".zip") || lower.endsWith(".ftd-project.json");
+  return (
+    lower.endsWith(".xml") ||
+    lower.endsWith(".zip") ||
+    lower.endsWith(".ftd-project.json") ||
+    lower.endsWith(".ftd.json")
+  );
 }
 
 /** From `<input type=file>`: `webkitRelativePath` is set when a folder was chosen. */

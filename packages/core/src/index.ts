@@ -22,6 +22,23 @@ export {
   groupFilesIntoRuns,
   MAX_SKIP_TEXT,
 } from "./analyze";
+export type { Bundle, BundleMeta } from "./bundle";
+export {
+  BUNDLE_EXTENSION,
+  BUNDLE_FORMAT,
+  BUNDLE_VERSION,
+  BundleError,
+  BundleSchema,
+  bundleRunHint,
+  bundleText,
+  bundleToRuns,
+  cleanCiRunUrl,
+  MAX_BUNDLE_CHARS,
+  MAX_BUNDLE_FILE_CHARS,
+  MAX_BUNDLE_FILES,
+  MAX_BUNDLE_RUNS,
+  parseBundleText,
+} from "./bundle";
 export type { ClusterReport, FailureFingerprint } from "./cluster";
 export {
   clusterFailures,
@@ -73,6 +90,7 @@ export {
   MAX_PROJECT_RESULTS,
   MAX_PROJECT_RUNS,
   mergeRuns,
+  normalizeCommit,
   normalizeTimestamp,
   PROJECT_FILE_EXTENSION,
   PROJECT_FILE_FORMAT,

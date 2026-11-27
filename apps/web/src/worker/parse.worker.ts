@@ -1,4 +1,5 @@
 import * as Comlink from "comlink";
+import { readBundleFiles, splitBundleFiles } from "../lib/bundle-import";
 import {
   type AnalysisResult,
   type AnalyzeProgress,
@@ -57,14 +58,20 @@ const api = {
     onProgress?: (progress: AnalyzeProgress) => void,
   ): SourcesResult {
     try {
-      const { projectFiles, others } = splitProjectFiles(input.files);
-      const projectChars = projectFiles.reduce((sum, file) => sum + file.text.length, 0);
-      const { runs, skipped, ignored } = prepareSources({ ...input, files: others }, projectChars);
+      const { projectFiles: jsonFiles, others } = splitProjectFiles(input.files);
+      const { bundleFiles, projectFiles } = splitBundleFiles(jsonFiles);
+      // Bundles and project files share the import budget with the zips.
+      const jsonChars = jsonFiles.reduce((sum, file) => sum + file.text.length, 0);
+      const prepared = prepareSources({ ...input, files: others }, jsonChars);
+      const bundles = readBundleFiles(bundleFiles);
+      const { skipped, ignored } = prepared;
+      const runs = [...prepared.runs, ...bundles.runs];
+      const hints = { ...input.hints, ...bundles.hints };
       const result = analyzeRuns(
         { runs },
         {
           projectId: DEFAULT_PROJECT_ID,
-          ...(input.hints === undefined ? {} : { hints: input.hints }),
+          hints,
           ...(onProgress === undefined ? {} : { onProgress }),
         },
       );
@@ -75,7 +82,7 @@ const api = {
           : { ...result, ...analyzeMerge(combineMerges(result.merge, projects.merge)) };
       return {
         ...withProjects,
-        skipped: [...skipped, ...result.skipped, ...projects.skipped],
+        skipped: [...skipped, ...bundles.skipped, ...result.skipped, ...projects.skipped],
         ignored,
         notes: projects.overlapRuns > 0 ? [overlapNote(projects.overlapRuns)] : [],
       };
