@@ -10,11 +10,16 @@ export default defineConfig({
   reporter: process.env.CI
     ? [["list"], ["junit", { outputFile: "test-results/e2e-junit.xml" }]]
     : "list",
-  use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
+  // The service worker (FR-14) is blocked everywhere except the pwa project: it would change what the other specs see.
+  use: {
+    baseURL: `http://localhost:${port}`,
+    trace: "retain-on-failure",
+    serviceWorkers: "block",
+  },
   projects: [
     {
       name: "chromium",
-      testIgnore: /sample-timing|perf\.spec/,
+      testIgnore: /sample-timing|perf\.spec|pwa\.spec/,
       use: { ...devices["Desktop Chrome"] },
     },
     // The 3 s budget (FR-10) is measured alone: `test:e2e` runs this project in a second, separate step after
@@ -29,6 +34,12 @@ export default defineConfig({
       name: "perf",
       testMatch: /perf\.spec/,
       use: { ...devices["Desktop Chrome"] },
+    },
+    // FR-14: offline use needs the real service worker and a fresh browser context per test.
+    {
+      name: "pwa",
+      testMatch: /pwa\.spec/,
+      use: { ...devices["Desktop Chrome"], serviceWorkers: "allow" },
     },
   ],
   webServer: {

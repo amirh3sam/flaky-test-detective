@@ -65,7 +65,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 - [ ] Re-check Flakiness.io (local cross-run mode? account test) and add Trunk free tier + the CLIs to `docs/COMPETITORS.md` (FR-15)
 - [ ] Landing page with a fair comparison table + "what is a flaky test" (FR-15)
-- [ ] PWA: manifest, service worker, works offline (FR-14)
+- [x] PWA: manifest, service worker, works offline (FR-14)
 - [ ] README with GIF, architecture, fixture-suite story; MIT license; make the repo public
 - [ ] Publish the CLI to npm
 - [ ] Custom subdomain + link from amirhesambadiei.com and the GitHub profile
