@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
 import type { AnalysisResult, MergeResult } from "@/lib/core";
-import { loadSaved } from "@/lib/db";
+import { loadSavedRecords } from "@/lib/db";
 import { commitText, dateRangeText, summarizeRuns } from "@/lib/flaky-table";
 import { getSessionResult, getSessionSample, setSessionResult } from "@/lib/session-result";
 import { StorageError, UNAVAILABLE_MESSAGE } from "@/lib/storage-plan";
@@ -51,7 +51,7 @@ export function ProjectView() {
         return;
       }
       try {
-        const stored = await loadSaved();
+        const stored = await loadSavedRecords();
         if (stale) return;
         if (stored === undefined) {
           setState({ kind: "empty" });
@@ -59,7 +59,7 @@ export function ProjectView() {
         }
         setState({ kind: "loading", label: "Analyzing saved runs" });
         analyzer = createAnalyzer();
-        const result = await analyzer.analyzeSaved(stored);
+        const result = await analyzer.analyzeRecords(stored);
         if (!stale) setState({ kind: "ready", result });
       } catch (error) {
         if (stale) return;

@@ -18,6 +18,13 @@ export const DEFAULT_PROJECT_NAME = "My project";
 export type StoredTest = TestCase & { projectId: string };
 export type StoredResult = Result & { projectId: string };
 
+/** What IndexedDB holds for the project, as read: not yet checked, not yet in merge order. */
+export interface SavedRecords {
+  runs: Run[];
+  tests: StoredTest[];
+  results: StoredResult[];
+}
+
 export interface SavePlan {
   runs: Run[];
   tests: StoredTest[];
@@ -91,7 +98,7 @@ const withoutProject = <T extends { projectId: string }>({ projectId: _, ...rest
  * results are put back in the canonical merge order (the function that combines imports does it).
  */
 export function mergeFromRecords(
-  records: { runs: Run[]; tests: StoredTest[]; results: StoredResult[] },
+  records: SavedRecords,
   projectId: string = DEFAULT_PROJECT_ID,
 ): MergeResult {
   checkRecords(records, projectId);

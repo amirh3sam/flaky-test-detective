@@ -12,7 +12,7 @@ import {
 } from "../lib/core";
 import { prepareSources, type SourceInput } from "../lib/prepare-sources";
 import { overlapNote, readProjectFiles, splitProjectFiles } from "../lib/project-file";
-import { DEFAULT_PROJECT_ID } from "../lib/storage-plan";
+import { DEFAULT_PROJECT_ID, mergeFromRecords, type SavedRecords } from "../lib/storage-plan";
 
 // Not in the DOM lib; only defined inside a worker.
 declare const WorkerGlobalScope: unknown;
@@ -35,6 +35,17 @@ function checked(stored: MergeResult): MergeResult {
   const parsed = MergeResultSchema.safeParse(stored);
   if (!parsed.success) throw new Error("The saved data is damaged and could not be read");
   return parsed.data;
+}
+
+function combined(
+  before: MergeResult,
+  added: MergeResult,
+): { analysis: Omit<AnalysisResult, "skipped">; duplicateRuns: number } {
+  const union = combineMerges(before, added);
+  return {
+    analysis: analyzeMerge(union),
+    duplicateRuns: added.runs.length - (union.runs.length - before.runs.length),
+  };
 }
 
 /** Only strings and zip bytes go in and plain data comes out: nothing here touches the network. */
@@ -94,17 +105,23 @@ const api = {
   analyzeSaved(stored: MergeResult): SourcesResult {
     return { ...analyzeMerge(checked(stored)), skipped: [], ignored: 0 };
   },
+  /** Same as `analyzeSaved`, from the records as stored: checking and ordering them happens here, off the main thread. */
+  analyzeRecords(records: SavedRecords): SourcesResult {
+    return { ...analyzeMerge(mergeFromRecords(records)), skipped: [], ignored: 0 };
+  },
+  /** Same as `addToSaved`, from the records as stored. */
+  addToRecords(
+    records: SavedRecords,
+    added: MergeResult,
+  ): { analysis: Omit<AnalysisResult, "skipped">; duplicateRuns: number } {
+    return combined(mergeFromRecords(records), added);
+  },
   /** Adds a new import to saved data and analyzes the union. `duplicateRuns` were saved already. */
   addToSaved(
     stored: MergeResult,
     added: MergeResult,
   ): { analysis: Omit<AnalysisResult, "skipped">; duplicateRuns: number } {
-    const before = checked(stored);
-    const combined = combineMerges(before, added);
-    return {
-      analysis: analyzeMerge(combined),
-      duplicateRuns: added.runs.length - (combined.runs.length - before.runs.length),
-    };
+    return combined(checked(stored), added);
   },
   /** Lets tests prove the code really runs off the main thread. */
   scope(): "worker" | "main" {

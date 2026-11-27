@@ -36,7 +36,7 @@ jobs:
         run: npm run typecheck
 
       - name: Unit tests
-        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=test-results/unit-junit.xml
+        run: npx vitest run --project core --project web --project cli --reporter=default --reporter=junit --outputFile.junit=test-results/unit-junit.xml
 
       - name: Build
         run: npm run build

@@ -2,6 +2,7 @@ import {
   type DBSchema,
   deleteDB,
   type IDBPDatabase,
+  type IDBPObjectStore,
   type IDBPTransaction,
   openDB,
   type StoreNames,
@@ -15,6 +16,7 @@ import {
   mergeFromRecords,
   nextProject,
   planSave,
+  type SavedRecords,
   StorageError,
   type StoredResult,
   type StoredTest,
@@ -119,10 +121,52 @@ async function withDb<T>(work: (db: IDBPDatabase<FtdSchema>) => Promise<T>): Pro
 
 const projectRange = (projectId: string) => IDBKeyRange.bound([projectId], [projectId, []]);
 
-/** The saved project, or `undefined` when nothing is saved. Throws `StorageError`. */
-export async function loadSaved(): Promise<MergeResult | undefined> {
+/**
+ * Records per request. One `getAll` or burst of `put` calls over 60,000 results blocks the page for
+ * seconds, so both work in slices and wait for each slice, which hands the thread back to the browser.
+ * The transaction stays open meanwhile because every wait is on one of its own requests.
+ */
+const SLICE = 500;
+
+/** All results of a project in key order, `SLICE` per request. */
+async function readResults(
+  store: IDBPObjectStore<
+    FtdSchema,
+    ["projects", "runs", "tests", "results"],
+    "results",
+    "readonly"
+  >,
+  projectId: string,
+): Promise<StoredResult[]> {
+  const all: StoredResult[] = [];
+  let range = projectRange(projectId);
+  for (;;) {
+    const slice = await store.getAll(range, SLICE);
+    for (const record of slice) all.push(record);
+    const last = slice.at(-1);
+    if (slice.length < SLICE || last === undefined) return all;
+    range = IDBKeyRange.bound([last.projectId, last.runId, last.testId], [projectId, []], true);
+  }
+}
+
+/**
+ * The write in progress, if any. A save runs in the background after the summary is shown, so every
+ * other use of saved data (a second import, a read, a run edit, "Delete all data") waits for it:
+ * nobody sees half of it, and a delete never races it. A reload mid-write aborts the transaction, so
+ * either all of it is there afterwards or none.
+ */
+let saving: Promise<unknown> = Promise.resolve();
+const afterSave = () => saving;
+
+/**
+ * The saved records exactly as stored, or `undefined` when nothing is saved. Checking them and
+ * putting them in merge order (`mergeFromRecords`) is left to the caller, so it can happen in the
+ * worker: for 60,000 results that work takes a few hundred milliseconds. Throws `StorageError`.
+ */
+export async function loadSavedRecords(): Promise<SavedRecords | undefined> {
   if (!storageSupported()) throw unavailable();
   try {
+    await afterSave();
     if (!(await databaseExists())) return undefined;
     return await withDb(async (db) => {
       const tx = db.transaction(["projects", "runs", "tests", "results"], "readonly");
@@ -138,12 +182,22 @@ export async function loadSaved(): Promise<MergeResult | undefined> {
       const [runs, tests, results] = await Promise.all([
         tx.objectStore("runs").index("projectId").getAll(DEFAULT_PROJECT_ID),
         tx.objectStore("tests").getAll(range),
-        tx.objectStore("results").getAll(range),
+        readResults(tx.objectStore("results"), DEFAULT_PROJECT_ID),
         tx.done,
       ]);
       if (project === undefined || runs.length === 0) return undefined;
-      return mergeFromRecords({ runs, tests, results });
+      return { runs, tests, results };
     });
+  } catch (error) {
+    throw toStorageError(error);
+  }
+}
+
+/** The saved project, checked and in merge order, or `undefined` when nothing is saved. Throws `StorageError`. */
+export async function loadSaved(): Promise<MergeResult | undefined> {
+  const records = await loadSavedRecords();
+  try {
+    return records === undefined ? undefined : mergeFromRecords(records);
   } catch (error) {
     throw toStorageError(error);
   }
@@ -153,7 +207,17 @@ export async function loadSaved(): Promise<MergeResult | undefined> {
  * Adds the runs of `merge` that are not saved yet to the default project. All or nothing: on any
  * failure (also a write that throws at once) the transaction is aborted, so nothing is half-saved.
  */
-export async function saveImport(merge: MergeResult): Promise<{ addedRuns: number }> {
+export function saveImport(
+  merge: MergeResult,
+): Promise<{ addedRuns: number; savedBefore: number }> {
+  const run = saving.then(() => writeImport(merge));
+  saving = run.catch(() => {});
+  return run;
+}
+
+async function writeImport(
+  merge: MergeResult,
+): Promise<{ addedRuns: number; savedBefore: number }> {
   try {
     return await withDb(async (db) => {
       const tx = db.transaction(["projects", "runs", "tests", "results"], "readwrite");
@@ -186,11 +250,24 @@ export async function saveImport(merge: MergeResult): Promise<{ addedRuns: numbe
             ),
           );
           for (const run of plan.runs) write(runs.put(run));
-          for (const test of plan.tests) write(tests.put(test));
-          for (const result of plan.results) write(results.put(result));
+          // Wait for the slice before the one just issued: the browser keeps writing while we hand it the next.
+          let before: Promise<unknown> | undefined;
+          const putSliced = async <T>(put: (record: T) => Promise<unknown>, records: T[]) => {
+            for (let at = 0; at < records.length; at += SLICE) {
+              let last: Promise<unknown> | undefined;
+              for (const record of records.slice(at, at + SLICE)) {
+                last = put(record);
+                write(last);
+              }
+              await before;
+              before = last;
+            }
+          };
+          await putSliced((test) => tests.put(test), plan.tests);
+          await putSliced((result) => results.put(result), plan.results);
         }
         await Promise.all([...pending, tx.done]);
-        return { addedRuns: plan.addedRuns };
+        return { addedRuns: plan.addedRuns, savedBefore: runIds.length };
       } catch (error) {
         try {
           tx.abort();
@@ -214,6 +291,7 @@ export async function saveImport(merge: MergeResult): Promise<{ addedRuns: numbe
 export async function updateRun(runId: string, edit: RunEdit): Promise<boolean> {
   if (!storageSupported()) throw unavailable();
   try {
+    await afterSave();
     // Opening would create an empty database for a run that was never saved.
     if (!(await databaseExists())) return false;
     return await withDb(async (db) => {
@@ -245,6 +323,7 @@ export async function updateRun(runId: string, edit: RunEdit): Promise<boolean> 
 export async function deleteAll(): Promise<void> {
   if (!storageSupported()) return;
   try {
+    await afterSave();
     const pending = opened;
     opened = undefined;
     if (pending !== undefined) (await pending.catch(() => undefined))?.close();
