@@ -5,10 +5,10 @@
   "scripts": {
     "predev": "node scripts/build-sample.mjs",
     "dev": "next dev",
-    "build": "node scripts/build-sample.mjs && next build && node scripts/csp-hashes.mjs",
+    "build": "node scripts/build-sample.mjs && next build && node scripts/csp-hashes.mjs && node scripts/build-sw.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:e2e": "playwright test --project=chromium && playwright test --project=timing && playwright test --project=perf --workers=1"
+    "test:e2e": "playwright test --project=chromium && playwright test --project=timing && playwright test --project=perf --workers=1 && playwright test --project=pwa"
   },
   "dependencies": {
     "@ftd/core": "0.0.0",

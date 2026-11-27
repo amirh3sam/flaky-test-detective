@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="512" height="512">
+  <title>Flaky Test Detective</title>
+  <rect width="40" height="40" fill="#f4f2ec"/>
+  <g transform="translate(20 20) scale(0.7645) translate(-21.65 -21.65)" fill="none" stroke="#0a6b5d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17" cy="17" r="10"/>
+    <path d="m25 25 10 10"/>
+    <path d="M11 17 L14 17 L16 13 L19 21 L21 17 L23 17"/>
+  </g>
+</svg>
