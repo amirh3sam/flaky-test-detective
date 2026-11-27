@@ -51,9 +51,9 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 - [x] GitHub fetch: token form, list runs, pick N (FR-11)
 - [x] GitHub fetch: download + unzip + import with SHA/branch (direct from the browser, per the M0 spike) (FR-11)
-- [ ] CLI `collect` → `.ftd.json` bundle with CI env metadata (FR-12)
+- [x] CLI `collect` → `.ftd.json` bundle with CI env metadata (FR-12)
 - [ ] CLI `fetch owner/repo` (FR-12)
-- [ ] App imports bundles (FR-12)
+- [x] App imports bundles (FR-12)
 
 **Quality**
 

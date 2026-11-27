@@ -143,7 +143,7 @@ interface ParsedReport { format: "junit"; suites: ParsedSuite[]; properties; tot
 
 IndexedDB stores: `projects`, `runs`, `tests`, `results` (index on testId and runId). Raw XML is not kept, only the parsed data. Schema version starts at 1, with migrations in `apps/web/src/lib/db.ts`.
 
-Bundle file `.ftd.json`: `{ format: 'ftd-bundle', version: 1, runs: [{ meta, files: [{ name, content }] }] }`, validated with zod.
+Bundle file `.ftd.json` (FR-12, built): `{ format: 'ftd-bundle', version: 1, runs: [{ meta: { label?, commit?, branch?, startedAt?, ciRunUrl? }, files: [{ name, content }] }] }`, validated with zod in core (`BundleSchema`, `parseBundleText`; caps 2,000 runs, 20,000 files, 50 MB per file, 200 MB total). Written by the CLI (`collect`), read by the worker; file names are relative `/` paths. Distinct from the project file by `format` and by the `.ftd.json` extension.
 
 Project file `.ftd-project.json` (FR-13, built): `{ format: 'ftd-project', version: 1, exportedFrom?: 'flaky-test-detective', project: { name }, runs: Run[], tests: TestCase[], results: Result[] }`. Parsed data only (what IndexedDB holds), no raw XML and no tokens; written in canonical order with sorted keys. Validated in the worker by `fromProjectFile` (zod, caps of 2,000 runs and 2,000,000 results, unique ids, every result points at a listed run and test; a newer `version` is refused with a clear message). Distinct from the bundle: a different `format` value and extension.
 

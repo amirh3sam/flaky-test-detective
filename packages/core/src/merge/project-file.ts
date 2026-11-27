@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ResultAttemptSchema, ResultSchema, RunSchema, TestCaseSchema } from "../model/schemas";
 import type { MergeResult } from "../model/types";
 import { combineMerges } from "./combine";
+import { isRecord, sortKeys } from "./stable-json";
 
 export const PROJECT_FILE_FORMAT = "ftd-project";
 export const PROJECT_FILE_VERSION = 1;
@@ -62,9 +63,6 @@ export class ProjectFileError extends Error {
 
 const NOT_A_PROJECT_FILE = "Not a Flaky Test Detective project file";
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 /** Canonical order: runs, tests and results as `combineMerges` orders them. Pure. */
 export function toProjectFile(merge: MergeResult, name: string): ProjectFile {
   const ordered = combineMerges({ runs: [], tests: [], results: [] }, merge);
@@ -77,17 +75,6 @@ export function toProjectFile(merge: MergeResult, name: string): ProjectFile {
     tests: ordered.tests,
     results: ordered.results,
   };
-}
-
-function sortKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (isRecord(value)) {
-    // No prototype, so a "__proto__" key is an ordinary own key and cannot change the object.
-    const sorted: Record<string, unknown> = Object.create(null);
-    for (const key of Object.keys(value).sort()) sorted[key] = sortKeys(value[key]);
-    return sorted;
-  }
-  return value;
 }
 
 /** Same data, same bytes: object keys are sorted and the output is indented. */

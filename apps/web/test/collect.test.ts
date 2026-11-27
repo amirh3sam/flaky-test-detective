@@ -43,6 +43,7 @@ describe("wanted", () => {
     expect(wanted("ci/runs.zip")).toBe(true);
     expect(wanted("ci/run01/shot.png")).toBe(false);
     expect(wanted("ci/backup.ftd-project.json")).toBe(true);
+    expect(wanted("ci/b.ftd.json")).toBe(true);
     expect(wanted("ci/other.json")).toBe(false);
   });
 });
