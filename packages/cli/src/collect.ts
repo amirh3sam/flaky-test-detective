@@ -58,8 +58,8 @@ export class CollectError extends Error {
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 /** Room for the JSON around one file (key names, indentation, commas). */
-const FILE_OVERHEAD = 64;
-const RUN_OVERHEAD = 256;
+export const FILE_OVERHEAD = 64;
+export const RUN_OVERHEAD = 256;
 
 /** The slice of `node:path` the naming rules use, so tests can pass `win32` or `posix`. */
 export type PathApi = Pick<
@@ -268,17 +268,28 @@ export async function collectBundle(
       files: run.files.map((file) => ({ name: file.name, content: file.text })),
     })),
   };
-  // The estimate above can be a little off; the real text must fit what the app accepts.
-  while (bundleText(bundle).length > maxChars) {
-    const last = bundle.runs.at(-1);
-    const dropped = last?.files.pop();
-    if (last === undefined || dropped === undefined) break;
-    if (last.files.length === 0) bundle.runs.pop();
-    skip(dropped.name, "the bundle would be over the size limit");
+  for (const name of dropUntilFits(bundle, maxChars)) {
+    skip(name, "the bundle would be over the size limit");
   }
   const count = bundle.runs.reduce((sum, run) => sum + run.files.length, 0);
   if (count === 0) return { outputPath, runs: 0, files: 0, skipped, bytes, warnings };
   return { bundle, outputPath, runs: bundle.runs.length, files: count, skipped, bytes, warnings };
+}
+
+/**
+ * The size estimate made while reading can be a little off; the real text must fit what the app
+ * accepts. Drops the last files until it does and returns their names.
+ */
+export function dropUntilFits(bundle: Bundle, maxChars: number): string[] {
+  const dropped: string[] = [];
+  while (bundleText(bundle).length > maxChars) {
+    const last = bundle.runs.at(-1);
+    const file = last?.files.pop();
+    if (last === undefined || file === undefined) break;
+    if (last.files.length === 0) bundle.runs.pop();
+    dropped.push(file.name);
+  }
+  return dropped;
 }
 
 export async function writeBundle(path: string, bundle: Bundle): Promise<void> {
