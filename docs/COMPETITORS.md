@@ -37,7 +37,7 @@ How tested: `flakiness-junit-xml --disable-upload --commit-id <sha> <run-folder>
 | Error clustering, duration variance | ❓ not found in docs; needs checking in the app |
 
 ## Gaps so far (candidates for "3 things they miss")
-1. **Allure can't see retry-pass flakes.** On real Kafka data it flagged 0 of 3. That's the most common flake signal in CI (Surefire/Gradle/Playwright retries). ✅ verified
+1. **Allure's Flaky mark ignores retry-pass flakes.** On real Kafka data it flagged 0 of 3. That's the most common flake signal in CI (Surefire/Gradle/Playwright retries). ✅ verified. *Correction 2026-11-27:* Allure 3 also has a separate per-launch **Retried** mark (and "changed on retry" since 3.21.0), so it does show a retry inside one run; it does not keep retries in history, so it can't track them across runs. Say "not across runs", never "can't see".
 2. **Cross-run flaky detection without uploading anything.** Allure is local but misses flakes (1). Flakiness.io finds them but only server-side, behind an account. Teams that can't send test data to a third party have no zero-setup local option. ⚠️ strong, but Flakiness.io is free and self-hostable, so this is a privacy/convenience gap, not a hard one
 3. **Analysing history you already have.** Both tools build history going forward from when you wire them into CI. Loading 12 past runs into Allure took a hand-written script (generate in order, carry the history file). ⚠️ verified for Allure; for Flakiness.io, old runs can be uploaded one by one with `--commit-id`, so it's manual, not impossible
 4. **Automatic failure grouping by root cause.** Allure needs manual regex categories. Flakiness.io: unknown. ❓ to verify
@@ -58,6 +58,27 @@ Gaps 1–3 count; gap 4 does not (unverified).
 - Whether `flakiness show` sends report data to their server.
 - A second producer (pytest or Playwright JUnit); covered later by the fixtures task.
 - Trunk's free tier and the CLIs that FR-15's comparison covers (e.g. flakewall, flakemap, FlakyGuard from the idea-council notes): not tested yet. Roadmap task under M2.
+
+## Re-check 2026-11-27 (web research, not hands-on)
+
+| Tool | Local or upload | Free | Cross-run | Retry-aware | Formats | Notes |
+|---|---|---|---|---|---|---|
+| Flakiness.io | Upload + account for cross-run (or self-host) | 1 GB, 90 days, unlimited runs/users; paid from $49 | ✅ server-side | ✅ flip on the same commit | JUnit via bridge, native reporters | Still no local cross-run mode. Self-host: pricing page says all plans, homepage says Growth/Enterprise (❓). `flakiness show` data flow still ❓ |
+| Trunk Flaky Tests | Upload (CLI + API key) | ≤ 5 committers, 1M spans per committer | ✅ server-side | ✅ pass-on-retry monitor | JUnit | Quarantine included |
+| flakemap (PyPI, MIT) | **Local CLI** | ✅ | ✅ history of reports | ✅ recovered/exhausted attempts | JUnit (pytest, Jest, Surefire, Gradle, Go), TRX, NUnit3 | Closest local competitor: Wilson intervals, change points, HTML/MD/JSON output. Browser UI / GitHub fetch not seen (❓) |
+| flakewall (MIT) | Local CLI | ✅ | ✅ flip score | reruns | JUnit | Hobby-level, no releases |
+| FlakyGuard | — | — | — | — | — | Two unrelated things: a GitHub Action that reruns Maven suites (1 star), and Uber's research system that *repairs* flaky tests. Neither is a JUnit-history detector |
+| BuildPulse | SaaS upload | ❓ (sources disagree) | ✅ | ❓ | JUnit | |
+| Datadog Test Optimization | SaaS | paid | ✅ | ✅ | tracers | |
+| CircleCI Test Insights | built into CircleCI | plan-based | ✅ | ✅ same-commit pass+fail | JUnit | Only for CircleCI users |
+| GitLab test reports | built into GitLab | ✅ | failure counts only | ❌ | JUnit | No flake detection |
+
+**What this changes for our positioning (FR-15, landing page):**
+- Never say we are "the only local, retry-aware, cross-run tool": flakemap and flakewall exist. Say **in the browser, nothing to install, nothing uploaded**.
+- Allure wording: "its Flaky mark ignores retry-pass flakes and it doesn't track retries across runs".
+- Gaps 2–3 (no upload/account, existing history) still hold against Flakiness.io and Trunk. Both detect same-commit flips: never claim better detection.
+- Real differences to show: zero-install browser UI, GitHub Actions fetch with the token kept in the browser, per-test timelines, failure clusters, Markdown/quarantine export, works offline. Check flakemap's HTML report before leaning on "UI".
+- Still open (owner): the Flakiness.io account test and whether `flakiness show` sends data. Re-check flakemap before launch.
 
 ## Lesson for our parser
 With DTD/entity processing turned off (safety), we must still decode the five built-in XML entities (`&lt; &gt; &amp; &quot; &apos;`) and numeric references, or we'll show `&lt;` like Allure. Add a test for it.
