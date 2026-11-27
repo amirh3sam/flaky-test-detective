@@ -1,6 +1,7 @@
 {
   "name": "flaky-test-detective-monorepo",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24"

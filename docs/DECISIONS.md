@@ -4,6 +4,17 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-27 — README and license (M2)
+
+| # | Decision | Why | Alternative |
+|---|---|---|---|
+| 1 | **Screenshots, not a GIF.** Four PNGs in `docs/images/` (home summary, Flaky tab, test detail timeline, Clusters tab), taken from the built app with Playwright (1280 px, light theme, sample data) | A GIF needs a recorder or ffmpeg, which is a new tool. Screenshots show the same thing and stay small | Screen recording; add a GIF later if wanted |
+| 2 | **MIT license, "Copyright (c) 2026 Amirhesam Badiei".** `license: "MIT"` in all `package.json` files. The root, core and web stay `private`; the CLI stays `private` until it is published | Matches the plan in ARCHITECTURE section 9 | Apache-2.0 |
+| 3 | **Making the repo public is the owner's call** and stays an open roadmap line. The README says "private until launch" in Contributing; change it when the repo goes public | Public is hard to undo | |
+| 4 | **Wording follows the Landing rules:** no "the only", no claim of better detection; the CLI is "not yet published to npm", the hosted app is "coming soon" | Fair and checkable | |
+
+---
+
 ## 2026-11-27 — Landing content (FR-15)
 
 | # | Decision | Why | Alternative |
