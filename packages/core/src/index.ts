@@ -72,6 +72,46 @@ export {
   VERDICT_LABELS,
 } from "./export";
 export { singleLine } from "./export/escape";
+export type {
+  GithubArtifact,
+  GithubRun,
+  RateLimit,
+  RepoRef,
+  RunHint,
+  RunsQuery,
+} from "./github";
+export {
+  API_ORIGIN,
+  ARTIFACT_TOO_BIG,
+  ARTIFACTS_PER_PAGE,
+  artifactFileName,
+  artifactSkipReason,
+  artifactsUrl,
+  artifactZipUrl,
+  DEFAULT_RUNS,
+  describeHttpFailure,
+  describeRateLimit,
+  describeRun,
+  GithubError,
+  isRateLimited,
+  isValidWorkflow,
+  MAX_ARTIFACT_BYTES,
+  MAX_RUNS,
+  MAX_TOTAL_DOWNLOAD_BYTES,
+  MIN_RUNS,
+  NETWORK_FAILURE,
+  parseArtifacts,
+  parseRepo,
+  parseRunCount,
+  parseRuns,
+  readRateLimit,
+  readRetryAfter,
+  runFolder,
+  runHint,
+  runsUrl,
+  sanitizeCiRunUrl,
+  shortSha,
+} from "./github";
 export type { CaseIdentity, IdentityContext } from "./identity";
 export { identifyReport, testIdentity, UNNAMED } from "./identity";
 export type {
@@ -116,3 +156,5 @@ export {
   scoreSeries,
   scoreTests,
 } from "./score";
+export type { PathCheck, ZipExtract, ZipLimits } from "./zip";
+export { checkEntryPath, extractZip, ZIP_LIMITS } from "./zip";

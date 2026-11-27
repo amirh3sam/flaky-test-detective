@@ -1,7 +1,9 @@
 import type { Collected } from "./collect";
 import {
+  ARTIFACT_TOO_BIG,
   ARTIFACTS_PER_PAGE,
   artifactFileName,
+  artifactSkipReason,
   artifactsUrl,
   artifactZipUrl,
   describeHttpFailure,
@@ -11,7 +13,6 @@ import {
   type GithubRun,
   isRateLimited,
   MAX_ARTIFACT_BYTES,
-  MAX_TOTAL_DOWNLOAD_BYTES,
   NETWORK_FAILURE,
   parseArtifacts,
   parseRuns,
@@ -105,11 +106,11 @@ export function createGithubClient(
       const declared = Number(response.headers.get("content-length"));
       if (response.headers.get("content-length") !== null && declared > MAX_ARTIFACT_BYTES) {
         await response.body?.cancel().catch(() => {});
-        throw new GithubError(TOO_BIG);
+        throw new GithubError(ARTIFACT_TOO_BIG);
       }
       try {
         const data = await response.arrayBuffer();
-        if (data.byteLength > MAX_ARTIFACT_BYTES) throw new GithubError(TOO_BIG);
+        if (data.byteLength > MAX_ARTIFACT_BYTES) throw new GithubError(ARTIFACT_TOO_BIG);
         return data;
       } catch (error) {
         if (error instanceof GithubError || signal?.aborted) throw error;
@@ -135,9 +136,6 @@ export interface FetchedRuns extends Collected {
 /** Shown when a fetch ends with nothing to import (also by the importer when the zips held no report). */
 export const NO_REPORTS =
   "No test reports found in the selected runs. Tip: set the workflow filter (for example ci.yml) or the artifact name.";
-
-const TOO_BIG = "Skipped: the artifact is over the 100 MB limit.";
-const SIZE_MB = (bytes: number) => `${Math.max(1, Math.round(bytes / 1048576))} MB`;
 
 /**
  * Downloads every artifact of the chosen runs, one run after the other, and shapes the result like
@@ -195,23 +193,9 @@ export async function fetchRunArtifacts(
       const taken = new Set<string>();
       for (const artifact of named) {
         const label = `${runName}: ${artifact.name}`;
-        if (artifact.expired) {
-          fail("The artifact has expired and is no longer on GitHub.", label);
-          continue;
-        }
-        if (artifact.sizeBytes === undefined) {
-          fail("Skipped: GitHub did not report a valid size for the artifact.", label);
-          continue;
-        }
-        if (artifact.sizeBytes > MAX_ARTIFACT_BYTES) {
-          fail(
-            `Skipped: the artifact is ${SIZE_MB(artifact.sizeBytes)}, over the 100 MB limit.`,
-            label,
-          );
-          continue;
-        }
-        if (totalBytes + artifact.sizeBytes > MAX_TOTAL_DOWNLOAD_BYTES) {
-          fail("Skipped: the fetch is over 200 MB in total.", label);
+        const skipReason = artifactSkipReason(artifact, totalBytes);
+        if (skipReason !== undefined) {
+          fail(skipReason, label);
           continue;
         }
         report(`Downloading ${label}`);

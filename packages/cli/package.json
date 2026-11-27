@@ -19,6 +19,7 @@
     "commander": "15.1.0"
   },
   "devDependencies": {
+    "fflate": "0.8.3",
     "tsup": "9.0.0"
   }
 }
