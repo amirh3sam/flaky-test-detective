@@ -247,21 +247,27 @@ function Report({
         <Tabs tabs={TABS} active={active} onChange={select} label="Report sections">
           {/* Stays mounted while hidden, so its search, filters and page survive a tab switch. */}
           <div hidden={active !== "flaky"}>
+            <h2 className="sr-only">Flaky tests</h2>
             <FlakyTab result={result} focusQuery={params.get("q")} />
           </div>
           <div hidden={active !== "clusters"}>
+            <h2 className="sr-only">Failure clusters</h2>
             <ClustersTab result={result} focusSignature={params.get("cluster")} />
           </div>
           <div hidden={active !== "slow"}>
+            <h2 className="sr-only">Slow and variable tests</h2>
             <SlowTab result={result} />
           </div>
           {active === "runs" && (
-            <RunsTab
-              result={result}
-              analyze={reanalyze}
-              onResult={onResult}
-              sample={sample !== undefined}
-            />
+            <>
+              <h2 className="sr-only">Runs</h2>
+              <RunsTab
+                result={result}
+                analyze={reanalyze}
+                onResult={onResult}
+                sample={sample !== undefined}
+              />
+            </>
           )}
         </Tabs>
       </div>

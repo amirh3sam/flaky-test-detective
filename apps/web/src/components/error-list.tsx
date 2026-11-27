@@ -64,7 +64,7 @@ export function ErrorList({ rows }: { rows: SkipRow[] }) {
         </div>
       ) : (
         <details className="mt-2 overflow-hidden rounded-xl border border-line bg-surface">
-          <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium hover:bg-sunken">
+          <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium hover:bg-sunken">
             Show the list
           </summary>
           <div className="border-t border-line">

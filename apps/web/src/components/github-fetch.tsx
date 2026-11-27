@@ -37,6 +37,8 @@ const SKIPPED_BY_DEFAULT: ReadonlySet<string> = new Set([
   "startup_failure",
 ]);
 
+type FieldKey = "repo" | "workflow" | "runs" | "token";
+
 type Phase =
   | { kind: "form" }
   | { kind: "listing" }
@@ -81,6 +83,8 @@ export function GithubFetch({
   const [runs, setRuns] = useState<GithubRun[]>([]);
   const [chosen, setChosen] = useState<ReadonlySet<number>>(new Set());
   const [problem, setProblem] = useState<string | undefined>(undefined);
+  /** The field a form error is about: marked invalid, linked to the message and focused. */
+  const [badField, setBadField] = useState<FieldKey | undefined>(undefined);
   const [failures, setFailures] = useState<SkipRow[]>([]);
   const [rate, setRate] = useState<RateLimit | undefined>(undefined);
   const [notice, setNotice] = useState<string | undefined>(undefined);
@@ -134,25 +138,32 @@ export function GithubFetch({
     event.preventDefault();
     setNotice(undefined);
     setFailures([]);
+    setBadField(undefined);
+    const reject = (field: FieldKey, message: string) => {
+      setProblem(message);
+      setBadField(field);
+      document.getElementById(`${ids}-${field}`)?.focus();
+    };
     const repo = parseRepo(repoText);
     const count = parseRunCount(countText);
     if (repo === undefined) {
-      setProblem("Enter the repository as owner/repo, for example acme/web-app.");
+      reject("repo", "Enter the repository as owner/repo, for example acme/web-app.");
       return;
     }
     if (workflow.trim() !== "" && !isValidWorkflow(workflow)) {
-      setProblem("The workflow is a file name such as ci.yml, or a number.");
+      reject("workflow", "The workflow is a file name such as ci.yml, or a number.");
       return;
     }
     if (count === undefined) {
-      setProblem(`Runs must be a whole number from ${MIN_RUNS} to ${MAX_RUNS}.`);
+      reject("runs", `Runs must be a whole number from ${MIN_RUNS} to ${MAX_RUNS}.`);
       return;
     }
     if (token.trim() === "") {
-      setProblem("Paste a GitHub token. It stays in this browser.");
+      reject("token", "Paste a GitHub token. It stays in this browser.");
       return;
     }
     setProblem(undefined);
+    setBadField(undefined);
     repoRef.current = repo;
     const controller = new AbortController();
     abort.current = controller;
@@ -229,6 +240,16 @@ export function GithubFetch({
       return next;
     });
 
+  /** Marks a field invalid and ties it to the error message (WCAG 3.3.1). */
+  const invalid = (field: FieldKey, extra?: string) => {
+    const bad = badField === field && problem !== undefined;
+    const describedBy = [extra, bad ? `${ids}-problem` : undefined].filter(Boolean).join(" ");
+    return {
+      "aria-invalid": bad || undefined,
+      "aria-describedby": describedBy === "" ? undefined : describedBy,
+    };
+  };
+
   const formBusy = busy || phase.kind === "listing" || phase.kind === "fetching";
 
   return (
@@ -253,6 +274,7 @@ export function GithubFetch({
               <input
                 id={`${ids}-repo`}
                 className={fieldClass}
+                {...invalid("repo")}
                 value={repoText}
                 placeholder="owner/repo"
                 autoComplete="off"
@@ -266,6 +288,7 @@ export function GithubFetch({
               <input
                 id={`${ids}-runs`}
                 className={fieldClass}
+                {...invalid("runs")}
                 inputMode="numeric"
                 value={countText}
                 onChange={(e) => setCountText(e.target.value)}
@@ -277,6 +300,7 @@ export function GithubFetch({
               <input
                 id={`${ids}-workflow`}
                 className={fieldClass}
+                {...invalid("workflow")}
                 value={workflow}
                 placeholder="ci.yml"
                 autoComplete="off"
@@ -326,7 +350,7 @@ export function GithubFetch({
               value={token}
               autoComplete="off"
               spellCheck={false}
-              aria-describedby={`${ids}-token-help`}
+              {...invalid("token", `${ids}-token-help`)}
               onChange={(e) => changeToken(e.target.value)}
               data-testid="gh-token"
             />
@@ -375,6 +399,7 @@ export function GithubFetch({
 
         {problem !== undefined && (
           <p
+            id={`${ids}-problem`}
             role="alert"
             className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm"
             data-testid="gh-problem"

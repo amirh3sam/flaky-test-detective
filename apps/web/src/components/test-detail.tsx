@@ -316,6 +316,14 @@ function Timeline({ detail, skipTo }: { detail: TestDetail; skipTo: string }) {
                   <g transform={`translate(${point.x} ${point.y})`}>
                     <OutcomeShape outcome={run.outcome} />
                   </g>
+                  {/* Full-column hit area: at 24 px pitch the markers still meet the 24 px target size. */}
+                  <rect
+                    x={point.x - layout.pitch / 2}
+                    y="0"
+                    width={layout.pitch}
+                    height="92"
+                    className="fill-transparent"
+                  />
                 </a>
               );
             })}
