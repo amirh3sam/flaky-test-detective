@@ -31,6 +31,37 @@ const stored = (page: Page) =>
     return counts;
   });
 
+/**
+ * Holds the database open back until `window.__release()`, so a save stays "Saving..." for as long as
+ * the test wants (no timing involved). The data is not written before that.
+ */
+const holdOpen = (page: Page) =>
+  page.addInitScript(() => {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    (window as unknown as { __release: () => void }).__release = () => release();
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (this: IDBFactory, ...args) {
+      const request = open.apply(this, args);
+      const add = request.addEventListener.bind(request);
+      request.addEventListener = ((type: string, listener: EventListener, options?: unknown) =>
+        type === "success"
+          ? add(type, (event) => void gate.then(() => listener(event)), options as boolean)
+          : add(type, listener, options as boolean)) as typeof request.addEventListener;
+      return request;
+    };
+  });
+
+/** True when the page asks before it is closed (a `beforeunload` handler cancels the event). */
+const closeIsBlocked = (page: Page) =>
+  page.evaluate(() => {
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+
 test.describe("saved data (FR-13)", () => {
   test("an import is still there after a reload", async ({ page, baseURL }) => {
     const check = watch(page, baseURL);
@@ -60,6 +91,7 @@ test.describe("saved data (FR-13)", () => {
     await open(page);
     await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
     await expect(page.getByTestId("runs")).toHaveText("5");
+    await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
 
     await page.reload();
     await expect(page.getByTestId("runs")).toHaveText("5");
@@ -78,6 +110,7 @@ test.describe("saved data (FR-13)", () => {
     await page.getByTestId("file-input").setInputFiles(runs([7, 8, 9]));
     await expect(page.getByText("2 runs were already saved and skipped.")).toBeVisible();
     await expect(page.getByTestId("runs")).toHaveText("9");
+    await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
 
     await page.reload();
     await expect(page.getByTestId("runs")).toHaveText("9");
@@ -89,6 +122,7 @@ test.describe("saved data (FR-13)", () => {
     await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5, 6, 7, 8]));
     await expect(page.getByTestId("runs")).toHaveText("8");
     const fresh = await page.getByTestId("summary").textContent();
+    await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
     await page.reload();
     await expect(page.getByTestId("runs")).toHaveText("8");
     expect(await page.getByTestId("summary").textContent()).toBe(fresh);
@@ -202,6 +236,7 @@ test.describe("saved data (FR-13)", () => {
     await open(page);
     await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3]));
     await expect(page.getByTestId("runs")).toHaveText("3");
+    await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
 
     // Corrupt one run record behind the app's back: no label (the schema requires one).
     await page.evaluate(
@@ -243,10 +278,131 @@ test.describe("saved data (FR-13)", () => {
     check();
   });
 
+  test("the summary shows first, saving goes on in the background, and Open full report works at once", async ({
+    page,
+    baseURL,
+  }) => {
+    const check = watch(page, baseURL);
+    await open(page);
+    await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
+    await expect(page.getByTestId("runs")).toHaveText("5");
+    // The report opens from the result in memory, whether or not the save has finished.
+    await page.getByTestId("open-report").click();
+    await expect(page).toHaveURL(/\/project$/);
+    await expect(page.getByTestId("flaky-tab")).toBeVisible();
+    await expect(page.getByTestId("run-line")).toContainText("5 runs");
+    await page.goBack();
+    await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
+    await expect(page.getByTestId("saving")).toHaveCount(0);
+    await expect(page.getByTestId("status")).toContainText("Saved in this browser.");
+    check();
+  });
+
+  test("a second import and Delete all data wait for the save in progress", async ({
+    page,
+    baseURL,
+  }) => {
+    const check = watch(page, baseURL);
+    await open(page);
+    await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
+    await expect(page.getByTestId("runs")).toHaveText("5");
+    // Straight away: a second import. It reads saved data after the first save has committed.
+    await page.getByTestId("file-input").setInputFiles(runs([6, 7, 8]));
+    await expect(page.getByTestId("runs")).toHaveText("8");
+    await expect(page.getByTestId("saved-data")).toContainText("8 runs kept");
+    await page.reload();
+    await expect(page.getByTestId("runs")).toHaveText("8");
+
+    // Delete all data right after an import: it waits for the save, then removes everything.
+    await page.getByTestId("file-input").setInputFiles(runs([9]));
+    await expect(page.getByTestId("runs")).toHaveText("9");
+    await expect(page.getByTestId("saved-data")).toContainText("9 runs kept");
+    await page.getByRole("button", { name: "Delete all data" }).click();
+    await page.getByRole("button", { name: "Yes, delete everything" }).click();
+    await expect(page.getByTestId("notice")).toHaveText(
+      "All saved data was deleted from this browser.",
+    );
+    expect(await databases(page)).not.toContain("ftd");
+    check();
+  });
+
+  test("reloading before the save has finished leaves nothing half-saved", async ({ page }) => {
+    await holdOpen(page);
+    await open(page);
+    await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
+    await expect(page.getByTestId("runs")).toHaveText("5");
+    // The write has not started (the database open is held back), so the reload cuts it off.
+    await expect(page.getByTestId("saving")).toBeVisible();
+    await page.reload();
+    await page.locator('[data-testid="dropzone"][data-ready="true"]').waitFor();
+    const counts = await stored(page);
+    expect(counts === null || Object.values(counts).every((n) => n === 0)).toBe(true);
+    await expect(page.getByTestId("summary")).toHaveCount(0);
+  });
+
+  test("Saving asks before the tab closes, and a Cancel of a newer import still shows the saved runs", async ({
+    page,
+    baseURL,
+  }) => {
+    const check = watch(page, baseURL);
+    await holdOpen(page);
+    await open(page);
+    await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
+    await expect(page.getByTestId("runs")).toHaveText("5");
+    await expect(page.getByTestId("saving")).toBeVisible();
+    expect(await closeIsBlocked(page)).toBe(true);
+
+    // A second import starts while the first is still saving, then it is cancelled.
+    await page.getByTestId("file-input").setInputFiles(runs([6, 7, 8]));
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByTestId("notice")).toContainText("Cancelled");
+    await page.evaluate(() => (window as unknown as { __release: () => void }).__release());
+
+    // The first import finished saving after it was replaced: the start page shows it as saved.
+    await expect(page.getByTestId("runs")).toHaveText("5");
+    await expect(page.getByTestId("saved-data")).toContainText("5 runs kept");
+    expect(await closeIsBlocked(page)).toBe(false);
+    check();
+  });
+
+  test("a save that fails after a newer import took over is still reported", async ({
+    page,
+    baseURL,
+  }) => {
+    const check = watch(page, baseURL);
+    await holdOpen(page);
+    await page.addInitScript(() => {
+      const put = IDBObjectStore.prototype.put;
+      let failed = false;
+      IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args) {
+        if (this.name === "results" && !failed) {
+          failed = true;
+          throw new DOMException("full", "QuotaExceededError");
+        }
+        return put.apply(this, args);
+      };
+    });
+    await open(page);
+    await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
+    await expect(page.getByTestId("runs")).toHaveText("5");
+    await page.getByTestId("file-input").setInputFiles(runs([6, 7, 8]));
+    await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
+    await page.evaluate(() => (window as unknown as { __release: () => void }).__release());
+
+    await expect(page.getByTestId("save-failed")).toContainText("An earlier import was not saved.");
+    await expect(page.getByTestId("save-failed")).toContainText("no space left");
+    // The newer import is not affected: it is shown and saved on its own.
+    await expect(page.getByTestId("runs")).toHaveText("3");
+    await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
+    expect(await closeIsBlocked(page)).toBe(false);
+    check();
+  });
+
   test("only parsed records are stored: 5 runs, 8 tests, 40 results", async ({ page }) => {
     await open(page);
     await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
     await expect(page.getByTestId("runs")).toHaveText("5");
+    await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
     const counts = await stored(page);
     expect(counts).toEqual({ projects: 1, runs: 5, tests: 8, results: 40 });
   });

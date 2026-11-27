@@ -16,9 +16,10 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test": "vitest run --project core --project web --project cli",
+    "test:perf": "vitest run --project perf",
+    "test:watch": "vitest --project core --project web --project cli",
+    "test:coverage": "vitest run --project core --project web --project cli --coverage",
     "test:e2e": "npm run test:e2e -w apps/web"
   },
   "devDependencies": {

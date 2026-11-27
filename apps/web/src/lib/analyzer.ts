@@ -2,6 +2,7 @@ import * as Comlink from "comlink";
 import type { ParseWorkerApi, SourcesResult } from "../worker/parse.worker";
 import type { AnalysisResult, AnalyzeProgress, AnalyzeRun, MergeResult } from "./core";
 import type { SourceInput } from "./prepare-sources";
+import type { SavedRecords } from "./storage-plan";
 
 export interface Analyzer {
   /** Rejects with a plain Error if the worker fails to load, crashes or is disposed meanwhile. */
@@ -16,6 +17,13 @@ export interface Analyzer {
   ): Promise<SourcesResult>;
   /** Recomputes scores, clusters and durations of saved data in the worker. */
   analyzeSaved(stored: MergeResult): Promise<SourcesResult>;
+  /** Like `analyzeSaved`, from the records as stored: validating and ordering them happens in the worker. */
+  analyzeRecords(records: SavedRecords): Promise<SourcesResult>;
+  /** Like `addToSaved`, from the records as stored. */
+  addToRecords(
+    records: SavedRecords,
+    added: MergeResult,
+  ): Promise<{ analysis: Omit<AnalysisResult, "skipped">; duplicateRuns: number }>;
   /** Adds an import to saved data and analyzes the union; `duplicateRuns` were already saved. */
   addToSaved(
     stored: MergeResult,
@@ -84,6 +92,8 @@ export function createAnalyzer(): Analyzer {
         ),
       ),
     analyzeSaved: (stored) => guarded(() => start().analyzeSaved(stored)),
+    analyzeRecords: (records) => guarded(() => start().analyzeRecords(records)),
+    addToRecords: (records, added) => guarded(() => start().addToRecords(records, added)),
     addToSaved: (stored, added) => guarded(() => start().addToSaved(stored, added)),
     scope: () => guarded(() => start().scope()),
     dispose: () => stop("The analysis was cancelled"),
