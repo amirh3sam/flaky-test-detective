@@ -57,7 +57,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 **Quality**
 
-- [ ] E2E: sample → flaky list; drop → results; bundle; export; persistence (all)
+- [x] E2E: sample → flaky list; drop → results; bundle; export; persistence (all)
 - [x] Performance check: 60k results under 5 s, no long tasks over 100 ms (NFR) (summary after 3 s, import long task under 80 ms; background save about 4 s, per-run storage waits for the owner, see DECISIONS)
 - [ ] Accessibility pass (NFR)
 
