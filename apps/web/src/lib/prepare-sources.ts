@@ -3,6 +3,7 @@ import {
   DEFAULT_MAX_TOTAL_CHARS,
   groupFilesIntoRuns,
   MAX_SKIP_TEXT,
+  type RunMeta,
   type SkippedFile,
   singleLine,
 } from "./core";
@@ -12,6 +13,8 @@ export interface SourceInput {
   files: { path: string; text: string }[];
   /** Whole `.zip` files; `name` is the path shown to the user and the prefix of every entry. */
   zips: { name: string; data: ArrayBuffer }[];
+  /** Known metadata per run, keyed by run name (a GitHub fetch puts its runs under `run-<id>`). */
+  hints?: Record<string, Partial<RunMeta>>;
 }
 
 export interface PreparedSources {

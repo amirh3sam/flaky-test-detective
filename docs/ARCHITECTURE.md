@@ -149,7 +149,7 @@ Project file `.ftd-project.json` (FR-13, built): `{ format: 'ftd-project', versi
 
 ## 5. Routes / API
 
-- `/`: landing, "Try sample data", import (files / bundle / GitHub).
+- `/`: landing, "Try sample data", import (files / bundle / GitHub). GitHub fetch: `components/github-fetch.tsx` (UI), `lib/github.ts` (pure helpers), `lib/github-client.ts` (fetch; hands zips to the normal import path, run metadata in `Collected.hints`). See DECISIONS "GitHub fetch (FR-11)".
 - `/project`: overview of the one local project with Flaky, Clusters, Slow & variable and Runs tabs, chosen by `?tab=flaky|clusters|slow|runs` (a client component reading IndexedDB; `useSearchParams` inside a `Suspense` boundary). There is no `[id]` in v1: a dynamic route would not be prerendered and its inline scripts would have no CSP hash (DECISIONS 2026-11-26 "Project overview routing").
 - `/project?test=<id>` (planned, FR-8): test detail + timeline as a query parameter, for the same reason. A `/project/[id]/...` layout comes only with several projects and a nonce-based CSP.
 - No API routes. The M0 spike showed GitHub artifacts download straight from the browser (CORS allowed on `api.github.com` and the storage host), so the planned `/api/gh-relay` is dropped. See DECISIONS 2026-11-25.

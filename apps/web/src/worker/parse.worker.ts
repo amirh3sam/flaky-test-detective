@@ -62,7 +62,11 @@ const api = {
       const { runs, skipped, ignored } = prepareSources({ ...input, files: others }, projectChars);
       const result = analyzeRuns(
         { runs },
-        { projectId: DEFAULT_PROJECT_ID, ...(onProgress === undefined ? {} : { onProgress }) },
+        {
+          projectId: DEFAULT_PROJECT_ID,
+          ...(input.hints === undefined ? {} : { hints: input.hints }),
+          ...(onProgress === undefined ? {} : { onProgress }),
+        },
       );
       const projects = readProjectFiles(projectFiles, new Set(result.merge.runs.map((r) => r.id)));
       const withProjects =

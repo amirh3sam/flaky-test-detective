@@ -1,3 +1,5 @@
+import type { RunMeta } from "./core";
+
 /** A file plus the path to show and group by (`folder/run01/a.xml`), which `File` itself lacks for dropped folders. */
 export interface SourceFile {
   file: File;
@@ -12,6 +14,8 @@ export interface Collected {
   notes: string[];
   /** Entries the browser could not read. */
   unreadable: { file: string; reason: string }[];
+  /** Known run metadata keyed by run folder name (set by the GitHub fetch only). */
+  hints?: Record<string, Partial<RunMeta>>;
 }
 
 export const MAX_VISITED = 50_000;
