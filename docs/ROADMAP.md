@@ -67,7 +67,8 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [ ] Flakiness.io account test + does `flakiness show` send data (needs an account; owner) (FR-15)
 - [x] Landing page with a fair comparison table + "what is a flaky test" (FR-15)
 - [x] PWA: manifest, service worker, works offline (FR-14)
-- [ ] README with GIF, architecture, fixture-suite story; MIT license; make the repo public
+- [x] README with screenshots, architecture, fixture-suite story; MIT license (no GIF: screenshots only, see DECISIONS)
+- [ ] Make the repo public (owner decision)
 - [ ] Publish the CLI to npm
 - [ ] Custom subdomain + link from amirhesambadiei.com and the GitHub profile
 - [ ] Dogfood: this repo's CI artifacts in the demo
