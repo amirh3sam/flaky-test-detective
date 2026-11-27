@@ -351,7 +351,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Which report formats work?",
-    a: "JUnit XML from Maven Surefire and Failsafe, Gradle, jest-junit, pytest and Playwright's JUnit reporter, plus Cucumber's JUnit output. Other formats are not read yet.",
+    a: "JUnit XML from Maven Surefire and Failsafe, Gradle, jest-junit, Vitest, pytest and Playwright's JUnit reporter, plus Cucumber's JUnit output. Other formats are not read yet.",
   },
   {
     q: "Does it work offline?",

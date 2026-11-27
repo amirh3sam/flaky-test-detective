@@ -16,6 +16,10 @@ import { allSuites, clone, isRetry, normalize } from "./producers/shared";
 /**
  * Guesses the producer from the parsed report alone.
  * - jest-junit: root <testsuites name="jest tests">.
+ * - vitest: root <testsuites name="vitest tests"> (its JUnit reporter) is "unknown" on purpose, checked
+ *   before playwright. Vitest also writes totals, flat suites with hostname and timestamp, and classname =
+ *   file, so it would pass for Playwright, whose identity uses the hostname. Vitest's hostname is the CI machine,
+ *   different on every run, which would give every test a new ID in every run.
  * - pytest: root <testsuites name="pytest tests">, or a single top-level suite named "pytest".
  * - playwright: root <testsuites> with totals (any name), flat suites that all have hostname (the
  *   project) and timestamp, no properties, and every classname equal to its suite name (the file).
@@ -34,6 +38,7 @@ import { allSuites, clone, isRetry, normalize } from "./producers/shared";
  */
 export function detectProducer(report: ParsedReport): Producer {
   if (report.name === "jest tests") return "jest-junit";
+  if (report.name === "vitest tests") return "unknown";
   if (
     report.name === "pytest tests" ||
     (report.suites.length === 1 && report.suites[0]?.name === "pytest")

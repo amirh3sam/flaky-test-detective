@@ -34,6 +34,7 @@ test.describe("sample data (FR-10)", () => {
     await expect(top).toContainText("random failure ~30% of attempts");
     await expect(top).toContainText("race against a tight timeout");
     await expect(top).not.toContainText("always fails");
+    await expect(page.getByTestId("sample-about")).toContainText("No flaky tests");
     await expect(page.getByTestId("status")).toContainText(
       "Analysis finished: 12 runs, 8 tests, 2 flaky",
     );
@@ -102,6 +103,12 @@ test.describe("sample data (FR-10)", () => {
     await expect(page.getByTestId("flaky")).toHaveText("1");
     await expect(page.getByTestId("top-flaky")).toContainText("testClassicClose");
     await expect(page.getByTestId("sample-banner")).toContainText("Apache Kafka");
+
+    // This project's own CI: a healthy suite, so the right answer is no flaky test.
+    await loadSample(page, "sample-ftd-ci", "5");
+    await expect(page.getByTestId("tests")).toHaveText("1,394");
+    await expect(page.getByTestId("flaky")).toHaveText("0");
+    await expect(page.getByTestId("sample-banner")).toContainText("this project's own CI");
     check();
   });
 
@@ -144,6 +151,8 @@ test.describe("sample data (FR-10)", () => {
     await expect(page.getByTestId("sample-playwright-no-retries")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByTestId("sample-kafka")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByTestId("sample-ftd-ci")).toBeFocused();
     await page.keyboard.press("Tab");
     const about = page.getByText("About these samples");
     await expect(about).toBeFocused();

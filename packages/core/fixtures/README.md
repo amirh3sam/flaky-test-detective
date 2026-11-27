@@ -1,13 +1,13 @@
 # Fixtures
 
 Real test reports used by the parser and analysis tests. Each producer folder has a README with sources.
-**Sources and licences:** the fixtures are CI test output from [microsoft/vsts-extension-retrospectives](https://github.com/microsoft/vsts-extension-retrospectives/blob/main/LICENSE) (MIT), [SQLMesh/sqlmesh](https://github.com/SQLMesh/sqlmesh/blob/main/LICENSE) (Apache-2.0), [databricks/dbt-databricks](https://github.com/databricks/dbt-databricks/blob/main/LICENSE) (Apache-2.0) [apache/kafka](https://github.com/apache/kafka/blob/trunk/LICENSE) (Apache-2.0) and [niranjankagri/cucumber-java-framework](https://github.com/niranjankagri/cucumber-java-framework/blob/main/LICENSE) (MIT), unmodified apart from the cleaning script. The Playwright and Surefire sets are the owner's own.
+**Sources and licences:** the fixtures are CI test output from [microsoft/vsts-extension-retrospectives](https://github.com/microsoft/vsts-extension-retrospectives/blob/main/LICENSE) (MIT), [SQLMesh/sqlmesh](https://github.com/SQLMesh/sqlmesh/blob/main/LICENSE) (Apache-2.0), [databricks/dbt-databricks](https://github.com/databricks/dbt-databricks/blob/main/LICENSE) (Apache-2.0) [apache/kafka](https://github.com/apache/kafka/blob/trunk/LICENSE) (Apache-2.0) and [niranjankagri/cucumber-java-framework](https://github.com/niranjankagri/cucumber-java-framework/blob/main/LICENSE) (MIT), unmodified apart from the cleaning script. The Playwright and Surefire sets and this project's own CI reports (`vitest-playwright/ftd-ci`, MIT at launch) are the owner's own.
 
 Cleaned with a script that:
 - replaced personal paths with `C:\work\…` or `C:\Users\user\…`
 - kept only a safe allow-list of Surefire `<property>` entries
 - trimmed long `<system-out>`/`<system-err>` blocks to 15 lines, with a marker
-- set CI runner machine names (`hostname="..."`) to `runner`, and the Windows runner account `runneradmin` to `user`
+- set CI runner machine names (`hostname="..."`) to `runner`, and the Windows runner account `runneradmin` to `user` (the dogfood set keeps one distinct name per machine, `runner-1`, `runner-2`, ..., see its README)
 
 Failures, test names, times and structure are untouched. Never edit a fixture by hand to make a test pass.
 
@@ -22,3 +22,4 @@ Failures, test names, times and structure are untouched. Never edit a fixture by
 | `jest-junit/vsts-retrospectives` | jest-junit (Microsoft vsts-extension-retrospectives) | 6 | 2727 cases per run; suite = test file path, classname = describe path; duplicate titles in one file (not retries); 1 fail-then-pass across runs |
 | `pytest/sqlmesh-windows` | pytest `--junitxml` + xdist (SQLMesh, Windows) | 6 | Dotted-module classname, `[param]` names, collection-skipped modules (`classname=""`), 3 Windows setup errors that pass in other runs |
 | `pytest/dbt-databricks-sql-endpoint` | pytest + pytest-rerunfailures `--reruns 2` (dbt-databricks nightly) | 10 | Reruns as repeated empty `<testcase>`, rerun-then-pass (looks like duplicate passes), 7 errors after 2 reruns in one run |
+| `vitest-playwright/ftd-ci` | Vitest JUnit + Playwright JUnit (this project's CI, `main`) | 5 (2 report files each) | Dogfood: 1,277 to 1,388 unit cases per run plus a 1 to 5 case e2e file; Vitest's CI machine name changes between runs; nothing failed, so no flaky test is the correct result |

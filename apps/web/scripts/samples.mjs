@@ -76,6 +76,26 @@ export const SAMPLES = [
     modified:
       "Modified: long logs trimmed for size, and personal paths and runner names replaced. Failures, names and times are untouched.",
   },
+  {
+    id: "ftd-ci",
+    button: "Try this project's CI data",
+    label: "Sample: this project's own CI (Vitest + Playwright, no flaky tests)",
+    fixtureDir: "vitest-playwright/ftd-ci",
+    layout: "run-folders",
+    zipName: "ftd-ci.zip",
+    summary:
+      "The last 5 CI runs of this project on main (27 Nov 2026), 2 report files each: Vitest unit tests (about 1,300 tests) and the Playwright end-to-end report. A healthy suite: nothing failed, so the detector should find no flaky test. The honest answer is part of the demo.",
+    planted: [
+      "No flaky tests: 0 in the Flaky list, 0 failure clusters. That is the correct result for these runs",
+      "Two report dialects in one run folder: Vitest (unit-junit.xml) and Playwright (e2e-junit.xml)",
+      "Test IDs stay the same although CI used a different machine in some runs, and the suite grew from 1,277 to 1,388 unit tests",
+    ],
+    source:
+      "The CI workflow of this project (artifact junit-reports), fetched with the project's own CLI: flaky-test-detective fetch.",
+    licence: "MIT (this project, public at launch).",
+    modified:
+      "Modified: CI machine names replaced, and the names of the privacy-check unit tests changed so they hold no secret-like text. Results and times are untouched.",
+  },
 ];
 
 /** Where an XML file of the fixture folder goes inside the zip. `relative` uses `/`. */

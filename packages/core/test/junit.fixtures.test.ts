@@ -31,18 +31,19 @@ const EXPECTED_CASES_PER_SET: Record<string, number> = {
   "playwright/template-no-retries": 80,
   "playwright/template-retries": 96,
   "surefire/bdd-cucumber": 4,
+  "vitest-playwright/ftd-ci": 6832,
 };
 
 describe("real fixtures", () => {
-  it("parses all 285 files and every result passes the schema", () => {
-    expect(parsed).toHaveLength(285);
+  it("parses all 295 files and every result passes the schema", () => {
+    expect(parsed).toHaveLength(295);
     for (const { path, report } of parsed) {
       expect(ParsedReportSchema.safeParse(report).success, path).toBe(true);
     }
   });
 
   it("keeps every case and failure/error element", () => {
-    expect(allCases).toHaveLength(37127);
+    expect(allCases).toHaveLength(43959);
     const attempts = allCases.flatMap((c) => c.attempts);
     expect(attempts.filter((a) => a.status === "failed" || a.status === "error")).toHaveLength(58);
     expect(failureElements(allCases).filter((a) => a.status !== "skipped")).toHaveLength(58);
@@ -139,6 +140,7 @@ const SNAPSHOT_SETS = [
   "playwright/template-no-retries",
   "playwright/template-retries",
   "surefire/bdd-cucumber",
+  "vitest-playwright/ftd-ci",
 ];
 
 describe("fixture snapshots", () => {

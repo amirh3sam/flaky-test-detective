@@ -95,12 +95,24 @@ describe("scoreTests on real fixtures", () => {
       "cucumber/cucumber-java-framework",
       "playwright/template-retries",
       "pytest/dbt-databricks-sql-endpoint",
+      "vitest-playwright/ftd-ci",
     ]) {
       for (const s of load(set).stats) {
         expect(s.sameCommitFlake, `${set} ${s.testId}`).toBe(false);
         expect(s.verdict, `${set} ${s.testId}`).not.toBe("flaky-same-commit");
       }
     }
+  });
+
+  it("finds no flaky test in this project's own CI runs (5 runs, nothing failed)", () => {
+    const { merge, stats } = load("vitest-playwright/ftd-ci");
+    expect(merge.runs).toHaveLength(5);
+    expect(stats).toHaveLength(1394);
+    const verdicts: Record<string, number> = {};
+    for (const s of stats) verdicts[s.verdict] = (verdicts[s.verdict] ?? 0) + 1;
+    // Two tests are seen in too few runs for a verdict (the CI e2e file holds a different spec per run).
+    expect(verdicts).toEqual({ stable: 1392, insufficient: 2 });
+    expect(stats.every((s) => s.score === 0)).toBe(true);
   });
 
   it("is deterministic: scoring twice gives the same list", () => {

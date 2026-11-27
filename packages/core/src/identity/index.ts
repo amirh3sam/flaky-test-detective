@@ -114,7 +114,7 @@ function partsFor(c: NormalizedCase, { producer, suite, suitePath }: IdentityCon
       };
     }
     default: {
-      // surefire, gradle, unknown
+      // surefire, gradle, unknown (Vitest reports land here: classname is the file, name the describe path)
       const location = classname || suitePath.map(collapse).filter(Boolean).join("/");
       const title = collapse(c.name);
       const file = c.file ?? suite.file;

@@ -76,6 +76,7 @@ describe("buildManifest", () => {
           { path: "run01-1/b.xml", bytes: 1 },
         ],
       },
+      "ftd-ci": { zipBytes: 5, files: [{ path: "run01-9/unit-junit.xml", bytes: 1 }] },
     });
     expect(manifest.version).toBe(1);
     expect(manifest.samples[0]).toMatchObject({
@@ -116,6 +117,15 @@ describe("the bundled sets, through the normal import path", () => {
     expect(result.merge.tests).toHaveLength(18);
     expect(flaky.total).toBe(1);
     expect(flaky.top[0]?.name).toMatch(/^testClassicClose/);
+  });
+  it("this project's own CI: 5 runs, 1394 tests, 2 dialects, and honestly no flaky test", () => {
+    const { result, flaky } = analyze("ftd-ci");
+    expect(result.merge.runs).toHaveLength(5);
+    expect(result.merge.tests).toHaveLength(1394);
+    expect(flaky.total).toBe(0);
+    expect(result.clusters).toHaveLength(0);
+    const producers = new Set(result.merge.tests.map((t) => t.id.split(":")[0]));
+    expect([...producers].sort()).toEqual(["playwright", "unknown"]);
   });
   it("every sample says what is planted and where it comes from", () => {
     for (const sample of SAMPLES) {

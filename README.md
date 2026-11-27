@@ -75,6 +75,7 @@ JUnit XML. Many tools write it, but each one records retries differently. Each p
 | Maven Surefire / Failsafe | `flakyFailure`, `flakyError` and `rerunFailure` elements inside the test case |
 | Gradle (JUnit 5, retry plugin) | The same test case appears twice in one run (first failed, then passed). Merged into one case |
 | jest-junit | Jest has no retry data in the report. Duplicate titles in one file are kept apart, not merged |
+| Vitest (`junit` reporter) | No retry data. Read with the generic rule (file + test name); the CI machine name (its `hostname`) is not part of the test ID |
 | pytest (`--junitxml`) | pytest-rerunfailures writes each rerun as an extra empty `<testcase>`. The reruns are merged into one case |
 | Playwright (JUnit reporter) | The report hides retries. A pass after a retry is found from the `-retryN` attachment paths. Retries without attachments stay invisible |
 | Cucumber (JUnit formatter) | No retry data. Scenario outline rows (`#1.1`) become a family. `[TC-nnn]` tags are ignored for identity |
@@ -145,7 +146,7 @@ Download bundles from several runs and drop them into the app. Each bundle becom
 
 ## The fixture suite
 
-Parsers break on real reports, not on tidy ones. So the tests run against **285+ real report files** from public projects and the author's own test templates:
+Parsers break on real reports, not on tidy ones. So the tests run against **295+ real report files** from public projects and the author's own test templates:
 
 | Source | Producer | Runs |
 | --- | --- | --- |
@@ -156,6 +157,7 @@ Parsers break on real reports, not on tidy ones. So the tests run against **285+
 | `cucumber-java-framework` | Cucumber JVM + Selenium | 23 |
 | The author's Playwright template, with and without retries, with planted flaky tests | Playwright | 22 |
 | The author's BDD template | Maven Surefire + Cucumber | 1 |
+| This project's own CI (dogfood) | Vitest + Playwright | 5 |
 
 Plus hand-written Surefire retry samples, because no real Surefire report with retries was available.
 
