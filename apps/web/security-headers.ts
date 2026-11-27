@@ -16,8 +16,8 @@ export function contentSecurityPolicy(dev: boolean): string {
     dev ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    // artifact downloads redirect to https://*.blob.core.windows.net: add it when the GitHub fetch lands
-    "connect-src 'self' https://api.github.com",
+    // GitHub fetch (FR-11): the API, and the storage host its artifact downloads redirect to.
+    "connect-src 'self' https://api.github.com https://*.blob.core.windows.net",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",

@@ -29,7 +29,11 @@ test.describe("security headers", () => {
   test("the CSP keeps data on the device and scripts under hash control", async ({ request }) => {
     const csp = parseCsp((await request.get("/")).headers()["content-security-policy"] ?? "");
     expect(csp.get("default-src")).toEqual(["'self'"]);
-    expect(csp.get("connect-src")).toEqual(["'self'", "https://api.github.com"]);
+    expect(csp.get("connect-src")).toEqual([
+      "'self'",
+      "https://api.github.com",
+      "https://*.blob.core.windows.net",
+    ]);
     expect(csp.get("worker-src")).toEqual(["'self'", "blob:"]);
     expect(csp.get("frame-ancestors")).toEqual(["'none'"]);
     expect(csp.get("object-src")).toEqual(["'none'"]);
@@ -48,8 +52,11 @@ test.describe("security headers", () => {
     expect(scripts).not.toContain("'sha256-FTD-HASHES-PENDING'");
     expect(scripts).not.toContain("'unsafe-inline'");
     expect(scripts).not.toContain("'unsafe-eval'");
-    // The blob host for GitHub artifacts is added only when that feature exists.
-    expect(csp.get("connect-src")?.join(" ")).not.toContain("blob.core.windows.net");
+    // Report data can only go to our origin, the GitHub API and GitHub artifact storage: no other host.
+    for (const source of csp.get("connect-src") ?? [])
+      expect(["'self'", "https://api.github.com", "https://*.blob.core.windows.net"]).toContain(
+        source,
+      );
   });
 
   test("a full import works with zero CSP violations and no outside request", async ({

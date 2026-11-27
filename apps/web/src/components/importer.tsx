@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type Analyzer, createAnalyzer } from "@/lib/analyzer";
 import type { Collected } from "@/lib/collect";
 import { deleteAll, loadSaved, saveImport, storageSupported } from "@/lib/db";
+import { NO_REPORTS } from "@/lib/github-client";
 import { loadSample } from "@/lib/load-sample";
 import { readFiles } from "@/lib/read-files";
 import { setSessionResult, setSessionSample } from "@/lib/session-result";
@@ -18,6 +19,7 @@ import type { SourcesResult } from "@/worker/parse.worker";
 import type { Sample } from "../../scripts/samples.mjs";
 import { Dropzone } from "./dropzone";
 import { ErrorList, type SkipRow } from "./error-list";
+import { GithubFetch } from "./github-fetch";
 import { Progress, type ProgressState } from "./progress";
 import { SampleData } from "./sample-data";
 import { SavedData } from "./saved-data";
@@ -183,14 +185,21 @@ export function Importer() {
       );
       if (!current()) return;
       report({ label: "Analyzing reports" }, true);
-      const result = await instance.analyzeSources({ files: read.files, zips: read.zips }, (p) =>
-        report({ label: "Analyzing reports", done: p.done, total: p.total }, p.done >= p.total),
+      const result = await instance.analyzeSources(
+        {
+          files: read.files,
+          zips: read.zips,
+          ...(collected.hints === undefined ? {} : { hints: collected.hints }),
+        },
+        (p) =>
+          report({ label: "Analyzing reports", done: p.done, total: p.total }, p.done >= p.total),
       );
       if (!current()) return;
       await loading.current;
       if (!current()) return;
 
       const notes = [...collected.notes, ...(result.notes ?? [])];
+      if (collected.hints !== undefined && result.merge.runs.length === 0) notes.push(NO_REPORTS);
       let shown: SourcesResult = result;
       let persisted = false;
       if (sample) {
@@ -327,6 +336,7 @@ export function Importer() {
         }}
       />
       <SampleData busy={busy} onLoad={runSample} />
+      <GithubFetch busy={busy} onCollect={(collected) => void start(Promise.resolve(collected))} />
 
       {/* Always in the page so assistive tech reliably announces changes. */}
       <p role="status" aria-live="polite" className="sr-only" data-testid="status">
