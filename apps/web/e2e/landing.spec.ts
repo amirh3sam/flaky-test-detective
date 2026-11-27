@@ -110,6 +110,7 @@ test("the FAQ is honest about formats, offline and the CLI", async ({ page, base
     "Failsafe",
     "Gradle",
     "jest-junit",
+    "Vitest",
     "pytest",
     "Playwright",
     "Cucumber",

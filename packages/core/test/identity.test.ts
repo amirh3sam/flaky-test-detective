@@ -126,6 +126,25 @@ describe("surefire / gradle / unknown", () => {
   });
 });
 
+describe("vitest reports (producer unknown)", () => {
+  it("is unknown:file::describe > test and ignores the CI machine name", () => {
+    const c = kase("Foo > does a thing", { classname: "packages/core/test/foo.test.ts" });
+    const a = identify(
+      "unknown",
+      c,
+      suiteOf("packages/core/test/foo.test.ts", { hostname: "runner-1" }),
+    );
+    const b = identify(
+      "unknown",
+      c,
+      suiteOf("packages/core/test/foo.test.ts", { hostname: "runner-2" }),
+    );
+    expect(a.id).toBe("unknown:packages/core/test/foo.test.ts::Foo > does a thing");
+    expect(a.id).toBe(b.id);
+    expect(a.family).toBeUndefined();
+  });
+});
+
 describe("jest-junit", () => {
   const suite = suiteOf("components\\__tests__\\feedbackItem.test.tsx");
 

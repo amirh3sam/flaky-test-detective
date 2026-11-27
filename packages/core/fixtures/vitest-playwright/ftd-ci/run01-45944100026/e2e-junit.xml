@@ -1,0 +1,14 @@
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="6.127767">
+<testsuite name="pwa.spec.ts" timestamp="2026-11-27T05:14:04.042Z" hostname="pwa" tests="5" failures="0" skipped="0" time="4.897" errors="0">
+<testcase name="installable and offline (FR-14) › has a web app manifest with icons and theme colours" classname="pwa.spec.ts" time="0.764">
+</testcase>
+<testcase name="installable and offline (FR-14) › works offline after the first visit: start page, sample, full report, 404" classname="pwa.spec.ts" time="2.218">
+</testcase>
+<testcase name="installable and offline (FR-14) › serves /sw.js fresh, under the same security headers" classname="pwa.spec.ts" time="0.012">
+</testcase>
+<testcase name="installable and offline (FR-14) › GitHub fetch says clearly that it is offline" classname="pwa.spec.ts" time="1.096">
+</testcase>
+<testcase name="installable and offline (FR-14) › keeps only the app&apos;s own static files, never report data or other origins" classname="pwa.spec.ts" time="0.807">
+</testcase>
+</testsuite>
+</testsuites>

@@ -26,6 +26,7 @@ const JEST_SET = "jest-junit/vsts-retrospectives";
 const PLAYWRIGHT_RETRIES = "playwright/template-retries";
 const PLAYWRIGHT_NO_RETRIES = "playwright/template-no-retries";
 const CUCUMBER_SET = "cucumber/cucumber-java-framework";
+const DOGFOOD_SET = "vitest-playwright/ftd-ci";
 
 const real = xmlFiles(FIXTURES).map((path) => {
   const parts = pathParts(path);
@@ -68,7 +69,18 @@ describe("producer detection on real fixtures", () => {
       "pytest/dbt-databricks-sql-endpoint": ["pytest"],
       "pytest/sqlmesh-windows": ["pytest"],
       "surefire/bdd-cucumber": ["surefire"],
+      "vitest-playwright/ftd-ci": ["playwright", "unknown"],
     });
+  });
+
+  it("reads our own CI: unit-junit.xml is unknown (Vitest, never playwright) and e2e-junit.xml is playwright, in every run", () => {
+    const ours = real.filter((p) => p.set === DOGFOOD_SET);
+    expect(ours).toHaveLength(10);
+    for (const { name, report } of ours) {
+      expect(detectProducer(report), name).toBe(
+        name.endsWith("unit-junit.xml") ? "unknown" : "playwright",
+      );
+    }
   });
 
   it("classifies the synthetic Surefire and Failsafe samples as surefire", () => {

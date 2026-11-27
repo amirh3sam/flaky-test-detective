@@ -42,6 +42,7 @@ const DISTINCT: Record<string, number> = {
   "pytest/dbt-databricks-sql-endpoint": 239,
   "pytest/sqlmesh-windows": 2934,
   "surefire/bdd-cucumber": 4,
+  "vitest-playwright/ftd-ci": 1394,
 };
 
 describe("identity on real fixtures", () => {
@@ -188,6 +189,36 @@ describe("identity on real fixtures", () => {
     const module = sqlmesh.filter((c) => c.classname === "");
     expect(module.length).toBeGreaterThan(0);
     expect(module[0]?.identity.id).toMatch(/^pytest:::tests\./);
+  });
+
+  it("gives our own Vitest tests the same ids in all 5 runs, although the CI machine changes", () => {
+    const set = "vitest-playwright/ftd-ci";
+    const unit = (run: string) =>
+      inSet(set)
+        .filter((f) => f.run === run && f.name.endsWith("unit-junit.xml"))
+        .flatMap((f) => f.cases);
+    const hostnames = (run: string) =>
+      new Set(
+        inSet(set)
+          .filter((f) => f.run === run && f.name.endsWith("unit-junit.xml"))
+          .flatMap((f) => f.adapted.suites.map((s) => s.hostname)),
+      );
+    expect(runs(set)).toHaveLength(5);
+    const all = runs(set);
+    const [first, ...rest] = all;
+    expect(new Set(all.flatMap((run) => [...hostnames(run)])).size).toBeGreaterThan(1);
+    const reference = new Set(idsOf(unit(first as string)));
+    for (const run of rest) {
+      const ids = idsOf(unit(run));
+      expect(
+        ids.every((id) => id.startsWith("unknown:packages/") || id.startsWith("unknown:apps/")),
+      ).toBe(true);
+      expect(ids.some((id) => /runner-\d/.test(id))).toBe(false);
+      // Later runs only added tests as the project grew, so the older run is a subset (never a rename).
+      const newer = new Set(ids);
+      const [older, newest] = [reference, newer].sort((x, y) => x.size - y.size);
+      expect([...(older as Set<string>)].every((id) => (newest as Set<string>).has(id))).toBe(true);
+    }
   });
 
   it("gives the Playwright planted flaky tests the same ids in all 12 runs", () => {

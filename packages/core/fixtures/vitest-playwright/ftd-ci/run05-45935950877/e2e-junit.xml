@@ -1,0 +1,92 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="46.14505199999999">
+<testsuite name="perf.spec.ts" timestamp="2026-11-27T03:49:10.047Z" hostname="perf" tests="1" failures="0" skipped="0" time="44.139" errors="0">
+<testcase name="performance (NFR): 30 runs x 2,000 tests › analysis under 5 s and no long task over 100 ms while importing; then the report stays responsive" classname="perf.spec.ts" time="44.139">
+<properties>
+<property name="input" value="30 files, 16.6 MB XML, 60,000 results">
+</property>
+<property name="import: file pick to summary" value="2881 ms">
+</property>
+<property name="import: file pick to saved (background save done)" value="8590 ms">
+</property>
+<property name="import: phases (ms)" value="read 125, analyze in worker 2749">
+</property>
+<property name="import + background save: long tasks" value="2 over 50 ms, longest 94 ms">
+</property>
+<property name="heap after import (main thread)" value="104 MB">
+</property>
+<property name="interaction: open report (Flaky tab)" value="2 long tasks, longest 163 ms">
+</property>
+<property name="interaction: show all verdicts (2,000 tests)" value="0 long tasks, longest 0 ms">
+</property>
+<property name="interaction: sort by name" value="0 long tasks, longest 0 ms">
+</property>
+<property name="interaction: 250 rows per page" value="0 long tasks, longest 0 ms">
+</property>
+<property name="interaction: type in search (8 keys)" value="2 long tasks, longest 129 ms">
+</property>
+<property name="interaction: clear search" value="1 long tasks, longest 80 ms">
+</property>
+<property name="interaction: Clusters tab" value="0 long tasks, longest 0 ms">
+</property>
+<property name="interaction: Slow &amp; variable tab" value="0 long tasks, longest 0 ms">
+</property>
+<property name="interaction: Runs tab" value="0 long tasks, longest 0 ms">
+</property>
+<property name="interaction: back to Flaky tab" value="1 long tasks, longest 77 ms">
+</property>
+<property name="interaction: open a test (detail with 30-run timeline)" value="0 long tasks, longest 0 ms">
+</property>
+<property name="heap after interactions (main thread)" value="104 MB">
+</property>
+<property name="IndexedDB: raw getAll of 60,000 results" value="1956 ms">
+</property>
+<property name="reload /project from IndexedDB to table visible (wall clock)" value="6050 ms">
+</property>
+<property name="reload: long tasks" value="3 over 50 ms, longest 158 ms">
+</property>
+<property name="heap after reload (main thread)" value="104 MB">
+</property>
+<property name="second import (60k onto 60k saved): file pick to summary" value="6266 ms">
+</property>
+<property name="second import: file pick to saved (checked after the wait)" value="at most 12601 ms">
+</property>
+<property name="second import: long tasks" value="4 over 50 ms, longest 186 ms">
+</property>
+</properties>
+<system-out>
+<![CDATA[[perf] marks ftd:read@125 ftd:analyzed@2875 ftd:saved@8591
+[perf] long tasks (offset+ms) -2549+69 -1595+1611 2806+69 2911+94
+
+[perf] {
+  "input": "30 files, 16.6 MB XML, 60,000 results",
+  "import: file pick to summary": "2881 ms",
+  "import: file pick to saved (background save done)": "8590 ms",
+  "import: phases (ms)": "read 125, analyze in worker 2749",
+  "import + background save: long tasks": "2 over 50 ms, longest 94 ms",
+  "heap after import (main thread)": "104 MB",
+  "interaction: open report (Flaky tab)": "2 long tasks, longest 163 ms",
+  "interaction: show all verdicts (2,000 tests)": "0 long tasks, longest 0 ms",
+  "interaction: sort by name": "0 long tasks, longest 0 ms",
+  "interaction: 250 rows per page": "0 long tasks, longest 0 ms",
+  "interaction: type in search (8 keys)": "2 long tasks, longest 129 ms",
+  "interaction: clear search": "1 long tasks, longest 80 ms",
+  "interaction: Clusters tab": "0 long tasks, longest 0 ms",
+  "interaction: Slow & variable tab": "0 long tasks, longest 0 ms",
+  "interaction: Runs tab": "0 long tasks, longest 0 ms",
+  "interaction: back to Flaky tab": "1 long tasks, longest 77 ms",
+  "interaction: open a test (detail with 30-run timeline)": "0 long tasks, longest 0 ms",
+  "heap after interactions (main thread)": "104 MB",
+  "IndexedDB: raw getAll of 60,000 results": "1956 ms",
+  "reload /project from IndexedDB to table visible (wall clock)": "6050 ms",
+  "reload: long tasks": "3 over 50 ms, longest 158 ms",
+  "heap after reload (main thread)": "104 MB",
+  "second import (60k onto 60k saved): file pick to summary": "6266 ms",
+  "second import: file pick to saved (checked after the wait)": "at most 12601 ms",
+  "second import: long tasks": "4 over 50 ms, longest 186 ms"
+}
+
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

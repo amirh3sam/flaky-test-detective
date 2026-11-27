@@ -34,6 +34,7 @@ describe("fixtures", () => {
       "pytest/dbt-databricks-sql-endpoint",
       "pytest/sqlmesh-windows",
       "surefire/bdd-cucumber",
+      "vitest-playwright/ftd-ci",
     ]);
   });
 
@@ -65,7 +66,7 @@ describe("fixtures", () => {
 
   it("keeps every test case and failure from the original reports", () => {
     const all = files.map(read).join("\n");
-    expect(count(all, /<testcase\b/g)).toBe(37127);
+    expect(count(all, /<testcase\b/g)).toBe(43959);
     expect(count(all, /<(failure|error)\b/g)).toBe(58);
   });
 

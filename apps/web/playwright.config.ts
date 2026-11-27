@@ -2,14 +2,22 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = 3100;
 
+// `test:e2e` runs one `playwright test --project=<name>` step after another. One JUnit file per project,
+// so a later step does not overwrite the report of an earlier one (CI uploads test-results/*.xml).
+const project = process.argv
+  .find((arg) => arg.startsWith("--project="))
+  ?.slice("--project=".length);
+const junitFile = `test-results/e2e-${project || "all"}-junit.xml`;
+
 export default defineConfig({
   testDir: "./e2e",
+  // Playwright empties its output folder at the start of every `playwright test` call. The JUnit files sit in
+  // test-results/ itself, so traces go one folder down and the earlier steps' reports survive.
+  outputDir: "test-results/artifacts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: process.env.CI
-    ? [["list"], ["junit", { outputFile: "test-results/e2e-junit.xml" }]]
-    : "list",
+  reporter: process.env.CI ? [["list"], ["junit", { outputFile: junitFile }]] : "list",
   // The service worker (FR-14) is blocked everywhere except the pwa project: it would change what the other specs see.
   use: {
     baseURL: `http://localhost:${port}`,

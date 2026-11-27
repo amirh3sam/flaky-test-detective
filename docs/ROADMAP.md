@@ -71,7 +71,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [ ] Make the repo public (owner decision)
 - [ ] Publish the CLI to npm
 - [ ] Custom subdomain + link from amirhesambadiei.com and the GitHub profile
-- [ ] Dogfood: this repo's CI artifacts in the demo
+- [x] Dogfood: this repo's CI artifacts in the demo (4th sample, 5 runs of `main`, no flaky test found; Vitest detection fixed)
 - [ ] Write-up post (dev.to / LinkedIn) + ask 3 SDET leads for feedback
 
 ## Later

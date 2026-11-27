@@ -439,3 +439,74 @@ exports[`fixture snapshots > surefire/bdd-cucumber 1`] = `
   "totals": undefined,
 }
 `;
+
+exports[`fixture snapshots > vitest-playwright/ftd-ci 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "pwa.spec.ts",
+          "durationMs": 764,
+          "failure": undefined,
+          "name": "installable and offline (FR-14) › has a web app manifest with icons and theme colours",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "pwa.spec.ts",
+          "durationMs": 2218,
+          "failure": undefined,
+          "name": "installable and offline (FR-14) › works offline after the first visit: start page, sample, full report, 404",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "pwa.spec.ts",
+          "durationMs": 12,
+          "failure": undefined,
+          "name": "installable and offline (FR-14) › serves /sw.js fresh, under the same security headers",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "pwa.spec.ts",
+          "durationMs": 1096,
+          "failure": undefined,
+          "name": "installable and offline (FR-14) › GitHub fetch says clearly that it is offline",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "pwa.spec.ts",
+          "durationMs": 807,
+          "failure": undefined,
+          "name": "installable and offline (FR-14) › keeps only the app's own static files, never report data or other origins",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 4897,
+      "name": "pwa.spec.ts",
+      "suites": [],
+    },
+  ],
+  "totals": {
+    "durationMs": 6128,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 5,
+  },
+}
+`;
