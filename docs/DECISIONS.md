@@ -4,6 +4,15 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-11-27 — Landing content (FR-15)
+
+| # | Decision | Why | Alternative |
+|---|---|---|---|
+| 1 | **Importer stays the hero.** `Landing` (`apps/web/src/components/landing.tsx`, a server component, no state, no inline styles) renders inside `main` below the importer: h2 "What is a flaky test?", "How it works", "How it compares", "Questions" (the sources list is an h3 under the comparison). The page stays prerendered (`○ /`); the content is in the served HTML (`landing.spec.ts` checks it). The wrapper is `max-w-5xl`; the importer and header stay `max-w-3xl` | The tool is the landing page; static keeps the CSP hashes valid | A separate marketing page |
+| 2 | **Wording rules.** Never "the only" tool (flakemap and flakewall exist); never claim better detection than Flakiness.io or Trunk (they detect same-commit flips too); Allure: "its Flaky mark ignores retry-pass flakes ... and it doesn't track retries across runs" (it has a per-run Retried mark); our real differences are zero install, nothing uploaded, existing CI history (incl. GitHub fetch, token kept in the browser), timelines, clusters, export, offline. An e2e fails on the text "the only" | Fair and checkable (COMPETITORS.md re-check 2026-11-27) | Feature-count table |
+| 3 | **Table:** six rows, columns as in FR-15. Values come from COMPETITORS.md; unknowns say "Not checked" with a question mark icon and a footnote; the account column is words only (needing an account is a trade-off, not a score); every tick, cross, dash or question mark has words next to it. Dated "Checked 2026-11-27": refresh the table and the date together. Sources are plain links with `target="_blank" rel="noopener noreferrer"`; five were fetched (HTTP 200) on 2026-11-26 | Colour is never the only signal | Logos, star ratings |
+| 4 | **Honest gaps:** the CLI is **not on npm yet** (FAQ says so; update when it is published); Flakiness.io self-hosting is unclear (footnote); `flakiness show` data flow and Trunk's use of old history are unverified. Narrow screens: the table (`min-w-[62rem]`) scrolls in a labelled, focusable region like the other tables | No overclaiming | |
+
 ## 2026-11-26 — Accessibility pass (WCAG 2.2 AA)
 Audit of every view (start page: empty, sample, progress, error, skipped list, saved data, delete confirm, GitHub form; `/project`: Flaky, Clusters, Slow, Runs with edit form, Export, test detail with timeline; 404) in light and dark, at 1280 and 360 px, by keyboard and through the accessibility tree (`ariaSnapshot`). The app was already in good shape from earlier tasks (labelled controls, roving-tabindex tabs, `aria-sort`, live regions, icons next to every status colour, labelled scroll regions); the pass found these real issues.
 
