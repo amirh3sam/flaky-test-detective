@@ -97,4 +97,20 @@ describe("readFiles", () => {
     ]);
     expect(got.ignored).toBe(1);
   });
+
+  it("keeps a folder .json that is a Cucumber report and drops other arrays", async () => {
+    const cucumber = `[
+  {
+    "uri": "classpath:features/a.feature",
+    "keyword": "Feature",
+    "elements": [{ "keyword": "Scenario", "type": "scenario", "name": "x", "steps": [] }]
+  }
+]`;
+    const got = await readFiles([
+      src("ci/cucumber.json", cucumber),
+      src("ci/eslint.json", '[{"filePath":"a.js","messages":[]}]'),
+    ]);
+    expect(got.files.map((f) => f.path)).toEqual(["ci/cucumber.json"]);
+    expect(got.ignored).toBe(1);
+  });
 });

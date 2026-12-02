@@ -32,7 +32,7 @@ const MAX_DEPTH = 32;
  * A file picked or dropped on its own is always kept, so a wrong type gets a clear reason from
  * the parser. Inside a folder only `.xml`, `.zip` and `.json` are kept: a folder drop often holds
  * thousands of unrelated files that would otherwise use up the file cap. A `.json` is kept because it
- * may be a Playwright report, a bundle or a project file; the worker counts the ones that are none of
+ * may be a Playwright or Cucumber report, a bundle or a project file; the worker counts the ones that are none of
  * these as ignored (see `routeJsonFiles`).
  */
 export function wanted(path: string): boolean {

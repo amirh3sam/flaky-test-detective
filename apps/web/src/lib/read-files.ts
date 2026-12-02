@@ -1,5 +1,10 @@
 import type { SourceFile } from "./collect";
-import { DEFAULT_MAX_FILES, DEFAULT_MAX_TOTAL_CHARS, looksLikePlaywrightJson } from "./core";
+import {
+  DEFAULT_MAX_FILES,
+  DEFAULT_MAX_TOTAL_CHARS,
+  looksLikeCucumberJson,
+  looksLikePlaywrightJson,
+} from "./core";
 
 export interface ReadResult {
   files: { path: string; text: string }[];
@@ -17,7 +22,8 @@ const JSON_MARK = /"format"\s*:\s*"ftd-(?:bundle|project)"/;
 
 /**
  * A `.json` found inside a folder is only wanted when it is one of ours: a bundle or project file
- * (by name or format mark in its first 2 KB) or a Playwright report (first key "config"). A folder
+ * (by name or format mark in its first 2 KB), a Playwright report (first key "config") or a Cucumber
+ * report (an array of features, seen in its first 2 KB). A folder
  * can hold thousands of other JSON files (package.json, lockfiles); they must not use up the file
  * or size caps, so they are decided here from 2 KB and dropped before the caps are applied.
  */
@@ -26,7 +32,7 @@ async function isWantedJson(source: SourceFile): Promise<boolean> {
   if (lower.endsWith(".ftd.json") || lower.endsWith(".ftd-project.json")) return true;
   try {
     const head = await source.file.slice(0, SNIFF_BYTES).text();
-    return JSON_MARK.test(head) || looksLikePlaywrightJson(head);
+    return JSON_MARK.test(head) || looksLikePlaywrightJson(head) || looksLikeCucumberJson(head);
   } catch {
     return true;
   }

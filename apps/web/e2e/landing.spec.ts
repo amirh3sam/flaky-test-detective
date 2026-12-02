@@ -117,6 +117,7 @@ test("the FAQ is honest about formats, offline and the CLI", async ({ page, base
   ])
     expect(text).toContain(word);
   expect(text).toContain("Playwright's JSON report");
+  expect(text).toContain("Cucumber's JSON report");
   expect(text).toContain("npx flaky-test-detective collect");
   expect(text).toContain("not on npm yet");
   // Keyboard: a question opens with Enter.

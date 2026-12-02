@@ -118,3 +118,92 @@ describe("the worker's pipeline with Playwright JSON", () => {
     expect(out.merge.results.filter((r) => r.passedOnRetry)).toHaveLength(1);
   });
 });
+
+const cucumberFixture = (name: string) =>
+  readFileSync(
+    join(
+      __dirname,
+      "..",
+      "..",
+      "..",
+      "packages",
+      "core",
+      "fixtures",
+      "cucumber-json",
+      "cucumber-java-framework",
+      name,
+    ),
+    "utf8",
+  );
+
+describe("routeJsonFiles with Cucumber JSON", () => {
+  const cucumber = cucumberFixture("run05-39758065455.json");
+
+  it("sends a Cucumber report to the report reader, whatever its name or folder", () => {
+    const routed = routeJsonFiles([
+      file("cucumber.json", cucumber),
+      file("target/reports/anything.json", cucumber),
+      file("ci/RUN-2/C.JSON", `﻿${cucumber}`),
+      file("repo/results.json", report),
+    ]);
+    expect(paths(routed.cucumberFiles)).toEqual([
+      "cucumber.json",
+      "target/reports/anything.json",
+      "ci/RUN-2/C.JSON",
+    ]);
+    expect(paths(routed.playwrightFiles)).toEqual(["repo/results.json"]);
+    expect(routed).toMatchObject({ bundleFiles: [], projectFiles: [], ignored: 0 });
+  });
+
+  it("does not take other JSON arrays for Cucumber reports", () => {
+    const routed = routeJsonFiles([
+      file("repo/eslint.json", '[{"filePath":"a.js","messages":[]}]'),
+      file("repo/empty.json", "[]"),
+      file("repo/features.json", '[{"name":"x","elements":[{"name":"y"}]}]'),
+    ]);
+    expect(routed.cucumberFiles).toEqual([]);
+    expect(routed.ignored).toBe(3);
+  });
+
+  it("a folder file that looks like Cucumber but is not is still skipped with a reason by the analyzer", () => {
+    const routed = routeJsonFiles([
+      file("repo/x.json", '[{"elements":[{"keyword":"Scenario","steps":"nope"}]}]'),
+    ]);
+    expect(paths(routed.cucumberFiles)).toEqual(["repo/x.json"]);
+    const { runs } = prepareSources({ files: routed.cucumberFiles, zips: [] });
+    const out = analyzeRuns({ runs });
+    expect(out.merge.runs).toEqual([]);
+    expect(out.skipped.map((s) => s.reason)).toEqual([
+      expect.stringMatching(/^Not a Cucumber JSON report/),
+    ]);
+  });
+});
+
+describe("the worker's pipeline with Cucumber JSON", () => {
+  it("a drop of two Cucumber runs and a Playwright run makes one run each", () => {
+    const input = [
+      file("run01/cucumber.json", cucumberFixture("run01-38040650143.json")),
+      file("run02/cucumber.json", cucumberFixture("run05-39758065455.json")),
+      file("run03/r.json", report),
+      file("run03/package.json", "{}"),
+    ];
+    const { projectFiles: json, others } = splitProjectFiles(input);
+    const routed = routeJsonFiles(json);
+    const prepared = prepareSources({
+      files: [...others, ...routed.playwrightFiles, ...routed.cucumberFiles],
+      zips: [],
+    });
+    const out = analyzeRuns({ runs: prepared.runs });
+    expect(out.skipped).toEqual([]);
+    expect(routed.ignored).toBe(1);
+    expect(out.merge.runs.map((r) => [r.label, r.producer]).sort()).toEqual([
+      ["run01", "cucumber"],
+      ["run02", "cucumber"],
+      ["run03", "playwright"],
+    ]);
+    // 8 Cucumber scenarios in both runs, one of them failed in run02
+    const cucumberResults = out.merge.results.filter((r) => r.testId.startsWith("cucumber:"));
+    expect(cucumberResults).toHaveLength(16);
+    expect(cucumberResults.filter((r) => r.status === "failed")).toHaveLength(1);
+  });
+});
