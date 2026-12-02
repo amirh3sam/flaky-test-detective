@@ -255,7 +255,7 @@ function toCount(text: string | undefined): number | undefined {
   return Number.isInteger(value) && value >= 0 ? value : undefined;
 }
 
-function exceedsBytes(xml: string, maxBytes: number): boolean {
+export function exceedsBytes(xml: string, maxBytes: number): boolean {
   if (xml.length > maxBytes) return true;
   // UTF-8 uses at most 3 bytes per UTF-16 unit, so only measure exactly when it could matter.
   return xml.length * 3 > maxBytes && utf8Length(xml) > maxBytes;

@@ -5,6 +5,12 @@ import { looksLikeSha, mergeRuns, type RunInput, runMetaFromFiles } from "./merg
 import type { Cluster, DurationRow, MergeResult, RunMeta, TestStats } from "./model/types";
 import { adaptReport } from "./parse/adapters";
 import { JunitParseError, type JunitParseErrorCode, parseJunit } from "./parse/junit";
+import {
+  looksLikePlaywrightJson,
+  PlaywrightJsonParseError,
+  type PlaywrightJsonParseErrorCode,
+  parsePlaywrightJson,
+} from "./parse/playwright-json";
 import { scoreTests } from "./score";
 
 export interface AnalyzeFile {
@@ -45,7 +51,7 @@ export interface SkippedFile {
   file: string;
   run: string;
   reason: string;
-  code?: JunitParseErrorCode;
+  code?: JunitParseErrorCode | PlaywrightJsonParseErrorCode;
 }
 
 /** Plain data only (no classes, Maps or functions), so it crosses a Worker boundary as is. */
@@ -64,10 +70,26 @@ const REASONS: Record<JunitParseErrorCode, string> = {
   "too-large": "The file is larger than the size limit",
 };
 
-function reasonOf(
-  error: unknown,
-  fileName: string,
-): { reason: string; code?: JunitParseErrorCode } {
+const JSON_REASONS: Record<PlaywrightJsonParseErrorCode, string> = {
+  "invalid-json": "Not valid JSON",
+  "not-playwright-json": "Not a Playwright JSON report",
+  empty: "The file is empty",
+  "too-large": "The file is larger than the size limit",
+};
+
+type Why = { reason: string; code?: JunitParseErrorCode | PlaywrightJsonParseErrorCode };
+
+function reasonOf(error: unknown, fileName: string): Why {
+  if (error instanceof PlaywrightJsonParseError) {
+    const detail = error.message.startsWith(`${fileName}: `)
+      ? error.message.slice(fileName.length + 2)
+      : error.message;
+    const base = JSON_REASONS[error.code];
+    return {
+      reason: error.code === "empty" || error.code === "too-large" ? base : `${base}: ${detail}`,
+      code: error.code,
+    };
+  }
   if (error instanceof JunitParseError) {
     const detail = error.message.startsWith(`${fileName}: `)
       ? error.message.slice(fileName.length + 2)
@@ -82,11 +104,7 @@ function reasonOf(
   return { reason: `Could not read the file: ${detail}` };
 }
 
-function skippedFile(
-  file: string,
-  run: string,
-  why: { reason: string; code?: JunitParseErrorCode },
-): SkippedFile {
+function skippedFile(file: string, run: string, why: Why): SkippedFile {
   const entry: SkippedFile = {
     file: singleLine(file, MAX_SKIP_TEXT),
     run: singleLine(run, MAX_SKIP_TEXT),
@@ -110,6 +128,13 @@ function limitReached(
     };
   }
   return undefined;
+}
+
+/** A Playwright JSON report (it starts with its "config" key) or else a JUnit XML file. */
+function parseAndAdapt(file: AnalyzeFile) {
+  return looksLikePlaywrightJson(file.text)
+    ? adaptReport(parsePlaywrightJson(file.text, { fileName: file.name }), "playwright")
+    : adaptReport(parseJunit(file.text, { fileName: file.name }));
 }
 
 /**
@@ -149,7 +174,7 @@ export function analyzeRuns(
       accepted += 1;
       acceptedChars += file.text.length;
       try {
-        const report = adaptReport(parseJunit(file.text, { fileName: file.name }));
+        const report = parseAndAdapt(file);
         parsed.push({ name: file.name, report });
       } catch (error) {
         skipped.push(skippedFile(file.name, run.name, reasonOf(error, file.name)));

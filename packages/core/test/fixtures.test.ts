@@ -1,6 +1,6 @@
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { FIXTURES, pathParts, read, xmlFiles } from "./helpers";
+import { FIXTURES, filesEndingWith, jsonFiles, pathParts, read, xmlFiles } from "./helpers";
 
 const files = xmlFiles(FIXTURES);
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
@@ -62,6 +62,44 @@ describe("fixtures", () => {
     ["GET /users/2 returns status 200", false],
   ])("privacy check flags %j: %s", (text, expected) => {
     expect(hasPersonalData(text)).toBe(expected);
+  });
+
+  it("has the expected JSON sets", () => {
+    const sets = new Set(jsonFiles(FIXTURES).map((f) => pathParts(f).slice(0, 2).join("/")));
+    expect([...sets].sort()).toEqual(["playwright-json/template-retries"]);
+  });
+
+  // A JSON file escapes backslashes, so the checks also read the decoded strings.
+  const decodedStrings = (value: unknown): string[] =>
+    typeof value === "string"
+      ? [value]
+      : typeof value === "object" && value !== null
+        ? Object.entries(value).flatMap(([key, v]) => [key, ...decodedStrings(v)])
+        : [];
+  const leaksInJson = (text: string) =>
+    hasPersonalData(decodedStrings(JSON.parse(text)).join("\n"));
+
+  it.each(jsonFiles(FIXTURES).map((f) => [pathParts(f).join("/"), f]))(
+    "%s is valid JSON without personal data",
+    (_name, path) => {
+      expect(leaksInJson(read(path))).toBe(false);
+    },
+  );
+
+  it("scans the JUnit copies stored as .xml.txt too", () => {
+    const copies = filesEndingWith(FIXTURES, ".xml.txt");
+    expect(copies.length).toBeGreaterThan(0);
+    for (const path of copies) {
+      expect(XMLValidator.validate(read(path))).toBe(true);
+      expect(hasPersonalData(read(path))).toBe(false);
+    }
+  });
+
+  it("flags a personal path inside a JSON string, where backslashes are escaped", () => {
+    const personal = JSON.stringify({ stack: String.raw`at C:\Users\someone\proj\a.ts:1` });
+    const neutral = JSON.stringify({ stack: String.raw`at C:\Users\user\pw-template\a.ts:1` });
+    expect(leaksInJson(personal)).toBe(true);
+    expect(leaksInJson(neutral)).toBe(false);
   });
 
   it("keeps every test case and failure from the original reports", () => {

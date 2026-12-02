@@ -1,5 +1,5 @@
 import * as Comlink from "comlink";
-import { readBundleFiles, splitBundleFiles } from "../lib/bundle-import";
+import { readBundleFiles } from "../lib/bundle-import";
 import {
   type AnalysisResult,
   type AnalyzeProgress,
@@ -10,6 +10,7 @@ import {
   type MergeResult,
   MergeResultSchema,
 } from "../lib/core";
+import { routeJsonFiles } from "../lib/json-routing";
 import { prepareSources, type SourceInput } from "../lib/prepare-sources";
 import { overlapNote, readProjectFiles, splitProjectFiles } from "../lib/project-file";
 import { DEFAULT_PROJECT_ID, mergeFromRecords, type SavedRecords } from "../lib/storage-plan";
@@ -18,7 +19,7 @@ import { DEFAULT_PROJECT_ID, mergeFromRecords, type SavedRecords } from "../lib/
 declare const WorkerGlobalScope: unknown;
 
 export interface SourcesResult extends AnalysisResult {
-  /** Files inside zips that were not `.xml` and were left out silently. */
+  /** Files inside zips or folders that are not reports (not `.xml`, not ours `.json`) and were left out silently. */
   ignored: number;
   /** Things to tell the user, such as project-file runs that were already in the drop. */
   notes?: string[];
@@ -70,12 +71,21 @@ const api = {
   ): SourcesResult {
     try {
       const { projectFiles: jsonFiles, others } = splitProjectFiles(input.files);
-      const { bundleFiles, projectFiles } = splitBundleFiles(jsonFiles);
-      // Bundles and project files share the import budget with the zips.
-      const jsonChars = jsonFiles.reduce((sum, file) => sum + file.text.length, 0);
-      const prepared = prepareSources({ ...input, files: others }, jsonChars);
+      const routed = routeJsonFiles(jsonFiles);
+      const { bundleFiles, projectFiles } = routed;
+      // Bundles and project files share the import budget with the zips. Playwright reports are
+      // read like XML reports (grouped into runs by folder), so they are counted there.
+      const jsonChars = [...bundleFiles, ...projectFiles].reduce(
+        (sum, file) => sum + file.text.length,
+        0,
+      );
+      const prepared = prepareSources(
+        { ...input, files: [...others, ...routed.playwrightFiles] },
+        jsonChars,
+      );
       const bundles = readBundleFiles(bundleFiles);
-      const { skipped, ignored } = prepared;
+      const { skipped } = prepared;
+      const ignored = prepared.ignored + routed.ignored;
       const runs = [...prepared.runs, ...bundles.runs];
       const hints = { ...input.hints, ...bundles.hints };
       const result = analyzeRuns(

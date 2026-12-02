@@ -76,7 +76,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 ## Later
 
-- [ ] Playwright JSON parser
+- [x] Playwright JSON parser (ids match the JUnit adapter; files and folders, not zips yet)
 - [ ] Cucumber JSON parser
 - [ ] GitHub Action that comments a flaky summary on PRs (run `/evaluate` first)
 - [ ] Claude Code skill: explain top flaky tests (run `/evaluate` first; weakest idea per council)

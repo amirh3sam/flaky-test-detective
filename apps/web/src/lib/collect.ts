@@ -8,7 +8,7 @@ export interface SourceFile {
 
 export interface Collected {
   files: SourceFile[];
-  /** Files inside folders that are not `.xml` or `.zip` (logs, screenshots): counted, not listed. */
+  /** Files inside folders that are not reports (logs, screenshots): counted, not listed. */
   ignored: number;
   /** Things the user should know, such as a scan that stopped early. */
   notes: string[];
@@ -19,22 +19,26 @@ export interface Collected {
 }
 
 export const MAX_VISITED = 50_000;
+/** Dependency and VCS folders hold no reports and can hold tens of thousands of files. */
+const SKIPPED_FOLDERS = new Set(["node_modules", ".git"]);
+const inSkippedFolder = (path: string) =>
+  path
+    .split("/")
+    .slice(0, -1)
+    .some((part) => SKIPPED_FOLDERS.has(part));
 const MAX_DEPTH = 32;
 
 /**
  * A file picked or dropped on its own is always kept, so a wrong type gets a clear reason from
- * the parser. Inside a folder only `.xml`, `.zip` and `.ftd-project.json` are kept: a folder drop often holds
- * thousands of unrelated files that would otherwise use up the file cap.
+ * the parser. Inside a folder only `.xml`, `.zip` and `.json` are kept: a folder drop often holds
+ * thousands of unrelated files that would otherwise use up the file cap. A `.json` is kept because it
+ * may be a Playwright report, a bundle or a project file; the worker counts the ones that are none of
+ * these as ignored (see `routeJsonFiles`).
  */
 export function wanted(path: string): boolean {
   if (!path.includes("/")) return true;
   const lower = path.toLowerCase();
-  return (
-    lower.endsWith(".xml") ||
-    lower.endsWith(".zip") ||
-    lower.endsWith(".ftd-project.json") ||
-    lower.endsWith(".ftd.json")
-  );
+  return lower.endsWith(".xml") || lower.endsWith(".zip") || lower.endsWith(".json");
 }
 
 /** From `<input type=file>`: `webkitRelativePath` is set when a folder was chosen. */
@@ -42,6 +46,7 @@ export function collectFromFiles(files: File[]): Collected {
   const out = emptyCollected();
   for (const file of files) {
     const path = (file.webkitRelativePath || file.name).replaceAll("\\", "/");
+    if (inSkippedFolder(path)) continue;
     if (wanted(path)) out.files.push({ file, path });
     else out.ignored += 1;
   }
@@ -110,6 +115,7 @@ export async function collectFromEntries(
         }
         out.files.push({ file: await readFile(entry as FileEntryLike), path });
       } else if (entry.isDirectory) {
+        if (SKIPPED_FOLDERS.has(entry.name)) return;
         if (depth >= MAX_DEPTH) {
           out.unreadable.push({ file: path, reason: "Skipped: folders nested too deeply" });
           return;

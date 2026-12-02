@@ -35,7 +35,7 @@ const TOOLS: Tool[] = [
     // The repo becomes public under MIT at launch (M2); until then it is free to use, not yet open source.
     free: { mark: "yes", text: "Yes, free (MIT at launch)" },
     notes:
-      "Per-test timelines, failure clusters, Markdown and quarantine export. JUnit XML only for now. No team dashboard or alerts.",
+      "Per-test timelines, failure clusters, Markdown and quarantine export. JUnit XML and Playwright JSON for now. No team dashboard or alerts.",
   },
   {
     name: "Flakiness.io",
@@ -203,7 +203,7 @@ function WhatIsFlaky() {
 const STEPS = [
   {
     title: "Bring reports",
-    body: "Drop JUnit XML files, a folder or a .zip. Or fetch GitHub Actions artifacts, or open a bundle made by the CLI.",
+    body: "Drop JUnit XML or Playwright JSON files, a folder or a .zip. Or fetch GitHub Actions artifacts, or open a bundle made by the CLI.",
   },
   {
     title: "Runs are merged by test",
@@ -351,7 +351,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Which report formats work?",
-    a: "JUnit XML from Maven Surefire and Failsafe, Gradle, jest-junit, Vitest, pytest and Playwright's JUnit reporter, plus Cucumber's JUnit output. Other formats are not read yet.",
+    a: "JUnit XML from Maven Surefire and Failsafe, Gradle, jest-junit, Vitest, pytest and Playwright's JUnit reporter, plus Cucumber's JUnit output. Playwright's JSON report (--reporter=json) is read too, and shows retries that the JUnit file hides. A Playwright JSON file inside a .zip (such as a GitHub Actions artifact) is not read yet: unzip it and drop the file or folder. Other formats are not read yet.",
   },
   {
     q: "Does it work offline?",

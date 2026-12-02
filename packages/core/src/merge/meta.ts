@@ -84,13 +84,15 @@ export function normalizeCommit(value: string): string | undefined {
   return ok ? trimmed.toLowerCase() : undefined;
 }
 
+const MAX_BRANCH = 256;
+
 function branchFromProperty(key: string, value: string): string | undefined {
   const trimmed = value.trim();
   const prefix = "refs/heads/";
   const isHead = trimmed.startsWith(prefix);
   // GITHUB_REF can also be refs/pull/N/merge or a tag: not a branch.
   if (key === GITHUB_REF && !isHead) return undefined;
-  const branch = isHead ? trimmed.slice(prefix.length) : trimmed;
+  const branch = (isHead ? trimmed.slice(prefix.length) : trimmed).slice(0, MAX_BRANCH);
   return branch === "" ? undefined : branch;
 }
 

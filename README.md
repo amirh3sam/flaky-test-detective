@@ -78,9 +78,10 @@ JUnit XML. Many tools write it, but each one records retries differently. Each p
 | Vitest (`junit` reporter) | No retry data. Read with the generic rule (file + test name); the CI machine name (its `hostname`) is not part of the test ID |
 | pytest (`--junitxml`) | pytest-rerunfailures writes each rerun as an extra empty `<testcase>`. The reruns are merged into one case |
 | Playwright (JUnit reporter) | The report hides retries. A pass after a retry is found from the `-retryN` attachment paths. Retries without attachments stay invisible |
+| Playwright (JSON reporter, `--reporter=json`) | Every try is in the report, so retries and their errors are always exact. Test IDs are the same as from the JUnit reporter, so both can be mixed. Drop the file or a folder. **A `.json` inside a `.zip` (for example a zipped GitHub Actions artifact) is not read yet**: unzip it first (follow-up) |
 | Cucumber (JUnit formatter) | No retry data. Scenario outline rows (`#1.1`) become a family. `[TC-nnn]` tags are ignored for identity |
 
-Not supported yet: Playwright JSON and Cucumber JSON (on the roadmap).
+Not supported yet: Cucumber JSON (on the roadmap) and Playwright blob reports (merge them to JSON first).
 
 ## Quick start
 

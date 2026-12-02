@@ -17,6 +17,7 @@ Failures, test names, times and structure are untouched. Never edit a fixture by
 | `gradle/kafka-flaky-jdk25` | same, JDK 25 | 12 | Same tests on a second environment; 1 retry flake |
 | `cucumber/cucumber-java-framework` | Cucumber's own JUnit formatter (cucumber-jvm 8.0.4, Selenium) | 23 | One bare `<testsuite name="Cucumber">`, classname = feature, outline rows `#1.1`, a flake candidate, a 7-failure run and its re-run (same run id), a scenario rename |
 | `playwright/template-retries` | Playwright 1.65 JUnit reporter, retries=2 | 12 | Retry-pass looks like a plain pass; only `-retryN` attachment paths show it |
+| `playwright-json/template-retries` | Playwright 1.65 JSON reporter, retries=2 | 11 | Every try of every test (`results[]`): 8 retry-passes of the two planted tests with their errors; run11 also has the JUnit report of the same run (`run11.junit.xml.txt`: the `.txt` suffix keeps it out of the XML-only fixture tests) |
 | `playwright/template-no-retries` | Playwright 1.65, retries=0 | 10 | Cross-run flips, consistently failing test, real HTTP 429 outage at the end |
 | `surefire/bdd-cucumber` | Maven Surefire + Cucumber 7.20 JUnit Platform | 1 (2 report files) | Cucumber scenarios and outline rows ("Example #1.1"), ANSI colour codes in output |
 | `jest-junit/vsts-retrospectives` | jest-junit (Microsoft vsts-extension-retrospectives) | 6 | 2727 cases per run; suite = test file path, classname = describe path; duplicate titles in one file (not retries); 1 fail-then-pass across runs |

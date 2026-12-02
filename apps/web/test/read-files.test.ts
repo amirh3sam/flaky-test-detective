@@ -64,4 +64,37 @@ describe("readFiles", () => {
       { file: "x.xml", reason: "Skipped: the browser could not read it" },
     ]);
   });
+
+  it("6,000 unrelated folder .json files do not use the caps, the one .xml is read", async () => {
+    const junk = Array.from({ length: 6000 }, (_, i) =>
+      src(`repo/pkg${i}/package.json`, '{"name":"x"}'),
+    );
+    const got = await readFiles([...junk, src("repo/run01/a.xml", "<a/>")]);
+    expect(got.files.map((f) => f.path)).toEqual(["repo/run01/a.xml"]);
+    expect(got.rejected).toEqual([]);
+    expect(got.ignored).toBe(6000);
+  });
+
+  it("keeps folder .json files that are ours: bundle, project file, Playwright report", async () => {
+    const got = await readFiles([
+      src("ci/a.ftd.json", "{}"),
+      src("ci/b.ftd-project.json", "{}"),
+      src("ci/renamed.json", '{"format": "ftd-project","version":1}'),
+      src(
+        "ci/results.json",
+        `{
+  "config": {}, "suites": []}`,
+      ),
+      src("ci/other.json", '{"config2": 1}'),
+      src("loose.json", '{"anything":1}'),
+    ]);
+    expect(got.files.map((f) => f.path)).toEqual([
+      "ci/a.ftd.json",
+      "ci/b.ftd-project.json",
+      "ci/renamed.json",
+      "ci/results.json",
+      "loose.json",
+    ]);
+    expect(got.ignored).toBe(1);
+  });
 });

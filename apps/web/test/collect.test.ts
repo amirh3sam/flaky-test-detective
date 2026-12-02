@@ -37,14 +37,16 @@ function dirEntry(name: string, children: EntryLike[], batchSize = 2): EntryLike
 }
 
 describe("wanted", () => {
-  it("keeps a loose file of any type and only xml, zip or a project file inside folders", () => {
+  it("keeps a loose file of any type and only xml, zip or json inside folders", () => {
     expect(wanted("notes.txt")).toBe(true);
     expect(wanted("ci/run01/a.XML")).toBe(true);
     expect(wanted("ci/runs.zip")).toBe(true);
     expect(wanted("ci/run01/shot.png")).toBe(false);
     expect(wanted("ci/backup.ftd-project.json")).toBe(true);
     expect(wanted("ci/b.ftd.json")).toBe(true);
-    expect(wanted("ci/other.json")).toBe(false);
+    expect(wanted("ci/results.json")).toBe(true);
+    expect(wanted("ci/Report.JSON")).toBe(true);
+    expect(wanted("ci/results.json.bak")).toBe(false);
   });
 });
 
@@ -57,6 +59,29 @@ describe("collectFromFiles", () => {
     const got = collectFromFiles([withPath, log, file("loose.txt")]);
     expect(got.files.map((f) => f.path)).toEqual(["ci/run01/a.xml", "loose.txt"]);
     expect(got.ignored).toBe(1);
+  });
+});
+
+describe("node_modules and .git", () => {
+  it("collectFromFiles skips files below them without counting", () => {
+    const inModules = file("a.xml");
+    Object.defineProperty(inModules, "webkitRelativePath", { value: "app/node_modules/x/a.xml" });
+    const inGit = file("b.xml");
+    Object.defineProperty(inGit, "webkitRelativePath", { value: "app/.git/b.xml" });
+    const got = collectFromFiles([inModules, inGit, file("c.xml")]);
+    expect(got.files.map((f) => f.path)).toEqual(["c.xml"]);
+    expect(got.ignored).toBe(0);
+  });
+
+  it("collectFromEntries does not walk into them", async () => {
+    const tree = dirEntry("app", [
+      dirEntry("node_modules", [fileEntry("a.xml")]),
+      dirEntry(".git", [fileEntry("b.xml")]),
+      dirEntry("run01", [fileEntry("c.xml")]),
+    ]);
+    const got = await collectFromEntries([tree]);
+    expect(got.files.map((f) => f.path)).toEqual(["app/run01/c.xml"]);
+    expect(got.ignored).toBe(0);
   });
 });
 

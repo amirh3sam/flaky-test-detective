@@ -1,0 +1,763 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\user\\pw-template\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--project=chromium",
+      "--retries=2",
+      "--reporter=json"
+    ],
+    "configFile": "C:\\Users\\user\\pw-template\\playwright.config.ts",
+    "rootDir": "C:/Users/user/pw-template/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/user/pw-template/test-results",
+        "repeatEach": 1,
+        "retries": 2,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/user/pw-template/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/user/pw-template/test-results",
+        "repeatEach": 1,
+        "retries": 2,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/user/pw-template/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/user/pw-template/test-results",
+        "repeatEach": 1,
+        "retries": 2,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/user/pw-template/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\user\\pw-template\\test-results",
+        "repeatEach": 1,
+        "retries": 2,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\user\\pw-template\\tests",
+        "snapshotDir": "C:\\Users\\user\\pw-template\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "https://the-internet.herokuapp.com",
+          "headless": true,
+          "trace": "on-first-retry",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 10000,
+          "navigationTimeout": 15000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "api\\users.api.spec.ts",
+      "file": "api/users.api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "REST API Contract & Payload Verification @api @smoke",
+          "file": "api/users.api.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "GET /users/2 returns status 200 and valid user object",
+              "ok": true,
+              "tags": [
+                "api",
+                "smoke"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 320,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:11.997Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c2bc25417f8930492c70-c0d547ac23ffcdaef3c6",
+              "file": "api/users.api.spec.ts",
+              "line": 5,
+              "column": 3
+            },
+            {
+              "title": "POST /users creates a new user record and returns status 201",
+              "ok": true,
+              "tags": [
+                "api",
+                "smoke"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 430,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:12.067Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c2bc25417f8930492c70-81e46f734cb48b14284d",
+              "file": "api/users.api.spec.ts",
+              "line": 20,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "planted\\flaky.spec.ts",
+      "file": "planted/flaky.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Planted flaky @planted",
+          "file": "planted/flaky.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "random failure ~30% of attempts",
+              "ok": true,
+              "tags": [
+                "planted"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "failed",
+                      "duration": 29,
+                      "error": {
+                        "message": "Error: planted random flake\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0.3\u001b[39m\nReceived:   \u001b[31m0.2228047544370546\u001b[39m",
+                        "stack": "Error: planted random flake\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0.3\u001b[39m\nReceived:   \u001b[31m0.2228047544370546\u001b[39m\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:6:51",
+                        "location": {
+                          "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                          "column": 51,
+                          "line": 6
+                        },
+                        "snippet": " \u001b[90m 4 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Planted flaky @planted'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 5 |\u001b[39m   test(\u001b[32m'random failure ~30% of attempts'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 6 |\u001b[39m     expect(\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mrandom()\u001b[33m,\u001b[39m \u001b[32m'planted random flake'\u001b[39m)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0.3\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m   |\u001b[39m                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 7 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 8 |\u001b[39m\n \u001b[90m 9 |\u001b[39m   test(\u001b[32m'race against a tight timeout'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                            "column": 51,
+                            "line": 6
+                          },
+                          "message": "Error: planted random flake\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0.3\u001b[39m\nReceived:   \u001b[31m0.2228047544370546\u001b[39m\n\n  4 | test.describe('Planted flaky @planted', () => {\n  5 |   test('random failure ~30% of attempts', () => {\n> 6 |     expect(Math.random(), 'planted random flake').toBeGreaterThan(0.3);\n    |                                                   ^\n  7 |   });\n  8 |\n  9 |   test('race against a tight timeout', async ({ page }) => {\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:6:51"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:11.967Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-a0a28-ndom-failure-30-of-attempts-chromium\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                        "column": 51,
+                        "line": 6
+                      }
+                    },
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 2,
+                      "status": "failed",
+                      "duration": 42,
+                      "error": {
+                        "message": "Error: planted random flake\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0.3\u001b[39m\nReceived:   \u001b[31m0.0690587836246137\u001b[39m",
+                        "stack": "Error: planted random flake\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0.3\u001b[39m\nReceived:   \u001b[31m0.0690587836246137\u001b[39m\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:6:51",
+                        "location": {
+                          "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                          "column": 51,
+                          "line": 6
+                        },
+                        "snippet": " \u001b[90m 4 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Planted flaky @planted'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 5 |\u001b[39m   test(\u001b[32m'random failure ~30% of attempts'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 6 |\u001b[39m     expect(\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mrandom()\u001b[33m,\u001b[39m \u001b[32m'planted random flake'\u001b[39m)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0.3\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m   |\u001b[39m                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 7 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 8 |\u001b[39m\n \u001b[90m 9 |\u001b[39m   test(\u001b[32m'race against a tight timeout'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                            "column": 51,
+                            "line": 6
+                          },
+                          "message": "Error: planted random flake\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0.3\u001b[39m\nReceived:   \u001b[31m0.0690587836246137\u001b[39m\n\n  4 | test.describe('Planted flaky @planted', () => {\n  5 |   test('random failure ~30% of attempts', () => {\n> 6 |     expect(Math.random(), 'planted random flake').toBeGreaterThan(0.3);\n    |                                                   ^\n  7 |   });\n  8 |\n  9 |   test('race against a tight timeout', async ({ page }) => {\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:6:51"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-02T01:46:13.604Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-a0a28-ndom-failure-30-of-attempts-chromium-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-a0a28-ndom-failure-30-of-attempts-chromium-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                        "column": 51,
+                        "line": 6
+                      }
+                    },
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 22,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 2,
+                      "startTime": "2026-12-02T01:46:15.477Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "flaky"
+                }
+              ],
+              "id": "e688900a34321ff63e5d-e62f4016206df7b705d7",
+              "file": "planted/flaky.spec.ts",
+              "line": 5,
+              "column": 3
+            },
+            {
+              "title": "race against a tight timeout",
+              "ok": true,
+              "tags": [
+                "planted"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "failed",
+                      "duration": 1726,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#go')\nExpected: visible\nReceived: hidden\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#go') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#go')\u001b[22m\n\u001b[2m    10 × locator resolved to <button id=\"go\" hidden=\"\">Go</button>\u001b[22m\n\u001b[2m       - unexpected value \"hidden\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#go')\nExpected: visible\nReceived: hidden\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#go') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#go')\u001b[22m\n\u001b[2m    10 × locator resolved to <button id=\"go\" hidden=\"\">Go</button>\u001b[22m\n\u001b[2m       - unexpected value \"hidden\"\u001b[22m\n\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:13:39",
+                        "location": {
+                          "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                          "column": 39,
+                          "line": 13
+                        },
+                        "snippet": " \u001b[90m 11 |\u001b[39m     \u001b[36mconst\u001b[39m delay \u001b[33m=\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mfloor(\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mrandom() \u001b[33m*\u001b[39m \u001b[35m1600\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 12 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate((ms) \u001b[33m=>\u001b[39m setTimeout(() \u001b[33m=>\u001b[39m document\u001b[33m.\u001b[39mgetElementById(\u001b[32m'go'\u001b[39m)\u001b[33m?.\u001b[39mremoveAttribute(\u001b[32m'hidden'\u001b[39m)\u001b[33m,\u001b[39m ms)\u001b[33m,\u001b[39m delay)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 13 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#go'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m1000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 14 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 15 |\u001b[39m\n \u001b[90m 16 |\u001b[39m   test(\u001b[32m'always fails (not flaky, consistently failing)'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                            "column": 39,
+                            "line": 13
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#go')\nExpected: visible\nReceived: hidden\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#go') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#go')\u001b[22m\n\u001b[2m    10 × locator resolved to <button id=\"go\" hidden=\"\">Go</button>\u001b[22m\n\u001b[2m       - unexpected value \"hidden\"\u001b[22m\n\n\n  11 |     const delay = Math.floor(Math.random() * 1600);\n  12 |     await page.evaluate((ms) => setTimeout(() => document.getElementById('go')?.removeAttribute('hidden'), ms), delay);\n> 13 |     await expect(page.locator('#go')).toBeVisible({ timeout: 1000 });\n     |                                       ^\n  14 |   });\n  15 |\n  16 |   test('always fails (not flaky, consistently failing)', () => {\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:13:39"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:11.983Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                        "column": 39,
+                        "line": 13
+                      }
+                    },
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1465,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-02T01:46:15.830Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-793ae-ace-against-a-tight-timeout-chromium-retry1\\trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "flaky"
+                }
+              ],
+              "id": "e688900a34321ff63e5d-c3217de29c154a93d916",
+              "file": "planted/flaky.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "always fails (not flaky, consistently failing)",
+              "ok": false,
+              "tags": [
+                "planted"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 43,
+                      "error": {
+                        "message": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                        "stack": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:17:48",
+                        "location": {
+                          "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                          "column": 48,
+                          "line": 17
+                        },
+                        "snippet": " \u001b[90m 15 |\u001b[39m\n \u001b[90m 16 |\u001b[39m   test(\u001b[32m'always fails (not flaky, consistently failing)'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m     expect(\u001b[35m1\u001b[39m \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'planted permanent failure'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m3\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 20 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                            "column": 48,
+                            "line": 17
+                          },
+                          "message": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  15 |\n  16 |   test('always fails (not flaky, consistently failing)', () => {\n> 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);\n     |                                                ^\n  18 |   });\n  19 | });\n  20 |\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:17:48"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:12.443Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                        "column": 48,
+                        "line": 17
+                      }
+                    },
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 38,
+                      "error": {
+                        "message": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                        "stack": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:17:48",
+                        "location": {
+                          "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                          "column": 48,
+                          "line": 17
+                        },
+                        "snippet": " \u001b[90m 15 |\u001b[39m\n \u001b[90m 16 |\u001b[39m   test(\u001b[32m'always fails (not flaky, consistently failing)'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m     expect(\u001b[35m1\u001b[39m \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'planted permanent failure'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m3\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 20 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                            "column": 48,
+                            "line": 17
+                          },
+                          "message": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  15 |\n  16 |   test('always fails (not flaky, consistently failing)', () => {\n> 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);\n     |                                                ^\n  18 |   });\n  19 | });\n  20 |\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:17:48"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-02T01:46:14.430Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                        "column": 48,
+                        "line": 17
+                      }
+                    },
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 90,
+                      "error": {
+                        "message": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                        "stack": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:17:48",
+                        "location": {
+                          "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                          "column": 48,
+                          "line": 17
+                        },
+                        "snippet": " \u001b[90m 15 |\u001b[39m\n \u001b[90m 16 |\u001b[39m   test(\u001b[32m'always fails (not flaky, consistently failing)'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m     expect(\u001b[35m1\u001b[39m \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'planted permanent failure'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m3\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 20 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                            "column": 48,
+                            "line": 17
+                          },
+                          "message": "Error: planted permanent failure\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  15 |\n  16 |   test('always fails (not flaky, consistently failing)', () => {\n> 17 |     expect(1 + 1, 'planted permanent failure').toBe(3);\n     |                                                ^\n  18 |   });\n  19 | });\n  20 |\n    at C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts:17:48"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 2,
+                      "startTime": "2026-12-02T01:46:16.251Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\user\\pw-template\\test-results\\planted-flaky-Planted-flak-7a4f7-flaky-consistently-failing--chromium-retry2\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\user\\pw-template\\tests\\planted\\flaky.spec.ts",
+                        "column": 48,
+                        "line": 17
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e688900a34321ff63e5d-3b172b971c41f8ebde19",
+              "file": "planted/flaky.spec.ts",
+              "line": 16,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ui\\login.spec.ts",
+      "file": "ui/login.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "User Authentication Suite @regression",
+          "file": "ui/login.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Successful login with valid credentials @smoke",
+              "ok": true,
+              "tags": [
+                "regression",
+                "smoke"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1778,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:12.685Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "25217b8bb4316ea872c4-6535ea6469738337579e",
+              "file": "ui/login.spec.ts",
+              "line": 10,
+              "column": 3
+            },
+            {
+              "title": "Unsuccessful login: Invalid username with valid password @negative",
+              "ok": true,
+              "tags": [
+                "regression",
+                "negative"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1484,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:14.723Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "25217b8bb4316ea872c4-a81bae073efd1f1c912a",
+              "file": "ui/login.spec.ts",
+              "line": 18,
+              "column": 5
+            },
+            {
+              "title": "Unsuccessful login: Valid username with wrong password @negative",
+              "ok": true,
+              "tags": [
+                "regression",
+                "negative"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1465,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-02T01:46:15.631Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "25217b8bb4316ea872c4-575cbf0c1b88fc72337d",
+              "file": "ui/login.spec.ts",
+              "line": 18,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-02T01:46:10.812Z",
+    "duration": 7168.8060000000005,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 2
+  }
+}

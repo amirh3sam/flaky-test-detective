@@ -147,6 +147,17 @@ export type * from "./model/types";
 export { adaptReport, detectProducer } from "./parse/adapters";
 export type { JunitParseErrorCode, ParseJunitOptions } from "./parse/junit";
 export { flattenCases, JunitParseError, parseJunit } from "./parse/junit";
+export type {
+  ParsePlaywrightJsonOptions,
+  PlaywrightJsonParseErrorCode,
+} from "./parse/playwright-json";
+export {
+  looksLikePlaywrightJson,
+  MAX_PLAYWRIGHT_CASES,
+  MAX_PLAYWRIGHT_RESULTS,
+  PlaywrightJsonParseError,
+  parsePlaywrightJson,
+} from "./parse/playwright-json";
 export { decodeXmlEntities } from "./parse/xml";
 export type { Observation, ScoreOptions, ScoreWeights } from "./score";
 export {
