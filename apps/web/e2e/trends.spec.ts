@@ -26,6 +26,9 @@ const chart = (page: Page, id: string) =>
 async function openData(figure: Locator) {
   const details = figure.getByTestId("trend-data");
   if ((await details.getAttribute("open")) === null) await details.locator("summary").click();
+  // The table is built when the details open: wait for it before reading (slow CI machines lag).
+  await expect(figure.locator("thead th").first()).toBeVisible();
+  await expect(figure.locator("tbody tr").first()).toBeVisible();
   return figure.locator("tbody tr");
 }
 
