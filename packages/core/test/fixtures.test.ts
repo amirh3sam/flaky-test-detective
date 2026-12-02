@@ -66,7 +66,10 @@ describe("fixtures", () => {
 
   it("has the expected JSON sets", () => {
     const sets = new Set(jsonFiles(FIXTURES).map((f) => pathParts(f).slice(0, 2).join("/")));
-    expect([...sets].sort()).toEqual(["playwright-json/template-retries"]);
+    expect([...sets].sort()).toEqual([
+      "cucumber-json/cucumber-java-framework",
+      "playwright-json/template-retries",
+    ]);
   });
 
   // A JSON file escapes backslashes, so the checks also read the decoded strings.

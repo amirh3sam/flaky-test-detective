@@ -145,6 +145,17 @@ export {
 export * from "./model/schemas";
 export type * from "./model/types";
 export { adaptReport, detectProducer } from "./parse/adapters";
+export type {
+  CucumberJsonParseErrorCode,
+  ParseCucumberJsonOptions,
+} from "./parse/cucumber-json";
+export {
+  CucumberJsonParseError,
+  looksLikeCucumberJson,
+  MAX_CUCUMBER_ATTEMPTS,
+  MAX_CUCUMBER_CASES,
+  parseCucumberJson,
+} from "./parse/cucumber-json";
 export type { JunitParseErrorCode, ParseJunitOptions } from "./parse/junit";
 export { flattenCases, JunitParseError, parseJunit } from "./parse/junit";
 export type {

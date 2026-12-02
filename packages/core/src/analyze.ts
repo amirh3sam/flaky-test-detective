@@ -4,6 +4,12 @@ import { singleLine } from "./export/escape";
 import { looksLikeSha, mergeRuns, type RunInput, runMetaFromFiles } from "./merge";
 import type { Cluster, DurationRow, MergeResult, RunMeta, TestStats } from "./model/types";
 import { adaptReport } from "./parse/adapters";
+import {
+  CucumberJsonParseError,
+  type CucumberJsonParseErrorCode,
+  looksLikeCucumberJson,
+  parseCucumberJson,
+} from "./parse/cucumber-json";
 import { JunitParseError, type JunitParseErrorCode, parseJunit } from "./parse/junit";
 import {
   looksLikePlaywrightJson,
@@ -51,7 +57,7 @@ export interface SkippedFile {
   file: string;
   run: string;
   reason: string;
-  code?: JunitParseErrorCode | PlaywrightJsonParseErrorCode;
+  code?: JunitParseErrorCode | PlaywrightJsonParseErrorCode | CucumberJsonParseErrorCode;
 }
 
 /** Plain data only (no classes, Maps or functions), so it crosses a Worker boundary as is. */
@@ -77,9 +83,29 @@ const JSON_REASONS: Record<PlaywrightJsonParseErrorCode, string> = {
   "too-large": "The file is larger than the size limit",
 };
 
-type Why = { reason: string; code?: JunitParseErrorCode | PlaywrightJsonParseErrorCode };
+const CUCUMBER_REASONS: Record<CucumberJsonParseErrorCode, string> = {
+  "invalid-json": "Not valid JSON",
+  "not-cucumber-json": "Not a Cucumber JSON report",
+  empty: "The file is empty",
+  "too-large": "The file is larger than the size limit",
+};
+
+type Why = {
+  reason: string;
+  code?: JunitParseErrorCode | PlaywrightJsonParseErrorCode | CucumberJsonParseErrorCode;
+};
 
 function reasonOf(error: unknown, fileName: string): Why {
+  if (error instanceof CucumberJsonParseError) {
+    const detail = error.message.startsWith(`${fileName}: `)
+      ? error.message.slice(fileName.length + 2)
+      : error.message;
+    const base = CUCUMBER_REASONS[error.code];
+    return {
+      reason: error.code === "empty" || error.code === "too-large" ? base : `${base}: ${detail}`,
+      code: error.code,
+    };
+  }
   if (error instanceof PlaywrightJsonParseError) {
     const detail = error.message.startsWith(`${fileName}: `)
       ? error.message.slice(fileName.length + 2)
@@ -130,11 +156,18 @@ function limitReached(
   return undefined;
 }
 
-/** A Playwright JSON report (it starts with its "config" key) or else a JUnit XML file. */
+/**
+ * A Playwright JSON report (it starts with its "config" key), a Cucumber JSON report (an array of
+ * features, decided from its first 2 KB) or else a JUnit XML file.
+ */
 function parseAndAdapt(file: AnalyzeFile) {
-  return looksLikePlaywrightJson(file.text)
-    ? adaptReport(parsePlaywrightJson(file.text, { fileName: file.name }), "playwright")
-    : adaptReport(parseJunit(file.text, { fileName: file.name }));
+  if (looksLikePlaywrightJson(file.text)) {
+    return adaptReport(parsePlaywrightJson(file.text, { fileName: file.name }), "playwright");
+  }
+  if (looksLikeCucumberJson(file.text)) {
+    return adaptReport(parseCucumberJson(file.text, { fileName: file.name }), "cucumber");
+  }
+  return adaptReport(parseJunit(file.text, { fileName: file.name }));
 }
 
 /**

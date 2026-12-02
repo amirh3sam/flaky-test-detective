@@ -80,8 +80,9 @@ JUnit XML. Many tools write it, but each one records retries differently. Each p
 | Playwright (JUnit reporter) | The report hides retries. A pass after a retry is found from the `-retryN` attachment paths. Retries without attachments stay invisible |
 | Playwright (JSON reporter, `--reporter=json`) | Every try is in the report, so retries and their errors are always exact. Test IDs are the same as from the JUnit reporter, so both can be mixed. Drop the file or a folder. **A `.json` inside a `.zip` (for example a zipped GitHub Actions artifact) is not read yet**: unzip it first (follow-up) |
 | Cucumber (JUnit formatter) | No retry data. Scenario outline rows (`#1.1`) become a family. `[TC-nnn]` tags are ignored for identity |
+| Cucumber (JSON formatter, `--plugin json:` / `--format json:`) | No retry data (cucumber-js drops attempts it retried). Test IDs are the same as from the JUnit formatter, so both can be mixed. A `background` failure is counted in the scenario it precedes; undefined, pending and ambiguous steps count as failures. Drop the file or a folder. A `.json` inside a `.zip` is not read yet. A report whose first feature has a description over 2 KB before `elements` is not recognised |
 
-Not supported yet: Cucumber JSON (on the roadmap) and Playwright blob reports (merge them to JSON first).
+Not supported yet: Playwright blob reports (merge them to JSON first).
 
 ## Quick start
 

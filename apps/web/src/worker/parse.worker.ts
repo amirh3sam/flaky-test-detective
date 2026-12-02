@@ -73,14 +73,14 @@ const api = {
       const { projectFiles: jsonFiles, others } = splitProjectFiles(input.files);
       const routed = routeJsonFiles(jsonFiles);
       const { bundleFiles, projectFiles } = routed;
-      // Bundles and project files share the import budget with the zips. Playwright reports are
+      // Bundles and project files share the import budget with the zips. Playwright and Cucumber reports are
       // read like XML reports (grouped into runs by folder), so they are counted there.
       const jsonChars = [...bundleFiles, ...projectFiles].reduce(
         (sum, file) => sum + file.text.length,
         0,
       );
       const prepared = prepareSources(
-        { ...input, files: [...others, ...routed.playwrightFiles] },
+        { ...input, files: [...others, ...routed.playwrightFiles, ...routed.cucumberFiles] },
         jsonChars,
       );
       const bundles = readBundleFiles(bundleFiles);
