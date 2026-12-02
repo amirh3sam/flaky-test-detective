@@ -1,30 +1,6 @@
-import { type AnalysisResult, VERDICT_LABELS, type Verdict } from "@/lib/core";
+import type { AnalysisResult } from "@/lib/core";
 import { TOP, topFlaky } from "@/lib/top-flaky";
-
-/** Shape plus text, never colour alone. */
-function VerdictIcon({ verdict }: { verdict: Verdict }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="h-4 w-4 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {verdict === "flipped" ? (
-        <path d="M2 5h11m-3-3 3 3-3 3M14 11H3m3-3-3 3 3 3" />
-      ) : (
-        <>
-          <path d="M8 2 1.5 14h13L8 2Z" />
-          <path d="M8 6.5v3.2m0 2v.01" />
-        </>
-      )}
-    </svg>
-  );
-}
+import { VerdictBadge } from "./verdict-badge";
 
 function Stat({ label, value, testId }: { label: string; value: number; testId: string }) {
   return (
@@ -106,10 +82,7 @@ export function Summary({ result }: { result: AnalysisResult }) {
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-3 text-sm">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-medium text-warn">
-                  <VerdictIcon verdict={item.verdict} />
-                  {VERDICT_LABELS[item.verdict]}
-                </span>
+                <VerdictBadge verdict={item.verdict} />
                 <span className="font-mono tabular-nums">
                   <span className="sr-only">Score </span>
                   {item.score}
