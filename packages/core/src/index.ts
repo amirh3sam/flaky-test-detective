@@ -178,5 +178,7 @@ export {
   scoreSeries,
   scoreTests,
 } from "./score";
+export type { TrendOptions, TrendPoint } from "./trend";
+export { trendSeries } from "./trend";
 export type { PathCheck, ZipExtract, ZipLimits } from "./zip";
 export { checkEntryPath, extractZip, ZIP_LIMITS } from "./zip";

@@ -125,6 +125,10 @@ for (const size of sizes) {
       await expectReflow(page, "clusters tab");
       await goTab(page, "Slow & variable", "slow-tab");
       await expectReflow(page, "slow tab");
+      await goTab(page, "Trends", "trends-tab");
+      await expectReflow(page, "trends tab");
+      await page.getByTestId("trend-data").first().locator("summary").click();
+      await expectReflow(page, "trends tab with a data table open");
       await goTab(page, "Runs", "runs-tab");
       await expectReflow(page, "runs tab");
       await expect(page.getByTestId("export-panel")).toBeVisible();

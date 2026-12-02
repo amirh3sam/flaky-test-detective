@@ -17,6 +17,7 @@ A test that passes on retry hides in the green. A test that fails once in ten ru
 - **Flaky tests, ranked.** A score from 0 to 100 built from flips, fail rate, retry-passes and recency. Each test gets a plain verdict, such as "flaky (same commit)", "flaky (passed on retry)" or "flipped across runs". "Same commit" is only said when the commit is known.
 - **Failure clusters.** Failures grouped by a cleaned-up error and stack trace, with a kind: timeout, locator, network, assertion or other.
 - **Slowest and most variable tests**, with a sparkline of the time per run.
+- **Trends over time.** Pass rate per run, flips and retry-passes per run, and how many tests are flaky so far, as small charts with a data table each.
 - **A pass/fail timeline for each test**, one marker per run. Retry-passes look different from plain passes.
 - **Export.** A Markdown report and a quarantine list (text or JSON).
 - **Many ways to get runs.** Drop files, folders or `.zip` archives. Fetch from GitHub Actions in the browser. Or build a bundle with the CLI.

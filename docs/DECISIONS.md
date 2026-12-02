@@ -4,6 +4,21 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-12-01 — Trends
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | **Core** `trendSeries(merge, {minRuns = 3})` in `packages/core/src/trend/` returns one `TrendPoint` per run in `merge.runs` order: `tests` (non-skipped results), `failed`, `skipped`, `passRate` (absent when no test ran), `flips`, `retryPasses`, `flakySoFar`. A derived view, not stored: no schema change | Pure, deterministic, tested | Store it per run |
+| 2 | **Flips** = tests whose result differs from their own previous non-skipped result (a skip or an absent run is skipped over; a first sighting is no flip). A failure that fixes itself is 2 flips (in and out); the chart note says so. Retry-pass = passed with `passedOnRetry`, as in scoring | Same rules as `scoreSeries` | Count a flip only on the way in |
+| 3 | **Flaky so far** = tests that have `flaky-same-commit`, `flaky-retry` or `flipped` (the Flaky tab's default set) when scoring only the runs up to this one. Done with one small state per test (runs, flips, retry-passes, last result, the pass/fail seen on each known commit, a sticky same-commit flag and a sticky flaky flag), so it is one pass over the results, not one scoring per run. All three signals only add up, so the series never falls (stated on the page). Tested equal to `scoreTests` on every prefix: 25 seeded random histories (half with commits), and three real fixture sets | 60k results stay fast; one definition of "flaky" | Re-score every prefix |
+| 4 | **Real numbers:** Playwright retries set, retry-passes per run 1,1,0,1,0,0,0,2,1,1,1,1, flaky so far 1 then 2; Cucumber JUnit set (23 runs): failures at run 5 (1) and run 20 (7), flips 1,1 and 7,7, flaky so far 1 then 7. Timing: a unit guard (60k synthetic results, under 1.5 s) and a check in `test:perf` | Fixtures as proof | |
+| 5 | **UI:** a fifth tab "Trends" (before Runs), `?tab=trends`, same roving-tabindex tabs. Computed on first visit in the main thread (one cheap pass), then kept mounted (hidden) so open data tables survive a tab switch. Three charts in a grid (1, 2, 3 columns) | Same pattern as the other tabs | Compute in the worker |
+| 6 | **Charts:** plain SVG, viewBox 360 x 200 so 12-unit text is about 11 to 12 px on screen from 360 px up. Pass rate: line, y 0 to 100%. Flips and retry-passes: grouped bars (flips solid, retry-passes hollow, so shape differs as well as colour, legend above). Flaky so far: step line. Colours only from tokens already in the contrast test (accent, warn, danger on surface, line-strong, muted): no new token. Dots up to 30 runs. A missing value is a gap, not zero. x axis: first and last run label (cut to 14 chars) with the date (UTC); y axis: whole-number gridlines (0 to 100% for the rate) | Small multiples scan fast; no library | A chart library |
+| 7 | **Accessibility:** each SVG is `role="img"` with an `aria-label` (title, run count, first, last, lowest, highest per series) and a `<title>`; the same text is shown (aria-hidden, so not read twice). "Show data" is a real `<details>` with a table (caption, column and row headers) in a labelled, focusable scroll region; the table is only built when opened. No animation. Run labels are rendered as text | WCAG 2.2 AA; untrusted text | Visually hidden table |
+| 8 | **Honest wording:** needs 3 or more runs (a warning under 3, an empty state under 2 with a link to the start page); "flaky so far" reads low in the first runs because a test needs history; tests that fail every run lower the pass rate but are not flips. Over 120 runs the bars overlap and the page says so | No false precision | |
+| 9 | Not done: clicking a run, hover or focus tooltips, per-test trend (the test detail has its timeline), a trend for durations | Out of scope | |
+
+---
+
 ## 2026-11-27 — Dogfood: this project's own CI in the demo (M2)
 
 | # | Decision | Why | Alternative |

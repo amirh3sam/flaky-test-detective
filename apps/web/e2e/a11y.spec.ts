@@ -272,6 +272,7 @@ for (const config of configs) {
       for (const [name, testId] of [
         ["Clusters", "clusters-tab"],
         ["Slow & variable", "slow-tab"],
+        ["Trends", "trends-tab"],
         ["Runs", "runs-tab"],
       ] as const) {
         await page.getByRole("tab", { name }).click();
