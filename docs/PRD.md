@@ -29,7 +29,7 @@ Flaky tests (they pass and fail without any code change) waste CI time and teach
 
 - Accounts, team dashboards, server-side history, paid plans.
 - Automatic fixing of flaky tests.
-- Playwright JSON and Cucumber JSON parsers (Later; JUnit output from both works now).
+- Cucumber JSON parser (Later; JUnit output works now). The Playwright JSON parser is done (DECISIONS "Playwright JSON parser").
 - A PR-comment GitHub Action, or a Claude Code skill (Later).
 
 ## 4. User stories

@@ -191,7 +191,7 @@ export function Importer() {
             kind: "idle",
             notice:
               collected.ignored > 0
-                ? "No .xml or .zip files found. Other file types are ignored inside folders."
+                ? "No .xml, .json or .zip files found. Other file types are ignored inside folders."
                 : "No files found in that selection.",
           });
           return;
@@ -272,7 +272,7 @@ export function Importer() {
           persisted,
           saving: saveJob !== undefined,
           ...(sample ? { sample } : {}),
-          ignored: collected.ignored + result.ignored,
+          ignored: collected.ignored + read.ignored + result.ignored,
           notes,
           skipped: [
             ...collected.unreadable,
@@ -535,8 +535,8 @@ export function Importer() {
           {view.ignored > 0 && (
             <p className="text-sm text-muted">
               {view.ignored.toLocaleString("en-US")} other{" "}
-              {view.ignored === 1 ? "file was" : "files were"} ignored (only .xml and .zip are read
-              inside folders and zips).
+              {view.ignored === 1 ? "file was" : "files were"} ignored (folders are read for .xml,
+              .json and .zip files, zips for .xml files).
             </p>
           )}
           {view.notes.map((note) => (

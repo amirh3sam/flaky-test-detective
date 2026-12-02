@@ -3,13 +3,16 @@ import { join, relative, sep } from "node:path";
 
 export const FIXTURES = join(import.meta.dirname, "..", "fixtures");
 
-export function xmlFiles(dir: string): string[] {
+export function filesEndingWith(dir: string, suffix: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return xmlFiles(path);
-    return path.endsWith(".xml") ? [path] : [];
+    if (statSync(path).isDirectory()) return filesEndingWith(path, suffix);
+    return path.endsWith(suffix) ? [path] : [];
   });
 }
+
+export const xmlFiles = (dir: string): string[] => filesEndingWith(dir, ".xml");
+export const jsonFiles = (dir: string): string[] => filesEndingWith(dir, ".json");
 
 export const read = (path: string) => readFileSync(path, "utf8");
 export const pathParts = (path: string) => relative(FIXTURES, path).split(sep);

@@ -1,5 +1,5 @@
 import type { SourceFile } from "./collect";
-import { DEFAULT_MAX_FILES, DEFAULT_MAX_TOTAL_CHARS } from "./core";
+import { DEFAULT_MAX_FILES, DEFAULT_MAX_TOTAL_CHARS, looksLikePlaywrightJson } from "./core";
 
 export interface ReadResult {
   files: { path: string; text: string }[];
@@ -7,6 +7,51 @@ export interface ReadResult {
   zips: { name: string; data: ArrayBuffer }[];
   /** Files refused before reading, with the reason to show. */
   rejected: { file: string; reason: string }[];
+  /** `.json` files from folders that are not reports, bundles or project files: counted, never read in full. */
+  ignored: number;
+}
+
+const SNIFF_BYTES = 2048;
+const SNIFF_BATCH = 64;
+const JSON_MARK = /"format"\s*:\s*"ftd-(?:bundle|project)"/;
+
+/**
+ * A `.json` found inside a folder is only wanted when it is one of ours: a bundle or project file
+ * (by name or format mark in its first 2 KB) or a Playwright report (first key "config"). A folder
+ * can hold thousands of other JSON files (package.json, lockfiles); they must not use up the file
+ * or size caps, so they are decided here from 2 KB and dropped before the caps are applied.
+ */
+async function isWantedJson(source: SourceFile): Promise<boolean> {
+  const lower = source.path.toLowerCase();
+  if (lower.endsWith(".ftd.json") || lower.endsWith(".ftd-project.json")) return true;
+  try {
+    const head = await source.file.slice(0, SNIFF_BYTES).text();
+    return JSON_MARK.test(head) || looksLikePlaywrightJson(head);
+  } catch {
+    return true;
+  }
+}
+
+async function dropForeignJson(
+  sources: SourceFile[],
+): Promise<{ kept: SourceFile[]; ignored: number }> {
+  const kept: SourceFile[] = [];
+  let ignored = 0;
+  for (let i = 0; i < sources.length; i += SNIFF_BATCH) {
+    const batch = sources.slice(i, i + SNIFF_BATCH);
+    const verdicts = await Promise.all(
+      batch.map((source) =>
+        source.path.includes("/") && source.path.toLowerCase().endsWith(".json")
+          ? isWantedJson(source)
+          : true,
+      ),
+    );
+    batch.forEach((source, at) => {
+      if (verdicts[at]) kept.push(source);
+      else ignored += 1;
+    });
+  }
+  return { kept, ignored };
 }
 
 const BATCH = 8;
@@ -26,10 +71,12 @@ export async function readFiles(
 ): Promise<ReadResult> {
   const maxFiles = limits.maxFiles ?? DEFAULT_MAX_FILES;
   const maxTotal = limits.maxTotalBytes ?? DEFAULT_MAX_TOTAL_CHARS;
-  const result: ReadResult = { files: [], zips: [], rejected: [] };
+  const result: ReadResult = { files: [], zips: [], rejected: [], ignored: 0 };
   const wanted: SourceFile[] = [];
   let bytes = 0;
-  for (const source of sources) {
+  const { kept, ignored } = await dropForeignJson(sources);
+  result.ignored = ignored;
+  for (const source of kept) {
     const { file, path } = source;
     if (wanted.length >= maxFiles) {
       result.rejected.push({

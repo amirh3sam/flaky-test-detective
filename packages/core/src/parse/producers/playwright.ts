@@ -1,5 +1,5 @@
 import type { Attempt, NormalizedCase, ParsedCase, ParsedReport } from "../../model/types";
-import { allSuites, normalize } from "./shared";
+import { allSuites, isRetry, normalize } from "./shared";
 
 /**
  * What the Playwright JUnit reporter writes (packages/playwright/src/reporters/junit.ts):
@@ -73,7 +73,15 @@ export function retriesFromAttachments(systemOut: string | undefined): number {
  */
 export function normalizePlaywright(testCase: ParsedCase): NormalizedCase {
   const base = normalize(testCase);
-  const retries = base.retryCount > 0 ? 0 : retriesFromAttachments(testCase.systemOut);
+  // The JSON parser writes the earlier failed tries as "rerun" attempts before the primary, so a
+  // pass after them is a retry-pass (the base rule only knows Surefire's "flaky" kind).
+  if (base.retryCount > 0) {
+    return {
+      ...base,
+      passedOnRetry: base.status === "passed" && base.attempts.some((a) => isRetry(a)),
+    };
+  }
+  const retries = retriesFromAttachments(testCase.systemOut);
   if (retries === 0) return base;
   const earlier: Attempt[] = Array.from({ length: retries }, () => ({
     status: "failed",
