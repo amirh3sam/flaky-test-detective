@@ -16,7 +16,7 @@ import { allSuites, clone, isRetry, normalize } from "./producers/shared";
 /**
  * Guesses the producer from the parsed report alone.
  * - jest-junit: root <testsuites name="jest tests">.
- * - vitest: root <testsuites name="vitest tests"> (its JUnit reporter) is "unknown" on purpose, checked
+ * - vitest: root <testsuites name="vitest tests"> (its JUnit reporter), checked
  *   before playwright. Vitest also writes totals, flat suites with hostname and timestamp, and classname =
  *   file, so it would pass for Playwright, whose identity uses the hostname. Vitest's hostname is the CI machine,
  *   different on every run, which would give every test a new ID in every run.
@@ -38,7 +38,7 @@ import { allSuites, clone, isRetry, normalize } from "./producers/shared";
  */
 export function detectProducer(report: ParsedReport): Producer {
   if (report.name === "jest tests") return "jest-junit";
-  if (report.name === "vitest tests") return "unknown";
+  if (report.name === "vitest tests") return "vitest";
   if (
     report.name === "pytest tests" ||
     (report.suites.length === 1 && report.suites[0]?.name === "pytest")
@@ -86,6 +86,8 @@ const STRATEGIES: Record<
   pytest: { merge: mergePytestReruns, normalize: normalizePytest },
   playwright: { normalize: normalizePlaywright },
   cucumber: { normalize },
+  // Vitest's JUnit reporter records no retries: normalize only, never merge.
+  vitest: { normalize },
   unknown: { normalize },
 };
 

@@ -211,7 +211,7 @@ describe("identity on real fixtures", () => {
     for (const run of rest) {
       const ids = idsOf(unit(run));
       expect(
-        ids.every((id) => id.startsWith("unknown:packages/") || id.startsWith("unknown:apps/")),
+        ids.every((id) => id.startsWith("vitest:packages/") || id.startsWith("vitest:apps/")),
       ).toBe(true);
       expect(ids.some((id) => /runner-\d/.test(id))).toBe(false);
       // Later runs only added tests as the project grew, so the older run is a subset (never a rename).
