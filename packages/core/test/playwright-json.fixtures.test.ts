@@ -1,8 +1,10 @@
 import { join } from "node:path";
+import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import {
   adaptReport,
   analyzeRuns,
+  extractZip,
   flattenCases,
   identifyReport,
   parseJunit,
@@ -192,5 +194,27 @@ describe("playwright JSON fixtures through analyzeRuns", () => {
   it("clusters the planted failure and the timeout separately", () => {
     expect(out.clusters.length).toBeGreaterThanOrEqual(2);
     expect(out.clusters.some((c) => c.example.includes("planted permanent failure"))).toBe(true);
+  });
+});
+
+describe("playwright JSON fixtures inside a zip", () => {
+  it("gives the same analysis as the loose files", () => {
+    const asRuns = (list: { path: string; text: string }[]) =>
+      list.map((file) => ({ name: file.path, files: [{ name: file.path, text: file.text }] }));
+    const loose = files.map((path) => ({ path: name(path), text: read(path) }));
+    const zipped = extractZip(
+      zipSync(Object.fromEntries(loose.map((f) => [f.path, strToU8(f.text)]))),
+      "artifact.zip",
+    );
+    expect(zipped.skipped).toEqual([]);
+    expect(zipped.files).toHaveLength(11);
+    const stripPrefix = zipped.files.map((f) => ({
+      path: f.path.replace(/^artifact\.zip\//, ""),
+      text: f.text,
+    }));
+    const a = analyzeRuns({ runs: asRuns(loose) });
+    const b = analyzeRuns({ runs: asRuns(stripPrefix) });
+    expect(b.skipped).toEqual([]);
+    expect(b.stats).toEqual(a.stats);
   });
 });

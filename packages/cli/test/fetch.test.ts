@@ -148,6 +148,77 @@ const twoRuns = () =>
     ],
   ]);
 
+const playwrightJson = (title: string) =>
+  JSON.stringify({
+    config: {},
+    suites: [
+      {
+        title: "a.spec.ts",
+        file: "a.spec.ts",
+        specs: [
+          {
+            title,
+            file: "a.spec.ts",
+            tests: [
+              { projectName: "chromium", status: "expected", results: [{ status: "passed" }] },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+const cucumberJson = JSON.stringify([
+  {
+    keyword: "Feature",
+    name: "F",
+    uri: "f.feature",
+    elements: [
+      {
+        keyword: "Scenario",
+        name: "S",
+        type: "scenario",
+        steps: [{ keyword: "Given ", name: "x", result: { status: "passed", duration: 1 } }],
+      },
+    ],
+  },
+]);
+
+describe("fetch: JSON reports inside artifacts", () => {
+  it("includes Playwright and Cucumber JSON next to XML and leaves other JSON out", async () => {
+    const github = fakeGithub([
+      ["/runs?", () => jsonResponse({ workflow_runs: [runRow(1001)] })],
+      [
+        "/runs/1001/artifacts",
+        () => jsonResponse({ total_count: 1, artifacts: [artifactRow(7, "reports")] }),
+      ],
+      [
+        "/artifacts/7/zip",
+        () =>
+          new Response(
+            zip({
+              "pw/results.json": playwrightJson("t"),
+              "cuc/cucumber.json": cucumberJson,
+              "pw/package.json": '{"name":"x"}',
+              "junit/a.xml": report("t1"),
+              "broken.json": '{"config":{},"suites":"nope"}',
+            }),
+          ),
+      ],
+    ]);
+    const outcome = await run(["acme/app"], env, github.fetcher);
+    expect(outcome.code).toBe(0);
+    expect(outcome.bundle?.runs[0]?.files.map((f) => f.name)).toEqual([
+      "reports/cuc/cucumber.json",
+      "reports/junit/a.xml",
+      "reports/pw/results.json",
+    ]);
+    expect(outcome.stderr).toContain("run #1: 1 artifact, 3 reports");
+    expect(outcome.stderr).toContain("broken.json");
+    expect(outcome.stderr).toContain("not a usable Playwright JSON report");
+    noToken(outcome);
+  });
+});
+
 describe("fetch: happy path", () => {
   it("lists, downloads and writes one bundle run per GitHub run with metadata", async () => {
     const github = twoRuns();

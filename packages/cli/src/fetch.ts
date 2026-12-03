@@ -9,16 +9,14 @@ import {
   extractZip,
   GithubError,
   type GithubRun,
-  JunitParseError,
   MAX_BUNDLE_CHARS,
   MAX_BUNDLE_FILES,
   MAX_TOTAL_DOWNLOAD_BYTES,
-  parseJunit,
   type RepoRef,
   runHint,
   singleLine,
 } from "@ftd/core";
-import { dropUntilFits, FILE_OVERHEAD, RUN_OVERHEAD } from "./collect";
+import { checkReport, dropUntilFits, FILE_OVERHEAD, RUN_OVERHEAD, reportProblem } from "./collect";
 import type { NodeGithubClient } from "./github-node";
 
 export interface FetchOptions {
@@ -75,7 +73,7 @@ const byName = (a: { name: string }, b: { name: string }) =>
 
 /**
  * Lists the newest finished runs, downloads every artifact of each (one request after the other),
- * keeps the `.xml` reports that parse as JUnit and returns one bundle run per GitHub run. A problem
+ * keeps the `.xml` reports that parse as JUnit and the `.json` reports that parse as Playwright or Cucumber and returns one bundle run per GitHub run. A problem
  * with one run or artifact is a warning and the fetch goes on; a bad token, a rate limit or no
  * network ends it with what was fetched so far. An error while listing the runs is thrown.
  */
@@ -149,10 +147,9 @@ export async function fetchBundle(options: FetchOptions, deps: FetchDeps): Promi
               JSON.stringify(file.text).length + JSON.stringify(file.path).length + FILE_OVERHEAD;
             const runCost = files.length === 0 ? RUN_OVERHEAD : 0;
             try {
-              parseJunit(file.text, { fileName: file.path });
+              checkReport(file.text, file.path);
             } catch (error) {
-              const why = error instanceof JunitParseError ? error.code : "unreadable";
-              skip(`${file.path}: `, `not a usable JUnit report (${why}).`);
+              skip(`${file.path}: `, `${reportProblem(error)}.`);
               continue;
             }
             if (fileCount >= MAX_BUNDLE_FILES) {

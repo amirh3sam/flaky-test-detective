@@ -536,7 +536,7 @@ export function Importer() {
             <p className="text-sm text-muted">
               {view.ignored.toLocaleString("en-US")} other{" "}
               {view.ignored === 1 ? "file was" : "files were"} ignored (folders are read for .xml,
-              .json and .zip files, zips for .xml files).
+              .json and .zip files, zips for .xml files and Playwright or Cucumber .json reports).
             </p>
           )}
           {view.notes.map((note) => (

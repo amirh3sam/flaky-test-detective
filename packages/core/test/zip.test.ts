@@ -179,4 +179,101 @@ describe("extractZip", () => {
       { file: "bad.zip", reason: "Skipped: not a valid zip file, or it is encrypted" },
     ]);
   });
+
+  describe("JSON reports", () => {
+    const playwright = (tag: string) => `{"config":{},"suites":[],"tag":"${tag}"}`;
+    const cucumber = `[{"keyword":"Feature","elements":[{"keyword":"Scenario","steps":[]}]}]`;
+
+    it("keeps Playwright and Cucumber reports and ignores other .json files", () => {
+      const result = extractZip(
+        zip({
+          "run1/results.json": playwright("a"),
+          "run2/cucumber.json": cucumber,
+          "run2/package.json": '{"name":"x","version":"1.0.0"}',
+          "run2/list.json": "[1,2,3]",
+          "run2/a.xml": xml("a"),
+          "run2/bundle.ftd.json": '{"format":"ftd-bundle","version":1,"runs":[]}',
+          "run2/x.ftd-project.json": '{"format":"ftd-project","config":{}}',
+        }),
+        "z.zip",
+      );
+      expect(result.files.map((f) => f.path).sort()).toEqual([
+        "z.zip/run1/results.json",
+        "z.zip/run2/a.xml",
+        "z.zip/run2/cucumber.json",
+      ]);
+      expect(result.files.find((f) => f.path.endsWith("results.json"))?.text).toBe(playwright("a"));
+      expect(result.ignored).toBe(4);
+      expect(result.skipped).toEqual([]);
+    });
+
+    it("applies traversal and nested-zip rules to JSON entries", () => {
+      const result = extractZip(
+        zip({
+          "../evil.json": playwright("x"),
+          "/abs.json": playwright("x"),
+          "inner.zip": "PK",
+          "ok/good.json": playwright("g"),
+        }),
+        "z.zip",
+      );
+      expect(result.files.map((f) => f.path)).toEqual(["z.zip/ok/good.json"]);
+      expect(result.skipped.map((s) => s.reason)).toEqual([
+        "Skipped: unsafe path (contains ..)",
+        "Skipped: unsafe path (absolute)",
+        "Skipped: nested zip files are not opened",
+      ]);
+    });
+
+    it("refuses a JSON entry over the per-entry cap before inflating, even with a report head", () => {
+      const huge = `${playwright("h").slice(0, -1)},"pad":"${"x".repeat(5000)}"}`;
+      const result = extractZip(zip({ "big.json": huge, "small.json": playwright("s") }), "z.zip", {
+        maxEntryBytes: 1000,
+      });
+      expect(result.files.map((f) => f.path)).toEqual(["z.zip/small.json"]);
+      expect(result.skipped).toEqual([
+        { file: "z.zip/big.json", reason: "Skipped: the file is larger than 1 KB" },
+      ]);
+    });
+
+    it("holds the total budget across XML and JSON, XML first", () => {
+      const pad = "x".repeat(400);
+      const json = `{"config":{},"pad":"${pad}"}`;
+      const result = extractZip(
+        zip({ "a.json": json, "b.json": json, "c.xml": `<a>${pad}</a>` }),
+        "z.zip",
+        { maxTotalBytes: 900 },
+      );
+      expect(result.files.map((f) => f.path).sort()).toEqual(["z.zip/a.json", "z.zip/c.xml"]);
+      expect(result.skipped.map((s) => s.file)).toEqual(["z.zip/b.json"]);
+      expect(result.bytes).toBeLessThanOrEqual(900);
+    });
+
+    it("counts JSON that is not a report against the budget too", () => {
+      const pad = "x".repeat(400);
+      const result = extractZip(
+        zip({
+          "a.json": `{"pad":"${pad}"}`,
+          "b.json": `{"pad":"${pad}"}`,
+          "c.json": `{"config":{},"pad":"${pad}"}`,
+        }),
+        "z.zip",
+        { maxTotalBytes: 900 },
+      );
+      expect(result.files).toEqual([]);
+      expect(result.ignored).toBe(2);
+      expect(result.skipped.map((s) => s.file)).toEqual(["z.zip/c.json"]);
+    });
+
+    it("does not read a JSON entry whose size header lies", () => {
+      const data = zip({ "lie.json": `{"config":{},"pad":"${"x".repeat(100_000)}"}` });
+      const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+      for (let i = 0; i < data.length - 4; i++) {
+        if (view.getUint32(i, true) === 0x02014b50) view.setUint32(i + 24, 100, true);
+      }
+      const result = extractZip(data, "z.zip");
+      for (const file of result.files) expect(file.text.length).toBeLessThanOrEqual(100);
+      expect(result.bytes).toBeLessThanOrEqual(100);
+    });
+  });
 });

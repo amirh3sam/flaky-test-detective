@@ -351,7 +351,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Which report formats work?",
-    a: "JUnit XML from Maven Surefire and Failsafe, Gradle, jest-junit, Vitest, pytest and Playwright's JUnit reporter, plus Cucumber's JUnit output. Playwright's JSON report (--reporter=json) is read too, and shows retries that the JUnit file hides. Cucumber's JSON report (--plugin json: or --format json:) is read too. A JSON report inside a .zip (such as a GitHub Actions artifact) is not read yet: unzip it and drop the file or folder. Other formats are not read yet.",
+    a: "JUnit XML from Maven Surefire and Failsafe, Gradle, jest-junit, Vitest, pytest and Playwright's JUnit reporter, plus Cucumber's JUnit output. Playwright's JSON report (--reporter=json) is read too, and shows retries that the JUnit file hides. Cucumber's JSON report (--plugin json: or --format json:) is read too. Both JSON reports are also read inside a .zip, such as a GitHub Actions artifact. Other formats are not read yet.",
   },
   {
     q: "Does it work offline?",

@@ -1,4 +1,6 @@
 import { strFromU8, unzipSync } from "fflate";
+import { looksLikeCucumberJson } from "./parse/cucumber-json";
+import { looksLikePlaywrightJson } from "./parse/playwright-json";
 
 export interface ZipLimits {
   /** Central-directory entries (files and folders). More than this and the whole zip is refused. */
@@ -39,7 +41,7 @@ export interface ZipExtract {
   files: { path: string; text: string }[];
   /** Entries (or the whole zip) refused, each with a reason to show. */
   skipped: { file: string; reason: string }[];
-  /** Entries silently left out: folders and files that are not `.xml`. */
+  /** Entries silently left out: folders, files that are not `.xml`, and `.json` files that are not Playwright or Cucumber reports. */
   ignored: number;
   /** Bytes read from the zip, for the caller's running budget. */
   bytes: number;
@@ -50,12 +52,26 @@ class ZipRefused extends Error {}
 const size = (bytes: number) =>
   bytes >= 1048576 ? `${Math.round(bytes / 1048576)} MB` : `${Math.round(bytes / 1024)} KB`;
 
+const budgetReason = (left: number) =>
+  `Skipped: only ${size(Math.max(0, left))} of the import size limit is left`;
+
+/** Only the head is decoded to decide; the 2 KB matches the sniffs' own limit. */
+const SNIFF_BYTES = 2048;
+const isReportHead = (bytes: Uint8Array) => {
+  const head = strFromU8(bytes.subarray(0, SNIFF_BYTES));
+  return looksLikePlaywrightJson(head) || looksLikeCucumberJson(head);
+};
+
 /** A deflated entry should not be much bigger than its declared plain size; if it is, the header lies. */
 const looksWrong = (compressed: number, declared: number) => compressed > declared * 1.01 + 1024;
 
 /**
- * Unzips only the `.xml` entries that pass the safety rules, with `prefix` (the zip's file name)
- * in front of every path so two zips with a `run1/` folder never merge.
+ * Unzips only the `.xml` entries and the Playwright or Cucumber `.json` reports that pass the safety
+ * rules, with `prefix` (the zip's file name) in front of every path so two zips with a `run1/`
+ * folder never merge. A `.json` entry is inflated (under the same size caps) and kept only if its
+ * first 2 KB pass the report sniffs; bundles and project files inside zips are not read. Every
+ * inspected `.json` counts against the total budget, report or not, and `.xml` entries go first so
+ * they are never starved by it.
  *
  * Sizes come from the central directory and are checked before anything is inflated (a stored
  * entry uses its stored length, a deflated one its declared length, and a deflated entry whose
@@ -74,10 +90,12 @@ export function extractZip(
   const label = (name: string) => `${prefix}/${name}`;
   // No prototype: an entry named __proto__ or constructor must stay a plain key.
   const accepted: Record<string, string> = Object.create(null);
+  const jsonCandidates: { name: string; path: string; bytes: number }[] = [];
   let seen = 0;
   let reserved = 0;
 
   let raw: Record<string, Uint8Array>;
+  let rawJson: Record<string, Uint8Array> = {};
   try {
     raw = unzipSync(data, {
       filter: ({ name, size: stored, originalSize, compression }) => {
@@ -99,7 +117,8 @@ export function extractZip(
           });
           return false;
         }
-        if (!lower.endsWith(".xml")) {
+        const isJson = lower.endsWith(".json");
+        if (!lower.endsWith(".xml") && !isJson) {
           out.ignored += 1;
           return false;
         }
@@ -118,10 +137,14 @@ export function extractZip(
           });
           return false;
         }
+        if (isJson) {
+          jsonCandidates.push({ name, path: checked.path, bytes });
+          return false;
+        }
         if (reserved + bytes > maxTotalBytes) {
           out.skipped.push({
             file: label(checked.path),
-            reason: `Skipped: only ${size(Math.max(0, maxTotalBytes - reserved))} of the import size limit is left`,
+            reason: budgetReason(maxTotalBytes - reserved),
           });
           return false;
         }
@@ -130,6 +153,22 @@ export function extractZip(
         return true;
       },
     });
+    const jsonNames = new Set<string>();
+    for (const candidate of jsonCandidates) {
+      if (reserved + candidate.bytes > maxTotalBytes) {
+        out.skipped.push({
+          file: label(candidate.path),
+          reason: budgetReason(maxTotalBytes - reserved),
+        });
+        continue;
+      }
+      reserved += candidate.bytes;
+      accepted[candidate.name] = candidate.path;
+      jsonNames.add(candidate.name);
+    }
+    if (jsonNames.size > 0) {
+      rawJson = unzipSync(data, { filter: ({ name }) => jsonNames.has(name) });
+    }
   } catch (error) {
     return {
       files: [],
@@ -147,7 +186,7 @@ export function extractZip(
     };
   }
 
-  for (const [name, bytes] of Object.entries(raw)) {
+  for (const [name, bytes] of [...Object.entries(raw), ...Object.entries(rawJson)]) {
     const path = accepted[name];
     if (path === undefined) continue;
     if (bytes.length > maxEntryBytes || out.bytes + bytes.length > maxTotalBytes) {
@@ -155,6 +194,11 @@ export function extractZip(
         file: label(path),
         reason: "Skipped: the file is larger than it declared",
       });
+      continue;
+    }
+    if (path.toLowerCase().endsWith(".json") && !isReportHead(bytes)) {
+      out.bytes += bytes.length;
+      out.ignored += 1;
       continue;
     }
     out.bytes += bytes.length;
