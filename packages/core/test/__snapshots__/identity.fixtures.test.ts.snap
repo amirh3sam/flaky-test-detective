@@ -794,3 +794,58 @@ exports[`identity snapshots > surefire/bdd-cucumber CukesRunner (all cases) 1`] 
   },
 ]
 `;
+
+exports[`identity snapshots > surefire/bdd-cucumber-reruns run01 (all cases) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "surefire:User Authentication (Login Functionality)::Successful login with valid credentials from configuration",
+    "name": "Successful login with valid credentials from configuration",
+  },
+  {
+    "family": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example",
+    "id": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example #1.1",
+    "name": "Example #1.1",
+  },
+  {
+    "family": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example",
+    "id": "surefire:com.amir.bdd.runners.CukesRunner/Examples::Example #1.2",
+    "name": "Example #1.2",
+  },
+  {
+    "family": undefined,
+    "id": "surefire:Planted flaky behaviour::Random failure about 30 percent of attempts",
+    "name": "Random failure about 30 percent of attempts",
+  },
+  {
+    "family": undefined,
+    "id": "surefire:Planted flaky behaviour::Race against a tight timeout",
+    "name": "Race against a tight timeout",
+  },
+  {
+    "family": undefined,
+    "id": "surefire:Planted flaky behaviour::Always fails (not flaky, consistently failing)",
+    "name": "Always fails (not flaky, consistently failing)",
+  },
+]
+`;
+
+exports[`identity snapshots > surefire/myframework-reruns run01/TEST-Planted (all cases) 1`] = `
+[
+  {
+    "family": undefined,
+    "id": "surefire:Planted flaky behaviour::Random failure about 30 percent of attempts",
+    "name": "Random failure about 30 percent of attempts",
+  },
+  {
+    "family": undefined,
+    "id": "surefire:Planted flaky behaviour::Race against a tight timeout",
+    "name": "Race against a tight timeout",
+  },
+  {
+    "family": undefined,
+    "id": "surefire:Planted flaky behaviour::Always fails (not flaky, consistently failing)",
+    "name": "Always fails (not flaky, consistently failing)",
+  },
+]
+`;

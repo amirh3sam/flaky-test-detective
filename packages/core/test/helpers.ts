@@ -4,7 +4,10 @@ import { join, relative, sep } from "node:path";
 export const FIXTURES = join(import.meta.dirname, "..", "fixtures");
 
 export function filesEndingWith(dir: string, suffix: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
+  // readdirSync order differs by OS (Windows sorts case-insensitively, Linux not at all), so sort by
+  // code unit: "the first file of a set" must be the same file on every machine.
+  const names = readdirSync(dir).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return names.flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return filesEndingWith(path, suffix);
     return path.endsWith(suffix) ? [path] : [];

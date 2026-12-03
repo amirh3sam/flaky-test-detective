@@ -34,6 +34,9 @@ describe("fixtures", () => {
       "pytest/dbt-databricks-sql-endpoint",
       "pytest/sqlmesh-windows",
       "surefire/bdd-cucumber",
+      "surefire/bdd-cucumber-no-reruns",
+      "surefire/bdd-cucumber-reruns",
+      "surefire/myframework-reruns",
       "vitest-playwright/ftd-ci",
     ]);
   });
@@ -107,8 +110,8 @@ describe("fixtures", () => {
 
   it("keeps every test case and failure from the original reports", () => {
     const all = files.map(read).join("\n");
-    expect(count(all, /<testcase\b/g)).toBe(43959);
-    expect(count(all, /<(failure|error)\b/g)).toBe(58);
+    expect(count(all, /<testcase\b/g)).toBe(44189);
+    expect(count(all, /<(failure|error)\b/g)).toBe(132);
   });
 
   it("keeps the Kafka Gradle retry flakes where the README says", () => {

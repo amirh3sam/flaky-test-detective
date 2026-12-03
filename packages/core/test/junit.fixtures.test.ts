@@ -31,22 +31,26 @@ const EXPECTED_CASES_PER_SET: Record<string, number> = {
   "playwright/template-no-retries": 80,
   "playwright/template-retries": 96,
   "surefire/bdd-cucumber": 4,
+  "surefire/bdd-cucumber-no-reruns": 60,
+  "surefire/bdd-cucumber-reruns": 60,
+  "surefire/myframework-reruns": 110,
   "vitest-playwright/ftd-ci": 6832,
 };
 
 describe("real fixtures", () => {
-  it("parses all 295 files and every result passes the schema", () => {
-    expect(parsed).toHaveLength(295);
+  it("parses all 405 files and every result passes the schema", () => {
+    expect(parsed).toHaveLength(405);
     for (const { path, report } of parsed) {
       expect(ParsedReportSchema.safeParse(report).success, path).toBe(true);
     }
   });
 
   it("keeps every case and failure/error element", () => {
-    expect(allCases).toHaveLength(43959);
+    expect(allCases).toHaveLength(44189);
     const attempts = allCases.flatMap((c) => c.attempts);
-    expect(attempts.filter((a) => a.status === "failed" || a.status === "error")).toHaveLength(58);
-    expect(failureElements(allCases).filter((a) => a.status !== "skipped")).toHaveLength(58);
+    // 255 = 132 failure/error elements + the 15 flakyFailure and 108 rerun elements of the real Surefire rerun sets.
+    expect(attempts.filter((a) => a.status === "failed" || a.status === "error")).toHaveLength(255);
+    expect(failureElements(allCases).filter((a) => a.status !== "skipped")).toHaveLength(132);
   });
 
   it("has the expected case count per set", () => {
@@ -140,6 +144,9 @@ const SNAPSHOT_SETS = [
   "playwright/template-no-retries",
   "playwright/template-retries",
   "surefire/bdd-cucumber",
+  "surefire/bdd-cucumber-no-reruns",
+  "surefire/bdd-cucumber-reruns",
+  "surefire/myframework-reruns",
   "vitest-playwright/ftd-ci",
 ];
 

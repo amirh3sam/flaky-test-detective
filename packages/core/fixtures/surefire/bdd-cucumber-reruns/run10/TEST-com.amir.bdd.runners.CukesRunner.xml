@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.amir.bdd.runners.CukesRunner" time="1.31" tests="1" errors="0" skipped="0" failures="1">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="java.runtime.version" value="17.0.11+7-LTS-207"/>
+    <property name="file.encoding" value="Cp1252"/>
+    <property name="browser" value="chrome-headless"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="java.version" value="17.0.11"/>
+    <property name="surefire.rerunFailingTestsCount" value="2"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+  </properties>
+  <testcase name="Successful login with valid credentials from configuration" classname="User Authentication (Login Functionality)" time="6.948"/>
+  <testcase name="Example #1.1" classname="Examples" time="2.932"/>
+  <testcase name="Example #1.2" classname="Examples" time="2.255"/>
+  <testcase name="Random failure about 30 percent of attempts" classname="Planted flaky behaviour" time="0.01"/>
+  <testcase name="Race against a tight timeout" classname="Planted flaky behaviour" time="0.016">
+    <flakyFailure message="element appeared after 1261 ms, limit 1000 ms ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">
+      <stackTrace><![CDATA[org.opentest4j.AssertionFailedError: element appeared after 1261 ms, limit 1000 ms ==> expected: <true> but was: <false>
+	at com.amir.bdd.step_definitions.PlantedStepDefs.delayedElement(PlantedStepDefs.java:18)
+	at ✽.a delayed element appears within 1000 ms(classpath:features/planted.feature:8)
+]]></stackTrace>
+      <system-out><![CDATA[
+@regression
+Scenario: Race against a tight timeout          &amp#27;[90m# features/planted.feature:7&amp#27;[0m
+▶ Starting Scenario: Race against a tight timeout
+  &amp#27;[31mThen &amp#27;[0m&amp#27;[31ma delayed element appears within &amp#27;[0m&amp#27;[31m&amp#27;[1m1000&amp#27;[0m&amp#27;[31m ms&amp#27;[0m &amp#27;[90m# com.amir.bdd.step_definitions.PlantedStepDefs.delayedElement(int)&amp#27;[0m
+      &amp#27;[31morg.opentest4j.AssertionFailedError: element appeared after 1261 ms, limit 1000 ms ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.amir.bdd.step_definitions.PlantedStepDefs.delayedElement(PlantedStepDefs.java:18)
+	at âœ½.a delayed element appears within 1000 ms(classpath:features/planted.feature:8)
+&amp#27;[0m
+
+[... 3 lines trimmed for the fixture ...]
+]]></system-out>
+      <system-err><![CDATA[Dec 03, 2026 12:18:49 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 158
+Dec 03, 2026 12:18:49 AM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 158.0.8127.107. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.26.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+]]></system-err>
+    </flakyFailure>
+  </testcase>
+  <testcase name="Always fails (not flaky, consistently failing)" classname="Planted flaky behaviour" time="1.41">
+    <failure message="expected: &lt;3&gt; but was: &lt;2&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <3> but was: <2>
+	at com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(PlantedStepDefs.java:23)
+	at ✽.2 equals 3(classpath:features/planted.feature:11)
+]]></failure>
+    <system-out><![CDATA[
+@regression
+Scenario: Always fails (not flaky, consistently failing) &amp#27;[90m# features/planted.feature:10&amp#27;[0m
+▶ Starting Scenario: Always fails (not flaky, consistently failing)
+  &amp#27;[31mThen &amp#27;[0m&amp#27;[31m&amp#27;[0m&amp#27;[31m&amp#27;[1m2&amp#27;[0m&amp#27;[31m equals &amp#27;[0m&amp#27;[31m&amp#27;[1m3&amp#27;[0m                                        &amp#27;[90m# com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(int,int)&amp#27;[0m
+      &amp#27;[31morg.opentest4j.AssertionFailedError: expected: <3> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(PlantedStepDefs.java:23)
+	at âœ½.2 equals 3(classpath:features/planted.feature:11)
+&amp#27;[0m
+[... 4 lines trimmed for the fixture ...]
+]]></system-out>
+    <system-err><![CDATA[Dec 03, 2026 12:18:51 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 158
+Dec 03, 2026 12:18:51 AM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 158.0.8127.107. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.26.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+]]></system-err>
+    <rerunFailure message="expected: &lt;3&gt; but was: &lt;2&gt;" type="org.opentest4j.AssertionFailedError">
+      <stackTrace><![CDATA[org.opentest4j.AssertionFailedError: expected: <3> but was: <2>
+	at com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(PlantedStepDefs.java:23)
+	at ✽.2 equals 3(classpath:features/planted.feature:11)
+]]></stackTrace>
+      <system-out><![CDATA[
+@regression
+Scenario: Always fails (not flaky, consistently failing) &amp#27;[90m# features/planted.feature:10&amp#27;[0m
+▶ Starting Scenario: Always fails (not flaky, consistently failing)
+  &amp#27;[31mThen &amp#27;[0m&amp#27;[31m&amp#27;[0m&amp#27;[31m&amp#27;[1m2&amp#27;[0m&amp#27;[31m equals &amp#27;[0m&amp#27;[31m&amp#27;[1m3&amp#27;[0m                                        &amp#27;[90m# com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(int,int)&amp#27;[0m
+      &amp#27;[31morg.opentest4j.AssertionFailedError: expected: <3> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(PlantedStepDefs.java:23)
+	at âœ½.2 equals 3(classpath:features/planted.feature:11)
+&amp#27;[0m
+[... 4 lines trimmed for the fixture ...]
+]]></system-out>
+      <system-err><![CDATA[Dec 03, 2026 12:18:52 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 158
+Dec 03, 2026 12:18:52 AM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 158.0.8127.107. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.26.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+]]></system-err>
+    </rerunFailure>
+    <rerunFailure message="expected: &lt;3&gt; but was: &lt;2&gt;" type="org.opentest4j.AssertionFailedError">
+      <stackTrace><![CDATA[org.opentest4j.AssertionFailedError: expected: <3> but was: <2>
+	at com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(PlantedStepDefs.java:23)
+	at ✽.2 equals 3(classpath:features/planted.feature:11)
+]]></stackTrace>
+      <system-out><![CDATA[
+@regression
+Scenario: Always fails (not flaky, consistently failing) &amp#27;[90m# features/planted.feature:10&amp#27;[0m
+▶ Starting Scenario: Always fails (not flaky, consistently failing)
+  &amp#27;[31mThen &amp#27;[0m&amp#27;[31m&amp#27;[0m&amp#27;[31m&amp#27;[1m2&amp#27;[0m&amp#27;[31m equals &amp#27;[0m&amp#27;[31m&amp#27;[1m3&amp#27;[0m                                        &amp#27;[90m# com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(int,int)&amp#27;[0m
+      &amp#27;[31morg.opentest4j.AssertionFailedError: expected: <3> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.amir.bdd.step_definitions.PlantedStepDefs.equalsCheck(PlantedStepDefs.java:23)
+	at âœ½.2 equals 3(classpath:features/planted.feature:11)
+&amp#27;[0m
+[... 4 lines trimmed for the fixture ...]
+]]></system-out>
+      <system-err><![CDATA[Dec 03, 2026 12:18:54 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 158
+Dec 03, 2026 12:18:54 AM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 158.0.8127.107. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.26.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+]]></system-err>
+    </rerunFailure>
+  </testcase>
+</testsuite>

@@ -8,7 +8,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Competitor check (Judge's cheapest next test): Allure 3 tested with history on 24 real Kafka runs; Flakiness.io tested locally only (owner skipped the account/upload test). Gate **passed narrowly by owner decision**: 1 hard + 2 soft gaps, see `docs/COMPETITORS.md`. (FR-15)
   - Still open: the Flakiness.io account test (skipped). Covered by the M2 re-check task.
 - [x] Collect real fixtures: Kafka Gradle retry flakes (24 runs), sdet-playwright-ts-template with planted flaky tests (22 runs), one Surefire + Cucumber report from sdet-bdd-framework-template. 5 sets in `packages/core/fixtures/` (FR-2, FR-10)
-- [ ] More fixtures: sdet-bdd-framework-template and MyFrameWorkTemp 10+ runs with planted flaky tests (needs Maven installed; owner OK) (FR-2, FR-10)
+- [x] More fixtures: sdet-bdd-framework-template (10 runs without and 10 with Surefire reruns) and MyFrameWorkTemp (10 runs with reruns), planted flaky tests, real `flakyFailure`/`rerunFailure` (FR-2, FR-10)
 - [x] Spike, max 1 h: can the browser download a GitHub Actions artifact? **Yes, directly** (Chromium, Firefox, WebKit); no relay needed. See DECISIONS (FR-11)
 - [x] Phase 3: agents, community skills, workflow commands
 - [x] Scaffold the npm-workspaces monorepo (apps/web, packages/core, packages/cli) + Biome + Vitest + Playwright + one smoke test
@@ -20,7 +20,7 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 - [x] Data model + zod schemas: parse-time slice (ParsedReport/Suite/Case/Attempt); Run/Result types come with the merge task (FR-3, FR-4)
 - [x] Base JUnit parser, safe XML settings, nested suites + decode built-in XML entities and numeric references with entity processing off, with a test (FR-2)
-- [x] Producer adapters + snapshot fixtures: Surefire/Failsafe (retries), Gradle (FR-2). Surefire retry samples are hand-written (no real report with retries yet)
+- [x] Producer adapters + snapshot fixtures: Surefire/Failsafe (retries), Gradle (FR-2). Surefire retry samples are hand-written; real rerun reports came with the Java fixtures
 - [x] Producer adapters + fixtures: jest-junit, pytest (FR-2)
 - [x] Producer adapters + fixtures: Playwright junit (`-retryN` attachments), Cucumber junit (FR-2)
 - [x] Test identity + parameter families (FR-3)

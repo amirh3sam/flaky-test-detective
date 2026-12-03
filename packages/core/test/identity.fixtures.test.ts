@@ -42,6 +42,9 @@ const DISTINCT: Record<string, number> = {
   "pytest/dbt-databricks-sql-endpoint": 239,
   "pytest/sqlmesh-windows": 2934,
   "surefire/bdd-cucumber": 4,
+  "surefire/bdd-cucumber-no-reruns": 6,
+  "surefire/bdd-cucumber-reruns": 6,
+  "surefire/myframework-reruns": 11,
   "vitest-playwright/ftd-ci": 1394,
 };
 
@@ -262,6 +265,8 @@ describe("identity snapshots", () => {
     ["cucumber/cucumber-java-framework", "run01"],
     ["cucumber/cucumber-java-framework", "run13"],
     ["surefire/bdd-cucumber", "CukesRunner"],
+    ["surefire/bdd-cucumber-reruns", "run01"],
+    ["surefire/myframework-reruns", "run01/TEST-Planted"],
     ["playwright/template-retries", "run01"],
   ])("%s %s (all cases)", (set, match) => {
     expect(view(first(set, match)?.cases ?? [])).toMatchSnapshot();

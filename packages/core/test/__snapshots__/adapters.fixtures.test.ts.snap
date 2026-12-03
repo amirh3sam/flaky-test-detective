@@ -1566,6 +1566,198 @@ exports[`adapter snapshots > snapshots the dbt run with reruns that passed (run0
 ]
 `;
 
+exports[`adapter snapshots > surefire reruns (MyFrameWorkTemp) run07: the race test passed on its second rerun 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": undefined,
+    "name": "Random failure about 30 percent of attempts",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "flaky:failed",
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": undefined,
+    "name": "Race against a tight timeout",
+    "passedOnRetry": true,
+    "retryCount": 2,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+      "rerun:failed",
+      "rerun:failed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": "expected:<3> but was:<2>",
+    "name": "Always fails (not flaky, consistently failing)",
+    "passedOnRetry": false,
+    "retryCount": 2,
+    "status": "failed",
+  },
+]
+`;
+
+exports[`adapter snapshots > surefire reruns (bdd) run01: two tests failed after 2 reruns 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "User Authentication (Login Functionality)",
+    "failure": undefined,
+    "name": "Successful login with valid credentials from configuration",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Examples",
+    "failure": undefined,
+    "name": "Example #1.1",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Examples",
+    "failure": undefined,
+    "name": "Example #1.2",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": undefined,
+    "name": "Random failure about 30 percent of attempts",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+      "rerun:failed",
+      "rerun:failed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": "element appeared after 1491 ms, limit 1000 ms ==> expected: <true> but was: <fal",
+    "name": "Race against a tight timeout",
+    "passedOnRetry": false,
+    "retryCount": 2,
+    "status": "failed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+      "rerun:failed",
+      "rerun:failed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": "expected: <3> but was: <2>",
+    "name": "Always fails (not flaky, consistently failing)",
+    "passedOnRetry": false,
+    "retryCount": 2,
+    "status": "failed",
+  },
+]
+`;
+
+exports[`adapter snapshots > surefire reruns (bdd) run02: two passedOnRetry, one failed after reruns 1`] = `
+[
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "User Authentication (Login Functionality)",
+    "failure": undefined,
+    "name": "Successful login with valid credentials from configuration",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Examples",
+    "failure": undefined,
+    "name": "Example #1.1",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:passed",
+    ],
+    "classname": "Examples",
+    "failure": undefined,
+    "name": "Example #1.2",
+    "passedOnRetry": false,
+    "retryCount": 0,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": undefined,
+    "name": "Random failure about 30 percent of attempts",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "flaky:failed",
+      "primary:passed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": undefined,
+    "name": "Race against a tight timeout",
+    "passedOnRetry": true,
+    "retryCount": 1,
+    "status": "passed",
+  },
+  {
+    "attempts": [
+      "primary:failed",
+      "rerun:failed",
+      "rerun:failed",
+    ],
+    "classname": "Planted flaky behaviour",
+    "failure": "expected: <3> but was: <2>",
+    "name": "Always fails (not flaky, consistently failing)",
+    "passedOnRetry": false,
+    "retryCount": 2,
+    "status": "failed",
+  },
+]
+`;
+
 exports[`adapter snapshots > surefire/bdd-cucumber/TEST-com.amir.bdd.runners.CukesRunner.xml 1`] = `
 [
   {

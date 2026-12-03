@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="retrieved all the character of GOT" time="0.317" tests="1" errors="0" skipped="0" failures="1">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="java.runtime.version" value="17.0.11+7-LTS-207"/>
+    <property name="file.encoding" value="Cp1252"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="java.version" value="17.0.11"/>
+    <property name="surefire.rerunFailingTestsCount" value="2"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+  </properties>
+  <testcase name="return and validate all the character" classname="retrieved all the character of GOT" time="3.469">
+    <failure message="expected:&lt;200&gt; but was:&lt;Optional[200]&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: expected:<200> but was:<Optional[200]>
+]]></failure>
+    <system-out><![CDATA[Dec 03, 2026 12:05:55 AM net.masterthought.cucumber.ReportParser parseJsonFiles
+INFO: File 'C:\Users\user\AppData\Local\Temp\cucumber54045298401139947.json' contains 9 features
+
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+]]></system-out>
+    <rerunFailure message="expected:&lt;200&gt; but was:&lt;Optional[200]&gt;" type="java.lang.AssertionError">
+      <stackTrace><![CDATA[java.lang.AssertionError: expected:<200> but was:<Optional[200]>
+]]></stackTrace>
+      <system-out><![CDATA[Dec 03, 2026 12:06:23 AM net.masterthought.cucumber.ReportParser parseJsonFiles
+INFO: File 'C:\Users\user\AppData\Local\Temp\cucumber11408023409642065383.json' contains 4 features
+
+]]></system-out>
+    </rerunFailure>
+    <rerunFailure message="expected:&lt;200&gt; but was:&lt;Optional[200]&gt;" type="java.lang.AssertionError">
+      <stackTrace><![CDATA[java.lang.AssertionError: expected:<200> but was:<Optional[200]>
+]]></stackTrace>
+      <system-out><![CDATA[Dec 03, 2026 12:06:49 AM net.masterthought.cucumber.ReportParser parseJsonFiles
+INFO: File 'C:\Users\user\AppData\Local\Temp\cucumber15286893142832574361.json' contains 4 features
+
+]]></system-out>
+    </rerunFailure>
+  </testcase>
+</testsuite>

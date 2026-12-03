@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="EMPTY_NAME #1" time="29.071" tests="1" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="java.runtime.version" value="17.0.11+7-LTS-207"/>
+    <property name="file.encoding" value="Cp1252"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="java.version" value="17.0.11"/>
+    <property name="surefire.rerunFailingTestsCount" value="2"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+  </properties>
+  <testcase name="" classname="EMPTY_NAME #1" time="29.071"/>
+</testsuite>
