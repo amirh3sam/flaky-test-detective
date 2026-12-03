@@ -241,3 +241,23 @@ describe("collect: more CI environments", () => {
     expect(stderr).toContain("Ignored CI_COMMIT_SHA");
   });
 });
+
+describe("collect: JSON reports named by a pattern", () => {
+  const playwright = JSON.stringify({ config: {}, suites: [] });
+
+  it("reads an explicit .json report, refuses other JSON, and does not search folders for .json", async () => {
+    write("out/results.json", playwright);
+    write("out/package.json", '{"name":"x"}');
+    write("folder/inner.json", playwright);
+    write("folder/a.xml", JUNIT);
+    const result = await run(["out/*.json", "folder"]);
+    expect(result.code).toBe(0);
+    expect(result.bundle?.runs.flatMap((r) => r.files.map((f) => f.name)).sort()).toEqual([
+      "folder/a.xml",
+      "out/results.json",
+    ]);
+    expect(result.stderr).toContain(
+      "Skipped out/package.json: not a Playwright or Cucumber JSON report",
+    );
+  });
+});

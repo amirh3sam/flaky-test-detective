@@ -5,12 +5,18 @@ import {
   type Bundle,
   type BundleMeta,
   bundleText,
+  CucumberJsonParseError,
   groupFilesIntoRuns,
   JunitParseError,
+  looksLikeCucumberJson,
+  looksLikePlaywrightJson,
   MAX_BUNDLE_CHARS,
   MAX_BUNDLE_FILES,
   MAX_BUNDLE_RUNS,
+  PlaywrightJsonParseError,
+  parseCucumberJson,
   parseJunit,
+  parsePlaywrightJson,
 } from "@ftd/core";
 import { ciMetadata, type Env } from "./ci-env";
 
@@ -68,6 +74,40 @@ export type PathApi = Pick<
 >;
 
 const isXml = (path: string): boolean => path.toLowerCase().endsWith(".xml");
+const isJson = (path: string): boolean => path.toLowerCase().endsWith(".json");
+
+class NotAReport extends Error {}
+
+/**
+ * Throws unless the text is a JUnit XML, Playwright JSON or Cucumber JSON report (decided from the
+ * content, like the app does). The message is a short reason without file content.
+ */
+export function checkReport(text: string, fileName: string): void {
+  try {
+    if (looksLikePlaywrightJson(text)) parsePlaywrightJson(text, { fileName });
+    else if (looksLikeCucumberJson(text)) parseCucumberJson(text, { fileName });
+    else if (isJson(fileName)) throw new NotAReport("not a Playwright or Cucumber JSON report");
+    else parseJunit(text, { fileName });
+  } catch (error) {
+    if (error instanceof NotAReport) throw error;
+    const kind = looksLikePlaywrightJson(text)
+      ? "Playwright JSON"
+      : looksLikeCucumberJson(text)
+        ? "Cucumber JSON"
+        : "JUnit";
+    const code =
+      error instanceof JunitParseError ||
+      error instanceof PlaywrightJsonParseError ||
+      error instanceof CucumberJsonParseError
+        ? error.code
+        : "unreadable";
+    throw new NotAReport(`not a usable ${kind} report (${code})`);
+  }
+}
+
+/** The reason `checkReport` refused a file. */
+export const reportProblem = (error: unknown): string =>
+  error instanceof NotAReport ? error.message : "not a usable report (unreadable)";
 const hasNodeModules = (path: string): boolean => path.split(/[\\/]+/).includes("node_modules");
 
 async function expand(pattern: string, cwd: string, warnings: string[]): Promise<string[]> {
@@ -80,7 +120,8 @@ async function expand(pattern: string, cwd: string, warnings: string[]): Promise
     const path = nodePath.resolve(cwd, match);
     if (!wantsModules && hasNodeModules(nodePath.relative(cwd, path))) continue;
     // A recursive pattern already lists the files below a folder; walking it again is wasted work.
-    if (isXml(path)) {
+    // An explicit .json file is read only if its content is a report; folders are only searched for .xml.
+    if (isXml(path) || isJson(path)) {
       const info = await stat(path).catch(() => undefined);
       if (info?.isFile()) found.push(path);
     } else if (!recursive) {
@@ -208,10 +249,9 @@ export async function collectBundle(
         const text = await readText(path);
         const cost = JSON.stringify(text).length + JSON.stringify(name).length + FILE_OVERHEAD;
         try {
-          parseJunit(text, { fileName: name });
+          checkReport(text, name);
         } catch (error) {
-          const reason = error instanceof JunitParseError ? error.code : "unreadable";
-          skip(name, `not a usable JUnit report (${reason})`);
+          skip(name, reportProblem(error));
           continue;
         }
         if (jsonChars + cost > maxChars) {

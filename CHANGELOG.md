@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Playwright and Cucumber JSON reports are now read inside `.zip` files too (for example a zipped GitHub Actions artifact), in the app and in `npx flaky-test-detective fetch`. A `.json` in a zip is kept only if its first 2 KB look like one of these reports; other files are ignored, and the zip safety limits are unchanged. `collect` also reads a `.json` report named by a pattern. Bundles and project files inside zips are still not read
+
 ### Changed
 
 - Performance (NFR), measured with 30 runs x 2,000 tests (60,000 results): the analysis takes about 3 s in the worker and the main thread's longest task while importing is under 100 ms. To get there, saved data is written to and read from IndexedDB in slices (still one all-or-nothing transaction), saved data is checked and ordered in the worker instead of the page, and the app no longer re-reads everything it has just saved into an empty store. Before: 10.5 s and a 2 s freeze. The summary now appears as soon as the analysis is done (about 3 s for 60,000 results) and the save to this browser runs afterwards ("Saving to this browser...", then "Saved in this browser.", about 4 s for 60,000 results). The save is still one all-or-nothing write; a second import, run edits and "Delete all data" wait for it, and "Open full report" works at once. Closing the tab while saving asks first, a save that fails after a newer import took over is still reported, and the start page's saved summary is refreshed after such a save. The proposed per-run storage format that would make saving near-instant waits for the owner's OK (DECISIONS "Performance (NFR)").

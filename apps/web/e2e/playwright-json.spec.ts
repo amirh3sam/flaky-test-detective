@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { strToU8, zipSync } from "fflate";
 import { fixtures, open, watch } from "./helpers";
 
 const set = join(fixtures, "playwright-json", "template-retries");
@@ -47,6 +48,31 @@ test.describe("Playwright JSON reports", () => {
     const table = page.getByTestId("flaky-table");
     await expect(table).toContainText("random failure ~30% of attempts");
     await expect(table).toContainText("race against a tight timeout");
+    check();
+  });
+
+  test("a zip of JSON runs (an artifact download) shows the planted flaky tests", async ({
+    page,
+    baseURL,
+  }) => {
+    const check = watch(page, baseURL);
+    const entries: Record<string, Uint8Array> = {
+      "notes/package.json": strToU8('{"name":"x"}'),
+    };
+    for (let n = 1; n <= 10; n++) {
+      entries[`run${String(n).padStart(2, "0")}/results.json`] = readFileSync(json(n));
+    }
+    await open(page);
+    await page.getByTestId("file-input").setInputFiles({
+      name: "artifact.zip",
+      mimeType: "application/zip",
+      buffer: Buffer.from(zipSync(entries)),
+    });
+    await expect(page.getByTestId("runs")).toHaveText("10");
+    await expect(page.getByTestId("tests")).toHaveText("8");
+    await expect(page.getByTestId("flaky")).toHaveText("2");
+    await expect(page.getByTestId("skipped")).toHaveCount(0);
+    await expect(page.getByText("1 other file was ignored")).toBeVisible();
     check();
   });
 

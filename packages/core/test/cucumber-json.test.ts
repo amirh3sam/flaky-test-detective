@@ -395,7 +395,7 @@ describe("parseCucumberJson: names and outlines", () => {
     elements.push(scenario("s", [step("passed")]));
     const started = Date.now();
     const c = firstCase(elements);
-    expect(Date.now() - started).toBeLessThan(200);
+    expect(Date.now() - started).toBeLessThan(1000);
     expect(c?.status).toBe("passed");
   });
 

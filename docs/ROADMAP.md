@@ -76,8 +76,8 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 
 ## Later
 
-- [x] Playwright JSON parser (ids match the JUnit adapter; files and folders, not zips yet)
-- [x] Cucumber JSON parser (24 real runs; ids match the Cucumber JUnit adapter; files and folders, not zips yet)
+- [x] Playwright JSON parser (ids match the JUnit adapter; files, folders and zips)
+- [x] Cucumber JSON parser (24 real runs; ids match the Cucumber JUnit adapter; files, folders and zips)
 - [ ] GitHub Action that comments a flaky summary on PRs (run `/evaluate` first)
 - [ ] Claude Code skill: explain top flaky tests (run `/evaluate` first; weakest idea per council)
 - [x] Trend over time per project (Trends tab: pass rate, flips and retry-passes, flaky tests so far)
