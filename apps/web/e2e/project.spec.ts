@@ -193,7 +193,7 @@ test.describe("project overview, Flaky tab (FR-5)", () => {
     await openReport(page, five.map(retries));
     const tab = (name: string) => page.getByRole("tab", { name });
     await expect(page.getByRole("tablist", { name: "Report sections" })).toBeVisible();
-    await expect(page.getByRole("tab")).toHaveCount(4);
+    await expect(page.getByRole("tab")).toHaveCount(5);
     await expect(tab("Flaky")).toHaveAttribute("aria-selected", "true");
     // Roving tabindex: only the selected tab is a tab stop.
     await expect(tab("Flaky")).toHaveAttribute("tabindex", "0");

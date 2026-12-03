@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeRuns } from "../src/index";
+import { analyzeRuns, trendSeries } from "../src/index";
 import { perfReports } from "./perf-data";
 
 // NFR: 30 runs x 2,000 tests (60k results) analyzed in under 5 s. Run alone with `npm run test:perf`
@@ -42,5 +42,19 @@ describe("perf: 60k results", () => {
     expect(result.clusters.length).toBeGreaterThan(0);
     // Shared CI runners are slower than a laptop; the check is local-only (`npm run test:perf`), the slack is for safety.
     expect(ms).toBeLessThan(process.env.CI ? 10_000 : 5000);
+  });
+
+  it("trendSeries on the same 60k results stays under 1 s (one pass, not one scoring per run)", () => {
+    const runs = files.map((file) => ({
+      name: file.name,
+      files: [{ name: file.name, text: file.xml }],
+    }));
+    const { merge } = analyzeRuns({ runs });
+    const started = performance.now();
+    const points = trendSeries(merge);
+    const ms = performance.now() - started;
+    console.log(`[perf] trendSeries: ${points.length} runs, ${ms.toFixed(0)} ms`);
+    expect(points).toHaveLength(30);
+    expect(ms).toBeLessThan(process.env.CI ? 2000 : 1000);
   });
 });

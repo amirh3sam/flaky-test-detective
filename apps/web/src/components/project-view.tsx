@@ -17,11 +17,13 @@ import { RunsTab } from "./runs-tab";
 import { SlowTab } from "./slow-tab";
 import { type TabDef, Tabs } from "./tabs";
 import { TestDetailView } from "./test-detail";
+import { TrendsTab } from "./trends-tab";
 
 const TABS: readonly TabDef[] = [
   { id: "flaky", label: "Flaky" },
   { id: "clusters", label: "Clusters" },
   { id: "slow", label: "Slow & variable" },
+  { id: "trends", label: "Trends" },
   { id: "runs", label: "Runs" },
 ];
 
@@ -35,7 +37,7 @@ type State =
 const homeButton =
   "inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90";
 
-/** `/project?tab=flaky|clusters|slow|runs`, or `/project?test=<id>&from=<tab>` for one test. Reads the in-memory result of this visit, else saved data. */
+/** `/project?tab=flaky|clusters|slow|trends|runs`, or `/project?test=<id>&from=<tab>` for one test. Reads the in-memory result of this visit, else saved data. */
 export function ProjectView() {
   const [sample, setSample] = useState<string | undefined>(undefined);
   const [state, setState] = useState<State>({ kind: "loading", label: "Opening saved runs" });
@@ -178,8 +180,11 @@ function Report({
     analyzer.current ??= createAnalyzer();
     return analyzer.current.analyzeSaved(merge);
   };
+  // The charts are worked out on first use, then stay mounted so their open tables survive a tab switch.
+  const trendsOpened = useRef(false);
   const requested = params.get("tab");
   const active = TABS.find((tab) => tab.id === requested)?.id ?? "flaky";
+  if (active === "trends") trendsOpened.current = true;
   const summary = summarizeRuns(result.merge.runs);
   const testId = params.get("test");
   const from = parseFrom(params.get("from"));
@@ -258,6 +263,12 @@ function Report({
             <h2 className="sr-only">Slow and variable tests</h2>
             <SlowTab result={result} />
           </div>
+          {trendsOpened.current && (
+            <div hidden={active !== "trends"}>
+              <h2 className="sr-only">Trends over time</h2>
+              <TrendsTab result={result} />
+            </div>
+          )}
           {active === "runs" && (
             <>
               <h2 className="sr-only">Runs</h2>
