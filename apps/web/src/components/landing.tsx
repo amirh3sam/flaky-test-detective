@@ -32,8 +32,7 @@ const TOOLS: Tool[] = [
     account: { mark: "no", text: "No account, nothing uploaded" },
     history: { mark: "yes", text: "Yes: drop files, GitHub fetch, or a CLI bundle" },
     retry: { mark: "yes", text: "Yes" },
-    // The repo becomes public under MIT at launch (M2); until then it is free to use, not yet open source.
-    free: { mark: "yes", text: "Yes, free (MIT at launch)" },
+    free: { mark: "yes", text: "Yes, MIT" },
     notes:
       "Per-test timelines, failure clusters, Markdown and quarantine export. JUnit XML, Playwright JSON and Cucumber JSON for now. No team dashboard or alerts.",
   },
@@ -361,10 +360,10 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "How do I get many runs at once?",
     a: (
       <>
-        Fetch GitHub Actions artifacts from the page, or bundle runs on your machine with{" "}
-        <code className="font-mono text-[0.95em]">npx flaky-test-detective collect</code> or{" "}
-        <code className="font-mono text-[0.95em]">fetch</code>, then drop the bundle here. The CLI
-        is not on npm yet: it is built in this repository and the npm release comes later.
+        Fetch GitHub Actions artifacts from the page, or bundle runs on your machine with the CLI (
+        <code className="font-mono text-[0.95em]">collect</code> or{" "}
+        <code className="font-mono text-[0.95em]">fetch</code>), then drop the bundle here. The CLI
+        is not on npm: run it from a clone of the public repository, as the README shows.
       </>
     ),
   },

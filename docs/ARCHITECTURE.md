@@ -195,4 +195,4 @@ Project file `.ftd-project.json` (FR-13, built): `{ format: 'ftd-project', versi
 
 - **Web:** Vercel Hobby. Pushes to `main` deploy to production, and PRs get previews. Mostly static, with one optional function. **About $0/month.** An optional domain costs about $10–15/year.
 - **CLI:** published to npm as `flaky-test-detective` at M2 (free).
-- **Repo:** private until M2, then public under the MIT license.
+- **Repo:** public under the MIT license (since 2026-12-03).

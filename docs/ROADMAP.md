@@ -68,9 +68,9 @@ Target: **MVP (M1) by about 2027-01-08** (5 weeks + 1–2 for the CLI) · **Laun
 - [x] Landing page with a fair comparison table + "what is a flaky test" (FR-15)
 - [x] PWA: manifest, service worker, works offline (FR-14)
 - [x] README with screenshots, architecture, fixture-suite story; MIT license (no GIF: screenshots only, see DECISIONS)
-- [ ] Make the repo public (owner decision)
-- [ ] Publish the CLI to npm
-- [ ] Custom subdomain + link from amirhesambadiei.com and the GitHub profile
+- [x] Make the repo public (owner decision, done 2026-12-03 after a history scan for secrets and personal data)
+- [x] ~~Publish the CLI to npm~~: not needed (owner decision 2026-12-03); the CLI runs from a clone
+- [x] ~~Custom subdomain~~: not needed (owner decision 2026-12-03); link from amirhesambadiei.com and the GitHub profile once hosted
 - [x] Dogfood: this repo's CI artifacts in the demo (4th sample, 5 runs of `main`, no flaky test found; Vitest detection fixed)
 - [ ] Write-up post (dev.to / LinkedIn) + ask 3 SDET leads for feedback
 
