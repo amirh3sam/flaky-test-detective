@@ -4,6 +4,21 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-12-02 — Axe run (automated accessibility scan)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | Added `@axe-core/playwright` 4.14.1 (brings `axe-core` 4.14.1), exact-pinned, devDependency of `apps/web` only. `npm audit`: 0 vulnerabilities. Owner approved the dependency | The accessibility pass's recommended follow-up: an independent rule engine catches what our hand-written checks do not | Hand-rolled checks only |
+| 2 | `apps/web/e2e/axe.spec.ts` (chromium project) runs tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`. Any violation fails the test; the message lists rule id, impact, selector and fix hint | WCAG 2.2 AA is our target | Fail only on serious/critical |
+| 3 | `best-practice` rules are scanned in a second pass, printed to the log and added as a test annotation, but never fail | They are advice, not WCAG criteria; some (for example landmark uniqueness) are opinions | Fail on them too |
+| 4 | Coverage. Full matrix (light and dark x 1280 and 360 px): start page (empty, About samples open, GitHub section open and with error, skipped list shown and collapsed list open, summary with saved data, delete confirm) and report (Flaky, Clusters with one cluster opened, Trends with a data table open, test detail). Light 1280 only: sample loaded, Slow and variable, Runs with edit form, Export panel and its manual-copy fallback, 404 | Colours are covered by the matrix views and the contrast unit test; run time stays about one minute | Full matrix everywhere |
+| 5 | No exclusions: no rule disabled, no element excluded | Nothing needed one | |
+| 6 | CSP: every scan runs under `watch()`, which fails on any `securitypolicyviolation`, console CSP message, page error or off-origin request. Zero violations seen: axe is injected by Playwright into the page's isolated world, which the CSP does not govern | Keeps the zero-violation rule | |
+| 7 | A canary test plants an `<img>` without `alt` and expects axe to report `image-alt` | Proves a green run means "scanned and clean", not "scan did nothing" | |
+
+**Results (first run):** 0 WCAG violations on all views and 0 best-practice findings reported, so no app change was needed; the earlier accessibility pass had already fixed the real issues. Run time of the spec: about 1 minute with 4 workers.
+
+---
+
 ## 2026-12-03 — Public repo; no npm release, no custom domain (owner)
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
@@ -92,7 +107,7 @@ Audit of every view (start page: empty, sample, progress, error, skipped list, s
 - `apps/web/e2e/a11y.spec.ts`: 17 tests. For light and dark at 1280 and 360 px (12 tests): exactly one `h1`, `main` and banner, no skipped heading level, no positive `tabindex`, no fixed or sticky element, every form control labelled, no unnamed button, link or control in the accessibility tree, no visible control under 24 px, rendered text contrast, and a focus indicator on each of the first 12 to 30 Tab stops. Plus keyboard file picker (2.5.7), form error wiring, token paste and password field, reduced motion, tabs state and arrow keys.
 
 **What remains (not done, on purpose)**
-- Axe run: `axe-core` or `@axe-core/playwright` would be a new dependency, so it was not added. Recommended follow-up once the owner says yes: one extra spec that runs axe on each view in both themes.
+- Axe run: done on 2026-12-02 after the owner's OK (see "Axe run (automated accessibility scan)" below).
 - Real screen-reader passes (NVDA with Firefox, VoiceOver with Safari) and Windows High Contrast / forced-colors were not run; the checks above use Chromium and its accessibility tree. The SVG timeline and the sparkline have text equivalents (summary line, runs table), but only a real screen reader proves the reading order.
 - No skip-to-content link: there is one link before `main` on each page, so skipping it costs one Tab. Add one if the header grows.
 - Text spacing (1.4.12) and 200 percent zoom were not scripted beyond the existing reflow tests at 360 and 320 px.

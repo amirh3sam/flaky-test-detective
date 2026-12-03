@@ -20,6 +20,7 @@ Status: draft for owner approval · versions checked on npm 2026-11-20 · Node 2
 | tsup                      | 9.0     | Builds the core and CLI packages.                                                                                                                      |
 | Vitest                    | 5.1     | Unit + snapshot tests for core, CLI and components.                                                                                                    |
 | Playwright                | 1.65    | E2E for the main flows (and dogfooding: our own CI's JUnit output becomes a fixture).                                                                  |
+| axe-core (`@axe-core/playwright`) | 4.14 | Automated WCAG 2.2 AA scan of every view in e2e (`axe.spec.ts`); devDependency of `apps/web` only, never shipped. |
 | Biome                     | 2.6     | One fast tool for lint + format (as in CodeQuest).                                                                                                     |
 | GitHub Actions            | —       | CI: install → lint → typecheck → test → build → e2e.                                                                                                   |
 | Vercel (Hobby)            | —       | Free hosting; PR previews.                                                                                                                             |

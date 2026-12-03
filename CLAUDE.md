@@ -21,7 +21,7 @@ Drop in reports from several CI runs (JUnit XML first) → it merges them by tes
 
 npm-workspaces monorepo: `apps/web` (Next.js 16.4, React 19.3, TS 7.0 strict, Tailwind 4.3), `packages/core` (pure TS: fast-xml-parser 5.12 with DTD/entities off, zod 4.6, fflate 0.8 for the shared zip rules), `packages/cli` (commander 15.1, tsup 9.0; fflate only as a devDependency for tests).
 Browser: Web Worker via comlink 4.4 · fflate 0.8 (unzip) · idb 8.0 (IndexedDB) · plain SVG charts.
-Quality: Vitest 5.1 · Playwright 1.65 · Biome 2.6 · GitHub Actions · Vercel Hobby. Node 24.
+Quality: Vitest 5.1 · Playwright 1.65 · axe-core 4.14 (@axe-core/playwright) · Biome 2.6 · GitHub Actions · Vercel Hobby. Node 24.
 Details: `docs/ARCHITECTURE.md`.
 
 ## Commands

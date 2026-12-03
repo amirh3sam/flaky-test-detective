@@ -12,6 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Added
 
+- Automated accessibility scan: `@axe-core/playwright` 4.14.1 (devDependency, e2e only) runs WCAG 2.0/2.1/2.2 A and AA rules on every view in `apps/web/e2e/axe.spec.ts` (light and dark, 1280 and 360 px for the key views). First run found no violations. Details in DECISIONS "Axe run".
 - Playwright and Cucumber JSON reports are now read inside `.zip` files too (for example a zipped GitHub Actions artifact), in the app and in `npx flaky-test-detective fetch`. A `.json` in a zip is kept only if its first 2 KB look like one of these reports; other files are ignored, and the zip safety limits are unchanged. `collect` also reads a `.json` report named by a pattern. Bundles and project files inside zips are still not read
 
 ### Changed
