@@ -2,6 +2,7 @@ import * as Comlink from "comlink";
 import type { ParseWorkerApi, SourcesResult } from "../worker/parse.worker";
 import type { AnalysisResult, AnalyzeProgress, AnalyzeRun, MergeResult } from "./core";
 import type { SourceInput } from "./prepare-sources";
+import { collectResults, type Held } from "./result-slices";
 import type { SavedRecords } from "./storage-plan";
 
 export interface Analyzer {
@@ -34,13 +35,21 @@ export interface Analyzer {
   dispose(): void;
 }
 
+const withResults = <T extends { merge: MergeResult }>(
+  value: T,
+  results: MergeResult["results"],
+): T => ({ ...value, merge: { ...value.merge, results } });
+
 /** Browser only. The worker starts on first use, so importing this module is free. */
 export function createAnalyzer(): Analyzer {
   let worker: Worker | undefined;
   let remote: Comlink.Remote<ParseWorkerApi> | undefined;
   const inFlight = new Set<(error: Error) => void>();
+  /** Bumped by every stop: a slice loop of an earlier worker sees it and quits. */
+  let generation = 0;
 
   const stop = (reason: string) => {
+    generation += 1;
     const error = new Error(reason);
     const rejects = [...inFlight];
     inFlight.clear();
@@ -77,23 +86,59 @@ export function createAnalyzer(): Analyzer {
         .finally(() => inFlight.delete(reject));
     });
 
+  /**
+   * Puts the results held back by the worker (sent in slices) into the answer. Uses the worker the call
+   * began with, never `start()`: after a dispose or crash it must not spawn a worker or read a newer job's results.
+   */
+  const withAllResults = async <T>(
+    call: Comlink.Remote<ParseWorkerApi>,
+    startedIn: number,
+    answer: Held<T>,
+    set: (value: T, results: MergeResult["results"]) => T,
+  ): Promise<T> => {
+    const results = await collectResults(
+      answer.held,
+      (id, index) => call.takeResults(id, index),
+      () => generation !== startedIn,
+    );
+    return set(answer.value, results);
+  };
+
   return {
     // The callback proxy is released by the worker once the call ends (see parse.worker.ts).
     analyze: (input, onProgress) =>
       guarded(() => start().analyze(input, onProgress && Comlink.proxy(onProgress))),
     analyzeSources: (input, onProgress) =>
-      guarded(() =>
-        start().analyzeSources(
+      guarded(async () => {
+        const call = start();
+        const startedIn = generation;
+        const answer = await call.analyzeSources(
           Comlink.transfer(
             input,
             input.zips.map((zip) => zip.data),
           ),
           onProgress && Comlink.proxy(onProgress),
-        ),
-      ),
+        );
+        return withAllResults(call, startedIn, answer, withResults);
+      }),
     analyzeSaved: (stored) => guarded(() => start().analyzeSaved(stored)),
-    analyzeRecords: (records) => guarded(() => start().analyzeRecords(records)),
-    addToRecords: (records, added) => guarded(() => start().addToRecords(records, added)),
+    analyzeRecords: (records) =>
+      guarded(async () => {
+        const call = start();
+        const startedIn = generation;
+        return withAllResults(call, startedIn, await call.analyzeRecords(records), withResults);
+      }),
+    addToRecords: (records, added) =>
+      guarded(async () => {
+        const call = start();
+        const startedIn = generation;
+        return withAllResults(
+          call,
+          startedIn,
+          await call.addToRecords(records, added),
+          (answer, results) => ({ ...answer, analysis: withResults(answer.analysis, results) }),
+        );
+      }),
     addToSaved: (stored, added) => guarded(() => start().addToSaved(stored, added)),
     scope: () => guarded(() => start().scope()),
     dispose: () => stop("The analysis was cancelled"),
