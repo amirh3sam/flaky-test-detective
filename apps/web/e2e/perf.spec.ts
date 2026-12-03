@@ -66,6 +66,17 @@ async function longTasks(page: Page, since: number) {
   }, since);
 }
 
+/** Every long task since `since`, as "offset+ms" (offset from `since`), for the log. */
+const longTaskList = (page: Page, since: number) =>
+  page.evaluate(
+    (from) =>
+      (window as unknown as { __long: { start: number; ms: number }[] }).__long
+        .filter((task) => task.start >= from)
+        .map((task) => `${Math.round(task.start - from)}+${Math.round(task.ms)}`)
+        .join(" "),
+    since,
+  );
+
 const heapMb = (page: Page) =>
   page.evaluate(() => {
     const memory = (performance as unknown as Chromium).memory;
@@ -270,9 +281,10 @@ test.describe("performance (NFR): 30 runs x 2,000 tests", () => {
     );
     const reloadLong = await longTasks(page, 0);
     note("reload: long tasks", `${reloadLong.count} over 50 ms, longest ${reloadLong.max} ms`);
+    note("reload: long tasks (offset+ms)", await longTaskList(page, 0));
     note("heap after reload (main thread)", `${await heapMb(page)} MB`);
 
-    // --- A second 60k import onto the 60k saved results (120k in total). Reported, not held to 100 ms. ---
+    // --- A second 60k import onto the 60k saved results (120k in total). Its main-thread tasks are held to the same 100 ms; the reload's first render is only reported. ---
     await page.goto("/");
     await page.locator('[data-testid="dropzone"][data-ready="true"]').waitFor();
     await expect(page.getByTestId("runs")).toHaveText("30", { timeout: 60_000 });
@@ -308,6 +320,9 @@ test.describe("performance (NFR): 30 runs x 2,000 tests", () => {
     const secondLong = await longTasks(page, second.t0);
     note("second import (60k onto 60k saved): file pick to summary", `${second.ms} ms`);
     note("second import: file pick to saved (checked after the wait)", `at most ${secondSaved} ms`);
+    console.log(
+      `[perf] second import long tasks (offset+ms) ${await longTaskList(page, second.t0)}`,
+    );
     note(
       "second import: long tasks",
       `${secondLong.count} over 50 ms, longest ${secondLong.max} ms`,
@@ -324,7 +339,9 @@ test.describe("performance (NFR): 30 runs x 2,000 tests", () => {
       expect(value.max).toBeLessThan(INTERACTION_CEILING_MS);
     }
     expect(reloadLong.max).toBeLessThan(INTERACTION_CEILING_MS);
-    // Only a regression guard: 120k results, no 100 ms promise.
+    // The saved results and the new ones go to the worker, and the answer comes back, in slices.
+    expect(secondLong.max).toBeLessThanOrEqual(LONG_TASK_BUDGET_MS);
+    // Regression guard on the time: 120k results.
     expect(second.ms).toBeLessThan(30_000 * slack);
     check();
   });
