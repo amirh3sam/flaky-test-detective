@@ -125,7 +125,7 @@ describe("the bundled sets, through the normal import path", () => {
     expect(flaky.total).toBe(0);
     expect(result.clusters).toHaveLength(0);
     const producers = new Set(result.merge.tests.map((t) => t.id.split(":")[0]));
-    expect([...producers].sort()).toEqual(["playwright", "unknown"]);
+    expect([...producers].sort()).toEqual(["playwright", "vitest"]);
   });
   it("every sample says what is planted and where it comes from", () => {
     for (const sample of SAMPLES) {

@@ -82,6 +82,7 @@ export const ProducerSchema = z.enum([
   "pytest",
   "playwright",
   "cucumber",
+  "vitest",
   "unknown",
 ]);
 

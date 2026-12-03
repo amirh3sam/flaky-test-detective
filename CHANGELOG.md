@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Changed
 
+- Vitest JUnit reports are detected as their own producer, `vitest` (was `unknown`); test ids start with `vitest:`.
 - The repository is public under MIT (2026-12-03). No npm release and no custom domain: the CLI runs from a clone. Landing FAQ, README, CLAUDE.md and ARCHITECTURE updated.
 
 ### Added

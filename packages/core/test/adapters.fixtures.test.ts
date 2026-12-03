@@ -69,16 +69,16 @@ describe("producer detection on real fixtures", () => {
       "pytest/dbt-databricks-sql-endpoint": ["pytest"],
       "pytest/sqlmesh-windows": ["pytest"],
       "surefire/bdd-cucumber": ["surefire"],
-      "vitest-playwright/ftd-ci": ["playwright", "unknown"],
+      "vitest-playwright/ftd-ci": ["playwright", "vitest"],
     });
   });
 
-  it("reads our own CI: unit-junit.xml is unknown (Vitest, never playwright) and e2e-junit.xml is playwright, in every run", () => {
+  it("reads our own CI: unit-junit.xml is vitest (never playwright) and e2e-junit.xml is playwright, in every run", () => {
     const ours = real.filter((p) => p.set === DOGFOOD_SET);
     expect(ours).toHaveLength(10);
     for (const { name, report } of ours) {
       expect(detectProducer(report), name).toBe(
-        name.endsWith("unit-junit.xml") ? "unknown" : "playwright",
+        name.endsWith("unit-junit.xml") ? "vitest" : "playwright",
       );
     }
   });

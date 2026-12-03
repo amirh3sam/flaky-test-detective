@@ -100,7 +100,7 @@ describe("detectProducer", () => {
     expect(detectProducer(two)).toBe("gradle");
   });
 
-  it("says unknown (not playwright) for the Vitest root name, even though the shape looks like playwright", () => {
+  it("says vitest (not playwright) for the Vitest root name, even though the shape looks like playwright", () => {
     const suites = () => [
       makeSuite([makeCase("t", "passed", { classname: "src/a.test.ts" })], {
         name: "src/a.test.ts",
@@ -109,7 +109,7 @@ describe("detectProducer", () => {
       }),
     ];
     const totals = { tests: 1, failures: 0, errors: 0, skipped: 0 };
-    expect(detectProducer(makeReport(suites(), { totals, name: "vitest tests" }))).toBe("unknown");
+    expect(detectProducer(makeReport(suites(), { totals, name: "vitest tests" }))).toBe("vitest");
     expect(detectProducer(makeReport(suites(), { totals, name: "" }))).toBe("playwright");
   });
 
