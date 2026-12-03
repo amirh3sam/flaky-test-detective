@@ -21,11 +21,18 @@ const stored = (page: Page) =>
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
+    const resultRecords = await new Promise<{ results: unknown[] }[]>((resolve, reject) => {
+      const request = db.transaction("runResults").objectStore("runResults").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
     const counts = {
       projects: await count("projects"),
       runs: await count("runs"),
       tests: await count("tests"),
-      results: await count("results"),
+      runResults: await count("runResults"),
+      // Results sit inside their run's record.
+      results: resultRecords.reduce((sum, record) => sum + record.results.length, 0),
     };
     db.close();
     return counts;
@@ -204,7 +211,7 @@ test.describe("saved data (FR-13)", () => {
     await page.addInitScript(() => {
       const put = IDBObjectStore.prototype.put;
       IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args) {
-        if (this.name === "results") throw new DOMException("full", "QuotaExceededError");
+        if (this.name === "runResults") throw new DOMException("full", "QuotaExceededError");
         return put.apply(this, args);
       };
     });
@@ -375,7 +382,7 @@ test.describe("saved data (FR-13)", () => {
       const put = IDBObjectStore.prototype.put;
       let failed = false;
       IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args) {
-        if (this.name === "results" && !failed) {
+        if (this.name === "runResults" && !failed) {
           failed = true;
           throw new DOMException("full", "QuotaExceededError");
         }
@@ -398,12 +405,14 @@ test.describe("saved data (FR-13)", () => {
     check();
   });
 
-  test("only parsed records are stored: 5 runs, 8 tests, 40 results", async ({ page }) => {
+  test("only parsed records are stored: 5 runs, 8 tests, 5 run records holding 40 results", async ({
+    page,
+  }) => {
     await open(page);
     await page.getByTestId("file-input").setInputFiles(runs([1, 2, 3, 4, 5]));
     await expect(page.getByTestId("runs")).toHaveText("5");
     await expect(page.getByTestId("saved-data")).toContainText("Saved in this browser.");
     const counts = await stored(page);
-    expect(counts).toEqual({ projects: 1, runs: 5, tests: 8, results: 40 });
+    expect(counts).toEqual({ projects: 1, runs: 5, tests: 8, runResults: 5, results: 40 });
   });
 });

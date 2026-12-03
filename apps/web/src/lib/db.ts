@@ -5,27 +5,33 @@ import {
   type IDBPObjectStore,
   type IDBPTransaction,
   openDB,
-  type StoreNames,
 } from "idb";
 import type { MergeResult, Project, Run } from "./core";
 import { editedRun, type RunEdit } from "./runs-view";
 import {
   DAMAGED_MESSAGE,
   DEFAULT_PROJECT_ID,
+  flattenRunResults,
+  groupResultsByRun,
   isNamed,
+  type LegacyStoredResult,
   mergeFromRecords,
   nextProject,
   planSave,
+  type RunResults,
   type SavedRecords,
   StorageError,
-  type StoredResult,
   type StoredTest,
+  sliceByWeight,
+  TOO_BIG_MESSAGE,
   toStorageError,
   UNAVAILABLE_MESSAGE,
+  UPGRADE_BLOCKED_MESSAGE,
+  UPGRADE_QUOTA_MESSAGE,
 } from "./storage-plan";
 
 export const DB_NAME = "ftd";
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 /**
  * Only parsed data is stored, never raw XML. Derived data (scores, clusters, durations) is
@@ -35,23 +41,34 @@ interface FtdSchema extends DBSchema {
   projects: { key: string; value: Project };
   runs: { key: string; value: Run; indexes: { projectId: string } };
   tests: { key: [projectId: string, testId: string]; value: StoredTest };
-  results: {
-    key: [projectId: string, runId: string, testId: string];
-    value: StoredResult;
-    indexes: {
-      byTest: [projectId: string, testId: string];
-      byRun: [projectId: string, runId: string];
-    };
-  };
+  runResults: { key: [projectId: string, runId: string]; value: RunResults };
 }
 
+/**
+ * Migrations also touch stores that the current schema no longer has, so they see the database
+ * without types (the old shapes they read are named where they are used).
+ */
 type Upgrade = (
-  db: IDBPDatabase<FtdSchema>,
-  tx: IDBPTransaction<FtdSchema, StoreNames<FtdSchema>[], "versionchange">,
-) => void;
+  db: IDBPDatabase<unknown>,
+  tx: IDBPTransaction<unknown, string[], "versionchange">,
+) => void | Promise<void>;
+
+/** Records per request when the old store is read (v1 to v2). */
+const LEGACY_SLICE = 500;
+
+/** More than this is not a project we wrote; reading it all could freeze the tab. */
+export const MAX_RUNS = 2_000;
+export const MAX_RESULTS = 2_000_000;
+
+/** Results per write or read request. A run's record is one clone, so requests carry about this many results. */
+const RUN_RESULTS_SLICE = 2_000;
+
+/** How long an upgrade may wait for other tabs before the page says what is wrong. */
+const BLOCKED_AFTER_MS = 3_000;
 
 /** `MIGRATIONS[n]` upgrades the database from version n to n + 1. Add one entry per schema change. */
 export const MIGRATIONS: Upgrade[] = [
+  // v1: one record per result.
   (db) => {
     db.createObjectStore("projects", { keyPath: "id" });
     db.createObjectStore("runs", { keyPath: "id" }).createIndex("projectId", "projectId");
@@ -61,6 +78,32 @@ export const MIGRATIONS: Upgrade[] = [
     });
     results.createIndex("byTest", ["projectId", "testId"]);
     results.createIndex("byRun", ["projectId", "runId"]);
+  },
+  // v2: one record per run holding its results (30 records instead of 60,000); the old store and its
+  // indexes are dropped. Runs inside the versionchange transaction, so a failure leaves v1 untouched.
+  async (db, tx) => {
+    const old = tx.objectStore("results");
+    // The whole old store is counted (all projects), not just one project as a load does.
+    if ((await old.count()) > MAX_RESULTS) throw new StorageError("tooBig", TOO_BIG_MESSAGE);
+    const legacy: LegacyStoredResult[] = [];
+    let range: IDBKeyRange | undefined;
+    for (;;) {
+      // Why the annotation: with no schema types idb hands back `any`; every value is checked on load.
+      const slice: LegacyStoredResult[] = await old.getAll(range, LEGACY_SLICE);
+      for (const record of slice) legacy.push(record);
+      const last = slice.at(-1);
+      if (slice.length < LEGACY_SLICE || last === undefined) break;
+      range = IDBKeyRange.lowerBound([last.projectId, last.runId, last.testId], true);
+    }
+    const runResults = db.createObjectStore("runResults", { keyPath: ["projectId", "runId"] });
+    for (const slice of sliceByWeight(
+      groupResultsByRun(legacy),
+      (group) => group.results.length,
+      RUN_RESULTS_SLICE,
+    )) {
+      await Promise.all(slice.map((group) => runResults.put(group)));
+    }
+    db.deleteObjectStore("results");
   },
 ];
 
@@ -72,11 +115,51 @@ const unavailable = () => new StorageError("unavailable", UNAVAILABLE_MESSAGE);
 
 function connect(): Promise<IDBPDatabase<FtdSchema>> {
   if (!storageSupported()) return Promise.reject(unavailable());
-  opened ??= openDB<FtdSchema>(DB_NAME, DB_VERSION, {
-    upgrade(db, oldVersion, newVersion, tx) {
-      for (let from = oldVersion; from < (newVersion ?? DB_VERSION); from++) {
-        MIGRATIONS[from]?.(db, tx);
+  if (opened !== undefined) return opened;
+  let migrationError: StorageError | undefined;
+  // An old tab that does not step aside keeps the upgrade waiting; after a few seconds say so
+  // instead of leaving the page loading forever. The upgrade still goes on if the tab closes later.
+  let gaveUp = false;
+  let giveUpTimer: ReturnType<typeof setTimeout> | undefined;
+  let giveUp: (error: StorageError) => void = () => {};
+  const stuck = new Promise<never>((_, reject) => {
+    giveUp = reject;
+  });
+  stuck.catch(() => {});
+  const opening = openDB<FtdSchema>(DB_NAME, DB_VERSION, {
+    async upgrade(db, oldVersion, newVersion, tx) {
+      try {
+        for (let from = oldVersion; from < (newVersion ?? DB_VERSION); from++) {
+          // Why the casts: migrations see the database as it is mid-upgrade, not as the current schema.
+          const done = MIGRATIONS[from]?.(
+            db as unknown as IDBPDatabase<unknown>,
+            tx as unknown as IDBPTransaction<unknown, string[], "versionchange">,
+          );
+          if (done !== undefined) await done;
+        }
+      } catch (error) {
+        // Aborting rolls the whole upgrade back: the database stays as it was. Data that cannot be
+        // moved is reported like any damaged data (the page then offers "Delete all data").
+        migrationError =
+          error instanceof StorageError
+            ? error
+            : isNamed(error, "QuotaExceededError")
+              ? new StorageError("quota", UPGRADE_QUOTA_MESSAGE)
+              : new StorageError("damaged", DAMAGED_MESSAGE);
+        // The abort rejects the transaction's `done`; nobody else waits on it here.
+        tx.done.catch(() => {});
+        try {
+          tx.abort();
+        } catch {
+          // Already aborted.
+        }
       }
+    },
+    blocked() {
+      giveUpTimer ??= setTimeout(() => {
+        gaveUp = true;
+        giveUp(new StorageError("blocked", UPGRADE_BLOCKED_MESSAGE));
+      }, BLOCKED_AFTER_MS);
     },
     // Another tab wants to upgrade or delete the database: step aside so it can.
     blocking() {
@@ -87,9 +170,18 @@ function connect(): Promise<IDBPDatabase<FtdSchema>> {
     terminated() {
       opened = undefined;
     },
-  }).catch((error: unknown) => {
+  });
+  opening.then(
+    (db) => {
+      clearTimeout(giveUpTimer);
+      // The caller was already told it failed: do not keep a connection nobody uses.
+      if (gaveUp) db.close();
+    },
+    () => clearTimeout(giveUpTimer),
+  );
+  opened = Promise.race([opening, stuck]).catch((error: unknown) => {
     opened = undefined;
-    throw toStorageError(error);
+    throw migrationError ?? toStorageError(error);
   });
   return opened;
 }
@@ -103,10 +195,6 @@ async function databaseExists(): Promise<boolean> {
     return true;
   }
 }
-
-/** More than this is not a project we wrote; reading it all could freeze the tab. */
-export const MAX_RUNS = 2_000;
-export const MAX_RESULTS = 2_000_000;
 
 /** One reconnect and retry when the browser closed the connection under us (InvalidStateError). */
 async function withDb<T>(work: (db: IDBPDatabase<FtdSchema>) => Promise<T>): Promise<T> {
@@ -128,24 +216,34 @@ const projectRange = (projectId: string) => IDBKeyRange.bound([projectId], [proj
  */
 const SLICE = 500;
 
-/** All results of a project in key order, `SLICE` per request. */
-async function readResults(
+/** Every run's results of a project in key order, a few runs per request (about `RUN_RESULTS_SLICE` results). */
+async function readRunResults(
   store: IDBPObjectStore<
     FtdSchema,
-    ["projects", "runs", "tests", "results"],
-    "results",
+    ["projects", "runs", "tests", "runResults"],
+    "runResults",
     "readonly"
   >,
   projectId: string,
-): Promise<StoredResult[]> {
-  const all: StoredResult[] = [];
+): Promise<RunResults[]> {
+  const all: RunResults[] = [];
   let range = projectRange(projectId);
+  let count = 4;
   for (;;) {
-    const slice = await store.getAll(range, SLICE);
-    for (const record of slice) all.push(record);
+    const slice = await store.getAll(range, count);
+    let weight = 0;
+    for (const record of slice) {
+      all.push(record);
+      weight += Array.isArray(record.results) ? record.results.length : 0;
+    }
     const last = slice.at(-1);
-    if (slice.length < SLICE || last === undefined) return all;
-    range = IDBKeyRange.bound([last.projectId, last.runId, last.testId], [projectId, []], true);
+    if (slice.length < count || last === undefined) return all;
+    // Aim for about RUN_RESULTS_SLICE results per request, whatever size the runs are.
+    count = Math.max(
+      1,
+      Math.min(200, Math.floor((RUN_RESULTS_SLICE * slice.length) / Math.max(weight, 1))),
+    );
+    range = IDBKeyRange.bound([last.projectId, last.runId], [projectId, []], true);
   }
 }
 
@@ -169,23 +267,24 @@ export async function loadSavedRecords(): Promise<SavedRecords | undefined> {
     await afterSave();
     if (!(await databaseExists())) return undefined;
     return await withDb(async (db) => {
-      const tx = db.transaction(["projects", "runs", "tests", "results"], "readonly");
+      const tx = db.transaction(["projects", "runs", "tests", "runResults"], "readonly");
       const range = projectRange(DEFAULT_PROJECT_ID);
-      const [project, runCount, resultCount] = await Promise.all([
+      const [project, runCount, resultRecordCount] = await Promise.all([
         tx.objectStore("projects").get(DEFAULT_PROJECT_ID),
         tx.objectStore("runs").index("projectId").count(DEFAULT_PROJECT_ID),
-        tx.objectStore("results").count(range),
+        tx.objectStore("runResults").count(range),
       ]);
-      if (runCount > MAX_RUNS || resultCount > MAX_RESULTS) {
+      if (runCount > MAX_RUNS || resultRecordCount > MAX_RUNS) {
         throw new StorageError("damaged", DAMAGED_MESSAGE);
       }
-      const [runs, tests, results] = await Promise.all([
+      const [runs, tests, runResults] = await Promise.all([
         tx.objectStore("runs").index("projectId").getAll(DEFAULT_PROJECT_ID),
         tx.objectStore("tests").getAll(range),
-        readResults(tx.objectStore("results"), DEFAULT_PROJECT_ID),
+        readRunResults(tx.objectStore("runResults"), DEFAULT_PROJECT_ID),
         tx.done,
       ]);
       if (project === undefined || runs.length === 0) return undefined;
+      const results = flattenRunResults(runResults, DEFAULT_PROJECT_ID, MAX_RESULTS);
       return { runs, tests, results };
     });
   } catch (error) {
@@ -220,7 +319,7 @@ async function writeImport(
 ): Promise<{ addedRuns: number; savedBefore: number }> {
   try {
     return await withDb(async (db) => {
-      const tx = db.transaction(["projects", "runs", "tests", "results"], "readwrite");
+      const tx = db.transaction(["projects", "runs", "tests", "runResults"], "readwrite");
       const pending: Promise<unknown>[] = [];
       // A rejected write after an abort must not surface as an unhandled rejection.
       const write = (request: Promise<unknown>) => {
@@ -230,7 +329,7 @@ async function writeImport(
       try {
         const runs = tx.objectStore("runs");
         const tests = tx.objectStore("tests");
-        const results = tx.objectStore("results");
+        const runResults = tx.objectStore("runResults");
         const projects = tx.objectStore("projects");
         const [runIds, testKeys, project] = await Promise.all([
           runs.index("projectId").getAllKeys(DEFAULT_PROJECT_ID),
@@ -252,10 +351,10 @@ async function writeImport(
           for (const run of plan.runs) write(runs.put(run));
           // Wait for the slice before the one just issued: the browser keeps writing while we hand it the next.
           let before: Promise<unknown> | undefined;
-          const putSliced = async <T>(put: (record: T) => Promise<unknown>, records: T[]) => {
-            for (let at = 0; at < records.length; at += SLICE) {
+          const putSliced = async <T>(put: (record: T) => Promise<unknown>, slices: T[][]) => {
+            for (const slice of slices) {
               let last: Promise<unknown> | undefined;
-              for (const record of records.slice(at, at + SLICE)) {
+              for (const record of slice) {
                 last = put(record);
                 write(last);
               }
@@ -263,8 +362,14 @@ async function writeImport(
               before = last;
             }
           };
-          await putSliced((test) => tests.put(test), plan.tests);
-          await putSliced((result) => results.put(result), plan.results);
+          await putSliced(
+            (test) => tests.put(test),
+            sliceByWeight(plan.tests, () => 1, SLICE),
+          );
+          await putSliced(
+            (record) => runResults.put(record),
+            sliceByWeight(plan.runResults, (record) => record.results.length, RUN_RESULTS_SLICE),
+          );
         }
         await Promise.all([...pending, tx.done]);
         return { addedRuns: plan.addedRuns, savedBefore: runIds.length };

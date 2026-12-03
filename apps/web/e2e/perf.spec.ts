@@ -14,8 +14,8 @@ const ANALYZE_BUDGET_MS = 5000 * slack;
 const LONG_TASK_BUDGET_MS = 100 * slack;
 /** NFR: the summary is on screen this long after the file pick. The save to IndexedDB goes on in the background. */
 const SUMMARY_BUDGET_MS = 5000 * slack;
-/** Regression ceiling for the background save (about 4 s here: 60,000 records, which Chromium writes slowly). */
-const SAVE_CEILING_MS = 15_000 * slack;
+/** Regression ceiling for the file pick to "Saved" (about 3.3 s here, 0.3 s after the summary: 30 run records, storage v2). */
+const SAVE_CEILING_MS = 6_000 * slack;
 /** Regression guard for one interaction on the 2,000-test report (measured worst case: about 120 ms). */
 const INTERACTION_CEILING_MS = 300 * slack;
 
@@ -260,15 +260,21 @@ test.describe("performance (NFR): 30 runs x 2,000 tests", () => {
           request.onerror = () => reject(request.error);
           request.onsuccess = () => {
             const db = request.result;
-            const get = db.transaction("results", "readonly").objectStore("results").getAll();
+            const get = db.transaction("runResults", "readonly").objectStore("runResults").getAll();
             get.onsuccess = () =>
-              resolve({ ms: Math.round(performance.now() - started), results: get.result.length });
+              resolve({
+                ms: Math.round(performance.now() - started),
+                results: (get.result as { results: unknown[] }[]).reduce(
+                  (sum, record) => sum + record.results.length,
+                  0,
+                ),
+              });
             get.onerror = () => reject(get.error);
           };
         }),
     );
     expect(rawRead.results).toBe(60_000);
-    note("IndexedDB: raw getAll of 60,000 results", `${rawRead.ms} ms`);
+    note("IndexedDB: raw getAll of the 30 run records (60,000 results)", `${rawRead.ms} ms`);
 
     const reloadStarted = Date.now();
     await page.goto("/project");

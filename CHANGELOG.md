@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Changed
 
+- Saved data now uses one record per run instead of one per result (storage v2, DECISIONS "Storage v2"). With 60,000 results: saving finishes about 0.3 s after the summary (was about 4 s), reading everything back takes 19 ms (was 2.5 s), and reopening the report is 1.7 s (was 4.7 s). Existing saved data is moved to the new layout automatically the first time the app is opened after the update; if that ever fails nothing is lost (the old data stays as it was) and the page offers "Delete all data".
+
 - Vitest JUnit reports are detected as their own producer, `vitest` (was `unknown`); test ids start with `vitest:`.
 - The repository is public under MIT (2026-12-03). No npm release and no custom domain: the CLI runs from a clone. Landing FAQ, README, CLAUDE.md and ARCHITECTURE updated.
 

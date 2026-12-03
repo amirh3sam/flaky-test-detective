@@ -14,21 +14,31 @@ import {
 export const DEFAULT_PROJECT_ID = "default";
 export const DEFAULT_PROJECT_NAME = "My project";
 
-/** Tests and results are only unique inside a project, so they carry its id in their key. */
+/** Tests are only unique inside a project, so they carry its id in their key. */
 export type StoredTest = TestCase & { projectId: string };
-export type StoredResult = Result & { projectId: string };
+
+/** Storage v1 kept one record per result. Only the migration to v2 reads this shape. */
+export type LegacyStoredResult = Result & { projectId: string };
+
+/** Storage v2: all results of one run in one record (key `[projectId, runId]`). */
+export interface RunResults {
+  projectId: string;
+  runId: string;
+  results: Result[];
+}
 
 /** What IndexedDB holds for the project, as read: not yet checked, not yet in merge order. */
 export interface SavedRecords {
   runs: Run[];
   tests: StoredTest[];
-  results: StoredResult[];
+  /** Every result of every run, taken out of the per-run records by `flattenRunResults`. */
+  results: Result[];
 }
 
 export interface SavePlan {
   runs: Run[];
   tests: StoredTest[];
-  results: StoredResult[];
+  runResults: RunResults[];
   /** Runs of the import that were not saved before. */
   addedRuns: number;
 }
@@ -47,14 +57,18 @@ export function planSave(
     .filter((run) => !existing.runIds.has(run.id))
     .map((run) => ({ ...run, projectId }));
   const fresh = new Set(runs.map((run) => run.id));
-  const results = merge.results
-    .filter((result) => fresh.has(result.runId))
-    .map((result) => ({ ...result, projectId }));
-  const used = new Set(results.map((result) => result.testId));
+  const byRun = new Map<string, Result[]>(runs.map((run) => [run.id, []]));
+  for (const result of merge.results) byRun.get(result.runId)?.push(result);
+  const runResults = runs.map((run) => ({
+    projectId,
+    runId: run.id,
+    results: byRun.get(run.id) ?? [],
+  }));
+  const used = new Set(merge.results.filter((r) => fresh.has(r.runId)).map((r) => r.testId));
   const tests = merge.tests
     .filter((test) => used.has(test.id) && !existing.testIds.has(test.id))
     .map((test) => ({ ...test, projectId }));
-  return { runs, tests, results, addedRuns: runs.length };
+  return { runs, tests, runResults, addedRuns: runs.length };
 }
 
 /** The project record after a save: same name and creation time, run ids = every stored run. */
@@ -74,9 +88,69 @@ export function nextProject(
 export const DAMAGED_MESSAGE =
   "Saved data looks damaged and could not be read. You can delete it and import your reports again.";
 
+/**
+ * The per-run records of a project as one list of results. Every record must belong to the project
+ * and every result to its record's run, and no more than `maxResults` may be held (the caller reads
+ * in slices; this is the check that stops a damaged or foreign store from filling the tab).
+ */
+export function flattenRunResults(
+  records: readonly RunResults[],
+  projectId: string,
+  maxResults: number,
+): Result[] {
+  const damaged = () => new StorageError("damaged", DAMAGED_MESSAGE);
+  const all: Result[] = [];
+  for (const record of records) {
+    if (record.projectId !== projectId || !Array.isArray(record.results)) throw damaged();
+    if (all.length + record.results.length > maxResults) throw damaged();
+    for (const result of record.results) {
+      if (typeof result !== "object" || result === null || result.runId !== record.runId) {
+        throw damaged();
+      }
+      all.push(result);
+    }
+  }
+  return all;
+}
+
+/** Storage v1 to v2: groups the old one-record-per-result list into one record per run. */
+export function groupResultsByRun(old: readonly LegacyStoredResult[]): RunResults[] {
+  const groups = new Map<string, RunResults>();
+  for (const { projectId, ...result } of old) {
+    const key = JSON.stringify([projectId, result.runId]);
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, { projectId, runId: result.runId, results: [result] });
+    else group.results.push(result);
+  }
+  return [...groups.values()];
+}
+
+/** Items in groups whose weights add up to at most `limit` (a lone heavier item gets its own group). */
+export function sliceByWeight<T>(
+  items: readonly T[],
+  weight: (item: T) => number,
+  limit: number,
+): T[][] {
+  const slices: T[][] = [];
+  let current: T[] = [];
+  let used = 0;
+  for (const item of items) {
+    const w = weight(item);
+    if (current.length > 0 && used + w > limit) {
+      slices.push(current);
+      current = [];
+      used = 0;
+    }
+    current.push(item);
+    used += w;
+  }
+  if (current.length > 0) slices.push(current);
+  return slices;
+}
+
 /** Saved data is read from the user's disk, so every record is checked before it is used. */
 function checkRecords(
-  records: { runs: Run[]; tests: StoredTest[]; results: StoredResult[] },
+  records: { runs: Run[]; tests: StoredTest[]; results: Result[] },
   projectId: string,
 ): void {
   const damaged = () => new StorageError("damaged", DAMAGED_MESSAGE);
@@ -87,7 +161,7 @@ function checkRecords(
     if (!TestCaseSchema.safeParse(test).success || test.projectId !== projectId) throw damaged();
   }
   for (const result of records.results) {
-    if (!ResultSchema.safeParse(result).success || result.projectId !== projectId) throw damaged();
+    if (!ResultSchema.safeParse(result).success) throw damaged();
   }
 }
 
@@ -107,12 +181,19 @@ export function mergeFromRecords(
     {
       runs: records.runs,
       tests: records.tests.map(withoutProject),
-      results: records.results.map(withoutProject),
+      results: records.results,
     },
   );
 }
 
-export type StorageProblem = "unavailable" | "quota" | "damaged" | "other";
+export type StorageProblem =
+  | "unavailable"
+  | "quota"
+  | "damaged"
+  | "tooBig"
+  | "newerVersion"
+  | "blocked"
+  | "other";
 
 export class StorageError extends Error {
   readonly problem: StorageProblem;
@@ -126,6 +207,31 @@ export class StorageError extends Error {
 
 export const UNAVAILABLE_MESSAGE =
   "This browser does not allow saving here (private mode or blocked site data). The analysis works, but it is lost when you close the page.";
+
+export const TOO_BIG_MESSAGE =
+  "Saved data is too big to upgrade to the new storage format. You can delete it and import your reports again.";
+
+export const UPGRADE_QUOTA_MESSAGE =
+  "This browser has no space left to upgrade the saved data to the new storage format. Your saved data is unchanged. Free some space and reload this page.";
+
+export const NEWER_VERSION_MESSAGE =
+  "A newer version is open in another tab. Reload this page to use it.";
+
+export const UPGRADE_BLOCKED_MESSAGE =
+  "Close other tabs of this app to finish the upgrade of the saved data.";
+
+/**
+ * What the page shows in its "saved data" panel for a failed read. Storage problems with their own
+ * wording keep it; anything else is reported as damaged data.
+ */
+export const panelMessage = (error: unknown): string =>
+  error instanceof StorageError &&
+  (error.problem === "tooBig" ||
+    error.problem === "newerVersion" ||
+    error.problem === "blocked" ||
+    error.problem === "quota")
+    ? error.message
+    : DAMAGED_MESSAGE;
 
 export const isNamed = (error: unknown, ...names: string[]) =>
   typeof error === "object" &&
@@ -141,6 +247,9 @@ export function toStorageError(error: unknown): StorageError {
       "quota",
       "This browser has no space left to save these runs. The analysis is shown, but it was not saved. Free some space or delete saved data, then import again.",
     );
+  }
+  if (isNamed(error, "VersionError")) {
+    return new StorageError("newerVersion", NEWER_VERSION_MESSAGE);
   }
   if (isNamed(error, "SecurityError")) {
     return new StorageError("unavailable", UNAVAILABLE_MESSAGE);

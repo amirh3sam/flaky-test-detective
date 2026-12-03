@@ -238,7 +238,7 @@ describe("re-importing after an edit", () => {
       testIds: new Set(edited.tests.map((test) => test.id)),
     });
     expect(plan.addedRuns).toBe(0);
-    expect(plan.results).toEqual([]);
+    expect(plan.runResults).toEqual([]);
   });
 });
 
