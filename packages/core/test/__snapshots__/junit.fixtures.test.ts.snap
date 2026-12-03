@@ -440,6 +440,185 @@ exports[`fixture snapshots > surefire/bdd-cucumber 1`] = `
 }
 `;
 
+exports[`fixture snapshots > surefire/bdd-cucumber-no-reruns 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "User Authentication (Login Functionality)",
+          "durationMs": 5155,
+          "failure": undefined,
+          "name": "Successful login with valid credentials from configuration",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Examples",
+          "durationMs": 15785,
+          "failure": undefined,
+          "name": "Example #1.1",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Examples",
+          "durationMs": 5095,
+          "failure": undefined,
+          "name": "Example #1.2",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Planted flaky behaviour",
+          "durationMs": 23,
+          "failure": undefined,
+          "name": "Random failure about 30 percent of attempts",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Planted flaky behaviour",
+          "durationMs": 718,
+          "failure": undefined,
+          "name": "Race against a tight timeout",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:failed",
+          ],
+          "classname": "Planted flaky behaviour",
+          "durationMs": 5127,
+          "failure": "expected: <3> but was: <2>",
+          "name": "Always fails (not flaky, consistently failing)",
+          "status": "failed",
+        },
+      ],
+      "durationMs": 32772,
+      "name": "com.amir.bdd.runners.CukesRunner",
+      "suites": [],
+    },
+  ],
+  "totals": undefined,
+}
+`;
+
+exports[`fixture snapshots > surefire/bdd-cucumber-reruns 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "User Authentication (Login Functionality)",
+          "durationMs": 10460,
+          "failure": undefined,
+          "name": "Successful login with valid credentials from configuration",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Examples",
+          "durationMs": 3605,
+          "failure": undefined,
+          "name": "Example #1.1",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Examples",
+          "durationMs": 4839,
+          "failure": undefined,
+          "name": "Example #1.2",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "Planted flaky behaviour",
+          "durationMs": 20,
+          "failure": undefined,
+          "name": "Random failure about 30 percent of attempts",
+          "status": "passed",
+        },
+        {
+          "attempts": [
+            "primary:failed",
+            "rerun:failed",
+            "rerun:failed",
+          ],
+          "classname": "Planted flaky behaviour",
+          "durationMs": 3519,
+          "failure": "element appeared after 1491 ms, limit 1000 ms ==> expected: <true> but was: <fal",
+          "name": "Race against a tight timeout",
+          "status": "failed",
+        },
+        {
+          "attempts": [
+            "primary:failed",
+            "rerun:failed",
+            "rerun:failed",
+          ],
+          "classname": "Planted flaky behaviour",
+          "durationMs": 2190,
+          "failure": "expected: <3> but was: <2>",
+          "name": "Always fails (not flaky, consistently failing)",
+          "status": "failed",
+        },
+      ],
+      "durationMs": 24300,
+      "name": "com.amir.bdd.runners.CukesRunner",
+      "suites": [],
+    },
+  ],
+  "totals": undefined,
+}
+`;
+
+exports[`fixture snapshots > surefire/myframework-reruns 1`] = `
+{
+  "suites": [
+    {
+      "cases": [
+        {
+          "attempts": [
+            "primary:passed",
+          ],
+          "classname": "check the status code for star wars website",
+          "durationMs": 5047,
+          "failure": undefined,
+          "name": "checking status code after GET HTTPS request with star wars website",
+          "status": "passed",
+        },
+      ],
+      "durationMs": 5047,
+      "name": "check the status code for star wars website",
+      "suites": [],
+    },
+  ],
+  "totals": undefined,
+}
+`;
+
 exports[`fixture snapshots > vitest-playwright/ftd-ci 1`] = `
 {
   "suites": [

@@ -27,6 +27,10 @@ const PLAYWRIGHT_RETRIES = "playwright/template-retries";
 const PLAYWRIGHT_NO_RETRIES = "playwright/template-no-retries";
 const CUCUMBER_SET = "cucumber/cucumber-java-framework";
 const DOGFOOD_SET = "vitest-playwright/ftd-ci";
+// Real Surefire reruns (`rerunFailingTestsCount=2`): flakyFailure/rerunFailure elements, passedOnRetry from them.
+const BDD_RERUNS = "surefire/bdd-cucumber-reruns";
+const MYFRAMEWORK_RERUNS = "surefire/myframework-reruns";
+const SUREFIRE_RERUN_SETS = [BDD_RERUNS, MYFRAMEWORK_RERUNS];
 
 const real = xmlFiles(FIXTURES).map((path) => {
   const parts = pathParts(path);
@@ -69,6 +73,9 @@ describe("producer detection on real fixtures", () => {
       "pytest/dbt-databricks-sql-endpoint": ["pytest"],
       "pytest/sqlmesh-windows": ["pytest"],
       "surefire/bdd-cucumber": ["surefire"],
+      "surefire/bdd-cucumber-no-reruns": ["surefire"],
+      "surefire/bdd-cucumber-reruns": ["surefire"],
+      "surefire/myframework-reruns": ["surefire"],
       "vitest-playwright/ftd-ci": ["playwright", "vitest"],
     });
   });
@@ -126,7 +133,7 @@ describe("adapting real fixtures", () => {
     for (const { set, report, adapted } of real) {
       if (set.startsWith("gradle/") || set.startsWith("pytest/")) continue;
       expect(casesOf(adapted), set).toHaveLength(flattenCases(report).length);
-      if (set !== PLAYWRIGHT_RETRIES) {
+      if (set !== PLAYWRIGHT_RETRIES && !SUREFIRE_RERUN_SETS.includes(set)) {
         expect(casesOf(adapted).every((c) => !c.passedOnRetry && c.retryCount === 0)).toBe(true);
       }
     }
@@ -333,9 +340,22 @@ describe("adapter snapshots", () => {
     ["playwright no-retries run10", PLAYWRIGHT_NO_RETRIES, "run10"],
     ["cucumber run01 (outline rows)", CUCUMBER_SET, "run01-"],
     ["cucumber run05 (one failure)", CUCUMBER_SET, "run05-"],
+    ["surefire reruns (bdd) run01: two tests failed after 2 reruns", BDD_RERUNS, "run01"],
+    [
+      "surefire reruns (bdd) run02: two passedOnRetry, one failed after reruns",
+      BDD_RERUNS,
+      "run02",
+    ],
   ])("%s", (_label, set, run) => {
     const file = real.find((p) => p.set === set && p.run.split("/")[1]?.startsWith(run));
     expect(outline((file as (typeof real)[number]).adapted)).toMatchSnapshot();
+  });
+
+  it("surefire reruns (MyFrameWorkTemp) run07: the race test passed on its second rerun", () => {
+    const file = real.find(
+      (p) => p.run === "myframework-reruns/run07" && p.name.includes("Planted"),
+    ) as (typeof real)[number];
+    expect(outline(file.adapted)).toMatchSnapshot();
   });
 
   it.each([JEST_SET, SQLMESH_SET, "pytest/dbt-databricks-sql-endpoint"])(
