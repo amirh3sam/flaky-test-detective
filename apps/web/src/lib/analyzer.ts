@@ -2,7 +2,7 @@ import * as Comlink from "comlink";
 import type { ParseWorkerApi, SourcesResult } from "../worker/parse.worker";
 import type { AnalysisResult, AnalyzeProgress, AnalyzeRun, MergeResult } from "./core";
 import type { SourceInput } from "./prepare-sources";
-import { collectResults, type Held } from "./result-slices";
+import { collectResults, type Held, randomId, uploadSlices } from "./result-slices";
 import type { SavedRecords } from "./storage-plan";
 
 export interface Analyzer {
@@ -104,6 +104,41 @@ export function createAnalyzer(): Analyzer {
     return set(answer.value, results);
   };
 
+  /**
+   * Sends `items` to the worker the call began with, in slices; the id goes into `sent` first, so a failure
+   * halfway can still be cleaned up. Quits when the worker was stopped meanwhile (the call is rejected by
+   * `stop`, this only makes sure nothing more is sent and no worker is started).
+   */
+  const upload = async (
+    call: Comlink.Remote<ParseWorkerApi>,
+    startedIn: number,
+    items: readonly unknown[],
+    sent: string[],
+  ): Promise<string | undefined> => {
+    const id = randomId();
+    sent.push(id);
+    const result = await uploadSlices(
+      items,
+      (uploadId, slice) => call.putResults(uploadId, slice),
+      () => generation !== startedIn,
+      id,
+    );
+    if (result === "stale") throw new Error("The analysis was cancelled");
+    return result;
+  };
+
+  /** A call failed without the worker stopping: the worker would keep the slices for good, so free them. */
+  const discardAll = (call: Comlink.Remote<ParseWorkerApi>, startedIn: number, sent: string[]) => {
+    if (generation !== startedIn) return;
+    for (const id of sent) {
+      try {
+        call.discardUpload(id).catch(() => {});
+      } catch {
+        // The worker is going away; so are its slices.
+      }
+    }
+  };
+
   return {
     // The callback proxy is released by the worker once the call ends (see parse.worker.ts).
     analyze: (input, onProgress) =>
@@ -126,18 +161,39 @@ export function createAnalyzer(): Analyzer {
       guarded(async () => {
         const call = start();
         const startedIn = generation;
-        return withAllResults(call, startedIn, await call.analyzeRecords(records), withResults);
+        const sent: string[] = [];
+        try {
+          const resultsId = await upload(call, startedIn, records.results, sent);
+          const answer = await call.analyzeRecords({ ...records, results: [] }, resultsId);
+          return await withAllResults(call, startedIn, answer, withResults);
+        } catch (error) {
+          discardAll(call, startedIn, sent);
+          throw error;
+        }
       }),
     addToRecords: (records, added) =>
       guarded(async () => {
         const call = start();
         const startedIn = generation;
-        return withAllResults(
-          call,
-          startedIn,
-          await call.addToRecords(records, added),
-          (answer, results) => ({ ...answer, analysis: withResults(answer.analysis, results) }),
-        );
+        const sent: string[] = [];
+        try {
+          const uploaded = {
+            records: await upload(call, startedIn, records.results, sent),
+            added: await upload(call, startedIn, added.results, sent),
+          };
+          const answer = await call.addToRecords(
+            { ...records, results: [] },
+            { ...added, results: [] },
+            uploaded,
+          );
+          return await withAllResults(call, startedIn, answer, (answer, results) => ({
+            ...answer,
+            analysis: withResults(answer.analysis, results),
+          }));
+        } catch (error) {
+          discardAll(call, startedIn, sent);
+          throw error;
+        }
       }),
     addToSaved: (stored, added) => guarded(() => start().addToSaved(stored, added)),
     scope: () => guarded(() => start().scope()),

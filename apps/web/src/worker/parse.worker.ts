@@ -13,7 +13,12 @@ import {
 import { routeJsonFiles } from "../lib/json-routing";
 import { prepareSources, type SourceInput } from "../lib/prepare-sources";
 import { overlapNote, readProjectFiles, splitProjectFiles } from "../lib/project-file";
-import { createResultHolder, type Held } from "../lib/result-slices";
+import {
+  createResultHolder,
+  createUploadReceiver,
+  type Held,
+  joinResults,
+} from "../lib/result-slices";
 import { DEFAULT_PROJECT_ID, mergeFromRecords, type SavedRecords } from "../lib/storage-plan";
 
 // Not in the DOM lib; only defined inside a worker.
@@ -51,6 +56,13 @@ function combined(
 }
 
 const holder = createResultHolder();
+const uploads = createUploadReceiver();
+
+/** Records with the uploaded results (already claimed) added behind the ones sent inline. */
+const withResults = (records: SavedRecords, uploaded: SavedRecords["results"]): SavedRecords => ({
+  ...records,
+  results: joinResults(records.results, uploaded),
+});
 
 /** Sends the (large) list of results in slices, see `result-slices.ts`. */
 const heldSources = (result: SourcesResult): Held<SourcesResult> =>
@@ -130,15 +142,44 @@ const api = {
     return { ...analyzeMerge(checked(stored)), skipped: [], ignored: 0 };
   },
   /** Same as `analyzeSaved`, from the records as stored: checking and ordering them happens here, off the main thread. */
-  analyzeRecords(records: SavedRecords): Held<SourcesResult> {
-    return heldSources({ ...analyzeMerge(mergeFromRecords(records)), skipped: [], ignored: 0 });
+  analyzeRecords(records: SavedRecords, resultsId?: string): Held<SourcesResult> {
+    return heldSources({
+      ...analyzeMerge(
+        mergeFromRecords(
+          withResults(records, uploads.claim<SavedRecords["results"][number]>(resultsId)),
+        ),
+      ),
+      skipped: [],
+      ignored: 0,
+    });
   },
   /** Same as `addToSaved`, from the records as stored. */
-  addToRecords(records: SavedRecords, added: MergeResult): Held<Added> {
-    return heldAdded(combined(mergeFromRecords(records), added));
+  addToRecords(
+    records: SavedRecords,
+    added: MergeResult,
+    uploaded: { records?: string; added?: string } = {},
+  ): Held<Added> {
+    // Both claims come first, before anything that can throw: a claim frees the upload, so a failure after
+    // it leaves nothing behind (and the page discards what was never claimed).
+    const savedUploaded = uploads.claim<SavedRecords["results"][number]>(uploaded.records);
+    const addedUploaded = uploads.claim<MergeResult["results"][number]>(uploaded.added);
+    return heldAdded(
+      combined(mergeFromRecords(withResults(records, savedUploaded)), {
+        ...added,
+        results: joinResults(added.results, addedUploaded),
+      }),
+    );
   },
   /** The next slice of results held back from an answer (see `result-slices.ts`). */
   takeResults: holder.take,
+  /** One slice of a list the page is sending (see `result-slices.ts`). */
+  putResults(id: string, slice: unknown[]): void {
+    uploads.put(id, slice);
+  },
+  /** Frees slices that no call will claim. */
+  discardUpload(id: string): void {
+    uploads.discard(id);
+  },
   /** Adds a new import to saved data and analyzes the union. `duplicateRuns` were saved already. */
   addToSaved(
     stored: MergeResult,

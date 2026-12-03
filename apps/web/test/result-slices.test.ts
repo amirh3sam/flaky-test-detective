@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { collectResults, createResultHolder, SLICE_SIZE } from "../src/lib/result-slices";
+import { describe, expect, it, vi } from "vitest";
+import {
+  collectResults,
+  createResultHolder,
+  createUploadReceiver,
+  joinResults,
+  randomId,
+  SLICE_SIZE,
+  uploadSlices,
+} from "../src/lib/result-slices";
 
 type Results = Parameters<ReturnType<typeof createResultHolder>["hold"]>[1];
 
@@ -86,5 +94,105 @@ describe("result slices", () => {
     const b = holder.hold({}, second, (v) => v);
     expect(await collectResults(b.held, async (id, i) => holder.take(id, i))).toEqual(second);
     expect(await collectResults(a.held, async (id, i) => holder.take(id, i))).toEqual(first);
+  });
+});
+
+describe("uploads to the worker", () => {
+  it("sends the items in slices and the receiver gives them back in order, once", async () => {
+    const items = results(SLICE_SIZE * 2 + 3);
+    const receiver = createUploadReceiver();
+    const sizes: number[] = [];
+    const id = await uploadSlices(
+      items,
+      async (uploadId, slice) => {
+        sizes.push(slice.length);
+        receiver.put(uploadId, slice);
+      },
+      () => false,
+    );
+    expect(sizes).toEqual([SLICE_SIZE, SLICE_SIZE, 3]);
+    expect(typeof id).toBe("string");
+    expect(receiver.claim(id as string)).toEqual(items);
+    expect(receiver.claim(id as string)).toEqual([]);
+  });
+
+  it("sends nothing for an empty list, and claiming no id gives nothing", async () => {
+    let calls = 0;
+    const id = await uploadSlices(
+      [],
+      async () => void calls++,
+      () => false,
+    );
+    expect(id).toBeUndefined();
+    expect(calls).toBe(0);
+    expect(createUploadReceiver().claim(undefined)).toEqual([]);
+  });
+
+  it("uses a new id per upload, and keeps uploads apart", async () => {
+    const receiver = createUploadReceiver();
+    const put = async (id: string, slice: unknown[]) => receiver.put(id, slice);
+    const a = (await uploadSlices(results(2), put, () => false)) as string;
+    const b = (await uploadSlices(results(3), put, () => false)) as string;
+    expect(a).not.toBe(b);
+    expect(receiver.claim(b)).toHaveLength(3);
+    expect(receiver.claim(a)).toHaveLength(2);
+  });
+
+  it("stops without sending more once stale, and says so", async () => {
+    let stale = false;
+    const sent: number[] = [];
+    const id = await uploadSlices(
+      results(SLICE_SIZE * 3),
+      async () => {
+        sent.push(1);
+        stale = true;
+      },
+      () => stale,
+    );
+    expect(id).toBe("stale");
+    expect(sent).toHaveLength(1);
+  });
+});
+
+describe("upload helpers", () => {
+  it("discard frees an upload, and an unknown id is fine", () => {
+    const receiver = createUploadReceiver();
+    receiver.put("a", results(2));
+    receiver.discard("a");
+    receiver.discard("never-sent");
+    expect(receiver.claim("a")).toEqual([]);
+  });
+
+  it("claim of a single slice returns that slice without a copy", () => {
+    const receiver = createUploadReceiver();
+    const slice = results(5);
+    receiver.put("a", slice);
+    expect(receiver.claim("a")).toBe(slice);
+  });
+
+  it("joinResults keeps the order and skips the copy when one side is empty", () => {
+    const base = results(2);
+    const extra = results(3).reverse();
+    expect(joinResults(base, extra)).toEqual([...base, ...extra]);
+    expect(joinResults(base, [])).toBe(base);
+    expect(joinResults([], extra)).toBe(extra);
+  });
+
+  it("randomId is unique, and works without crypto.randomUUID (plain http has no secure context)", () => {
+    const a = randomId();
+    expect(a).not.toBe(randomId());
+    const real = globalThis.crypto;
+    vi.stubGlobal("crypto", { getRandomValues: real.getRandomValues.bind(real) });
+    try {
+      const first = randomId();
+      expect(first).toMatch(/^[0-9a-f]{32}$/);
+      expect(randomId()).not.toBe(first);
+      // The holder and the upload use it too.
+      expect(createResultHolder().hold({}, results(1), (v) => v).held.id).toMatch(
+        /^[0-9a-f]{32}:1$/,
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
