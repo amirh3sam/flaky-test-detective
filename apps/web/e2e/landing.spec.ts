@@ -120,8 +120,8 @@ test("the FAQ is honest about formats, offline and the CLI", async ({ page, base
   expect(text).toContain("Cucumber's JSON report");
   expect(text).toContain("Both JSON reports are also read inside a .zip");
   expect(text).not.toContain("not read yet: unzip");
-  expect(text).toContain("npx flaky-test-detective collect");
-  expect(text).toContain("not on npm yet");
+  expect(text).toContain("bundle runs on your machine with the CLI");
+  expect(text).toContain("not on npm: run it from a clone");
   // Keyboard: a question opens with Enter.
   const first = faq.locator("summary").first();
   await first.focus();

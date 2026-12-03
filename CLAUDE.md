@@ -14,7 +14,7 @@ Drop in reports from several CI runs (JUnit XML first) → it merges them by tes
   Main goal: a portfolio piece that shows SDET skill. Free and open source.
   Idea-council verdict: **BUILD, BUT** (6/10). Conditions in `docs/DECISIONS.md`.
   Getting many runs: drop files/.zip, **GitHub Actions fetch** (user token stays in browser), or a **CLI bundle** (`npx flaky-test-detective collect|fetch`).
-  MVP = JUnit XML only. Repo private until launch (M2), then MIT.
+  MVP = JUnit XML only. Repo is public under MIT (since 2026-12-03). No npm release and no custom domain (owner decision).
   Full requirements: `docs/PRD.md`.
 
 ## Tech stack
@@ -93,7 +93,7 @@ StartupPrompt.txt  the setup brief this project was started from
 
 ## Links
 
-- GitHub: https://github.com/amirh3sam/flaky-test-detective (private)
+- GitHub: https://github.com/amirh3sam/flaky-test-detective (public, MIT)
 - Web: TBD
 
 ## Docs index

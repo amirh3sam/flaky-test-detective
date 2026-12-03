@@ -104,7 +104,7 @@ The samples are real: a Playwright demo project with two planted retry flakes, t
 
 Use the CLI to build one bundle from many runs, then drop the bundle into the app.
 
-> Not yet published to npm. Run it from a clone:
+> Not published to npm. Run it from a clone:
 > `npm run build -w packages/cli && node packages/cli/dist/index.js <command> …`
 > Once published, `node packages/cli/dist/index.js` becomes `npx flaky-test-detective`.
 
@@ -218,13 +218,13 @@ See the table on the app's start page, and [docs/COMPETITORS.md](docs/COMPETITOR
 
 ## Status and roadmap
 
-M0 (setup) and M1 (MVP) are done. M2 (launch) is in progress: landing page, PWA and this README are done. Still to do: publish the CLI to npm, make the repo public, a custom domain, and a write-up.
+M0 (setup) and M1 (MVP) are done. M2 (launch) is nearly done: landing page, PWA, README and the public repo are done. Still to do: hosting on Vercel and a write-up. The CLI is not published to npm and there is no custom domain, by choice.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) and the visual page [docs/roadmap.html](docs/roadmap.html).
 
 ## Contributing
 
-The repo is private until launch. After that, issues and pull requests are welcome.
+Issues and pull requests are welcome.
 
 - Use a branch (`feat/…` or `fix/…`) and conventional commits.
 - Every feature ships with tests. Parser changes need a real fixture. Never edit a fixture by hand.

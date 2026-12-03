@@ -4,6 +4,15 @@ Newest on top. Each entry: date, decision, why, alternatives.
 
 ---
 
+## 2026-12-03 — Public repo; no npm release, no custom domain (owner)
+| # | Decision | Why | Alternatives |
+| --- | --- | --- | --- |
+| 1 | The repo is public (MIT). Before the switch, all history was scanned: no secrets or token-shaped strings (the only hit is the fake `AKIA…` in our privacy test), no owner email in content, `.env.example` has placeholders only; commit author emails were already public via the owner's other repos | Owner approved; public is hard to undo, so check first | Stay private |
+| 2 | No npm release: the CLI runs from a clone (`npm run build -w packages/cli && node packages/cli/dist/index.js …`); the landing FAQ and README say so | Owner decision | Publish to npm |
+| 3 | No custom domain: the app will live on the Vercel URL; link it from amirhesambadiei.com and the GitHub profile once hosted | Owner decision | Subdomain |
+
+---
+
 ## 2026-12-01 — Trends
 | # | Decision | Why | Alternatives |
 | --- | --- | --- | --- |
