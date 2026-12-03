@@ -13,6 +13,7 @@ import {
 import { routeJsonFiles } from "../lib/json-routing";
 import { prepareSources, type SourceInput } from "../lib/prepare-sources";
 import { overlapNote, readProjectFiles, splitProjectFiles } from "../lib/project-file";
+import { createResultHolder, type Held } from "../lib/result-slices";
 import { DEFAULT_PROJECT_ID, mergeFromRecords, type SavedRecords } from "../lib/storage-plan";
 
 // Not in the DOM lib; only defined inside a worker.
@@ -49,6 +50,19 @@ function combined(
   };
 }
 
+const holder = createResultHolder();
+
+/** Sends the (large) list of results in slices, see `result-slices.ts`. */
+const heldSources = (result: SourcesResult): Held<SourcesResult> =>
+  holder.hold(result, result.merge.results, (r) => ({ ...r, merge: { ...r.merge, results: [] } }));
+
+type Added = { analysis: Omit<AnalysisResult, "skipped">; duplicateRuns: number };
+const heldAdded = (added: Added): Held<Added> =>
+  holder.hold(added, added.analysis.merge.results, (a) => ({
+    ...a,
+    analysis: { ...a.analysis, merge: { ...a.analysis.merge, results: [] } },
+  }));
+
 /** Only strings and zip bytes go in and plain data comes out: nothing here touches the network. */
 const api = {
   analyze(
@@ -68,7 +82,7 @@ const api = {
   analyzeSources(
     input: SourceInput,
     onProgress?: (progress: AnalyzeProgress) => void,
-  ): SourcesResult {
+  ): Held<SourcesResult> {
     try {
       const { projectFiles: jsonFiles, others } = splitProjectFiles(input.files);
       const routed = routeJsonFiles(jsonFiles);
@@ -101,12 +115,12 @@ const api = {
         projects.merge.runs.length === 0
           ? result
           : { ...result, ...analyzeMerge(combineMerges(result.merge, projects.merge)) };
-      return {
+      return heldSources({
         ...withProjects,
         skipped: [...skipped, ...bundles.skipped, ...result.skipped, ...projects.skipped],
         ignored,
         notes: projects.overlapRuns > 0 ? [overlapNote(projects.overlapRuns)] : [],
-      };
+      });
     } finally {
       release(onProgress);
     }
@@ -116,16 +130,15 @@ const api = {
     return { ...analyzeMerge(checked(stored)), skipped: [], ignored: 0 };
   },
   /** Same as `analyzeSaved`, from the records as stored: checking and ordering them happens here, off the main thread. */
-  analyzeRecords(records: SavedRecords): SourcesResult {
-    return { ...analyzeMerge(mergeFromRecords(records)), skipped: [], ignored: 0 };
+  analyzeRecords(records: SavedRecords): Held<SourcesResult> {
+    return heldSources({ ...analyzeMerge(mergeFromRecords(records)), skipped: [], ignored: 0 });
   },
   /** Same as `addToSaved`, from the records as stored. */
-  addToRecords(
-    records: SavedRecords,
-    added: MergeResult,
-  ): { analysis: Omit<AnalysisResult, "skipped">; duplicateRuns: number } {
-    return combined(mergeFromRecords(records), added);
+  addToRecords(records: SavedRecords, added: MergeResult): Held<Added> {
+    return heldAdded(combined(mergeFromRecords(records), added));
   },
+  /** The next slice of results held back from an answer (see `result-slices.ts`). */
+  takeResults: holder.take,
   /** Adds a new import to saved data and analyzes the union. `duplicateRuns` were saved already. */
   addToSaved(
     stored: MergeResult,

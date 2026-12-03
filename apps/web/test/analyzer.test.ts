@@ -18,7 +18,7 @@ class SilentWorker {
   }
 
   removeEventListener() {}
-  postMessage() {}
+  postMessage(_message?: unknown) {}
 
   terminate() {
     this.terminated = true;
@@ -81,5 +81,134 @@ describe("createAnalyzer", () => {
     expect(SilentWorker.all[1]?.terminated).toBe(false);
     analyzer.dispose();
     await expect(fresh).rejects.toThrow("cancelled");
+  });
+});
+
+/** Speaks Comlink's wire format: answers each call from a script, never by timer. */
+class ScriptedWorker extends SilentWorker {
+  static handler: (worker: ScriptedWorker, method: string, args: unknown[]) => unknown = () =>
+    undefined;
+  /** Runs right after a reply was delivered, before the page's code continues (a dispose that lands in between). */
+  static afterReply: ((method: string) => void) | undefined;
+  calls: string[] = [];
+
+  override postMessage(message: {
+    id?: string;
+    type?: string;
+    path?: string[];
+    argumentList?: unknown[];
+  }) {
+    if (message.type !== "APPLY" || message.id === undefined) return;
+    const method = message.path?.[0] ?? "";
+    this.calls.push(method);
+    const args = (message.argumentList ?? []).map((a) => (a as { value: unknown }).value);
+    const reply = ScriptedWorker.handler(this, method, args);
+    if (reply === NO_REPLY) return;
+    queueMicrotask(() => {
+      this.emit("message", { data: { id: message.id, type: "RAW", value: reply } });
+      ScriptedWorker.afterReply?.(method);
+    });
+  }
+}
+const NO_REPLY = Symbol("no reply");
+
+const result = (n: number) => ({
+  runId: "r",
+  testId: `t${n}`,
+  status: "passed",
+  attempts: [],
+  passedOnRetry: false,
+});
+const merge = (results: unknown[]) => ({ runs: [], tests: [], results });
+const SLICE = 4000;
+const rows = (from: number, count: number) =>
+  Array.from({ length: count }, (_, i) => result(from + i));
+const heldAnswer = (count: number) => ({
+  value: { merge: merge([]), stats: [], clusters: [], durations: [], skipped: [], ignored: 0 },
+  held: { id: "w:1", count },
+});
+
+describe("createAnalyzer: results sent in slices", () => {
+  beforeEach(() => {
+    SilentWorker.all = [];
+    ScriptedWorker.afterReply = undefined;
+    vi.stubGlobal("Worker", ScriptedWorker);
+  });
+
+  const workers = () => SilentWorker.all as unknown as ScriptedWorker[];
+
+  it("puts the slices back into the answer, in order (analyzeRecords and addToRecords shapes)", async () => {
+    const total = SLICE + 5;
+    ScriptedWorker.handler = (_w, method, args) => {
+      if (method === "analyzeRecords") return heldAnswer(total);
+      if (method === "addToRecords") {
+        const { value } = heldAnswer(total);
+        return { value: { analysis: value, duplicateRuns: 2 }, held: { id: "w:2", count: total } };
+      }
+      return args[1] === 0 ? rows(0, SLICE) : rows(SLICE, 5);
+    };
+    const analyzer = createAnalyzer();
+    const saved = await analyzer.analyzeRecords({} as never);
+    expect(saved.merge.results).toEqual(rows(0, total));
+    expect(saved.ignored).toBe(0);
+    const added = await analyzer.addToRecords({} as never, merge([]) as never);
+    expect(added.duplicateRuns).toBe(2);
+    expect(added.analysis.merge.results).toEqual(rows(0, total));
+  });
+
+  it("dispose in the middle of the pull rejects, asks for no more slices and starts no new worker", async () => {
+    const analyzer = createAnalyzer();
+    ScriptedWorker.handler = (_w, method) =>
+      method === "analyzeRecords" ? heldAnswer(SLICE * 3) : rows(0, SLICE);
+    // The first slice arrives, and the dispose lands before the loop asks for the second.
+    ScriptedWorker.afterReply = (method) => {
+      if (method === "takeResults") analyzer.dispose();
+    };
+    await expect(analyzer.analyzeRecords({} as never)).rejects.toThrow(
+      "The analysis was cancelled",
+    );
+    await Promise.resolve();
+    expect(workers()).toHaveLength(1);
+    expect(workers()[0]?.calls.filter((c) => c === "takeResults")).toHaveLength(1);
+  });
+
+  it("a crash in the middle of the pull rejects with the crash reason and does not hang", async () => {
+    const analyzer = createAnalyzer();
+    ScriptedWorker.handler = (worker, method) => {
+      if (method === "analyzeRecords") return heldAnswer(SLICE * 2);
+      worker.emit("error", { message: "boom" });
+      return NO_REPLY;
+    };
+    await expect(analyzer.analyzeRecords({} as never)).rejects.toThrow(
+      "The analysis worker failed: boom",
+    );
+    expect(workers()).toHaveLength(1);
+  });
+
+  it("a stale job's slices never reach the newer job's worker or results", async () => {
+    const analyzer = createAnalyzer();
+    let first = true;
+    ScriptedWorker.handler = (_w, method) => {
+      if (method === "analyzeRecords") {
+        const mine = first;
+        first = false;
+        return mine ? heldAnswer(SLICE * 3) : { ...heldAnswer(1), held: { id: "w:1", count: 1 } };
+      }
+      if (workers().length === 1) {
+        // Job one has its first slice in flight when job two takes over.
+        analyzer.dispose();
+        const next = analyzer.analyzeRecords({} as never);
+        void next.catch(() => {});
+        return rows(0, SLICE);
+      }
+      return [result(999)];
+    };
+    const one = analyzer.analyzeRecords({} as never);
+    await expect(one).rejects.toThrow("cancelled");
+    expect(workers()).toHaveLength(2);
+    expect(workers()[0]?.calls.filter((c) => c === "takeResults")).toHaveLength(1);
+    const two = await analyzer.analyzeRecords({} as never);
+    expect(two.merge.results.length).toBeGreaterThan(0);
+    expect(workers()[0]?.calls.filter((c) => c === "takeResults")).toHaveLength(1);
   });
 });
