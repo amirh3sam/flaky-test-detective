@@ -62,11 +62,13 @@ const storedRuns = (page: Page) =>
         request.onerror = () => reject(request.error);
       });
     const runs = await all<{ id: string; label: string; commit?: string; branch?: string }>("runs");
-    const results = await all<{ runId: string }>("results");
+    const runResults = await all<{ runId: string; results: { runId: string }[] }>("runResults");
     db.close();
     return {
       runs: runs.sort((a, b) => a.id.localeCompare(b.id)),
-      resultRunIds: [...new Set(results.map((r) => r.runId))].sort(),
+      resultRunIds: [
+        ...new Set(runResults.flatMap((record) => record.results.map((r) => r.runId))),
+      ].sort(),
     };
   });
 

@@ -142,7 +142,7 @@ interface ParsedSuite { name; file?; timestamp?; hostname?; durationMs?; propert
 interface ParsedReport { format: "junit"; suites: ParsedSuite[]; properties; totals? }
 ```
 
-IndexedDB stores: `projects`, `runs`, `tests`, `results` (index on testId and runId). Raw XML is not kept, only the parsed data. Schema version starts at 1, with migrations in `apps/web/src/lib/db.ts`.
+IndexedDB `ftd`, schema **version 2** (storage v2, DECISIONS "Storage v2"): `projects` (key `id`), `runs` (key `id`, index `projectId`), `tests` (key `[projectId, id]`) and `runResults` (key `[projectId, runId]`, value `{ projectId, runId, results: Result[] }`: **one record per run** holding all of its results). Version 1 had one record per result (`results` store with `byTest` and `byRun` indexes); the migration in `MIGRATIONS[1]` groups them per run inside the version-change transaction and drops the old store. Raw XML is not kept, only the parsed data. `MIGRATIONS[n]` upgrades n to n + 1, in `apps/web/src/lib/db.ts`.
 
 Bundle file `.ftd.json` (FR-12, built): `{ format: 'ftd-bundle', version: 1, runs: [{ meta: { label?, commit?, branch?, startedAt?, ciRunUrl? }, files: [{ name, content }] }] }`, validated with zod in core (`BundleSchema`, `parseBundleText`; caps 2,000 runs, 20,000 files, 50 MB per file, 200 MB total). Written by the CLI (`collect`), read by the worker; file names are relative `/` paths. Distinct from the project file by `format` and by the `.ftd.json` extension.
 

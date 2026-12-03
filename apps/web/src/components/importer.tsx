@@ -9,7 +9,7 @@ import { loadSample } from "@/lib/load-sample";
 import { readFiles } from "@/lib/read-files";
 import { setSessionResult, setSessionSample } from "@/lib/session-result";
 import {
-  DAMAGED_MESSAGE,
+  panelMessage,
   StorageError,
   toStorageError,
   UNAVAILABLE_MESSAGE,
@@ -141,7 +141,7 @@ export function Importer() {
           savingWorks.current = false;
           setView({ kind: "idle", notice: error.message });
         } else {
-          setDamaged(DAMAGED_MESSAGE);
+          setDamaged(panelMessage(error));
         }
       }
     })();
@@ -253,7 +253,7 @@ export function Importer() {
               savingWorks.current = false;
               notes.push(problemText(error));
             } else {
-              setDamaged(DAMAGED_MESSAGE);
+              setDamaged(panelMessage(error));
               notes.push("The new runs are shown but were not saved.");
             }
           }
